@@ -71,9 +71,11 @@ const Navbar = () => {
                 <User className="w-5 h-5" />
               </Button>
             </Link>
-            <Button className="bg-teal-600 hover:bg-teal-700 text-white">
-              List Property
-            </Button>
+            <Link to="/list-property">
+              <Button className="bg-teal-600 hover:bg-teal-700 text-white">
+                List Property
+              </Button>
+            </Link>
           </div>
 
           {/* Mobile Menu Button */}
@@ -133,9 +135,11 @@ const Navbar = () => {
               >
                 Account
               </Link>
-              <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white">
-                List Property
-              </Button>
+              <Link to="/list-property" onClick={() => setMobileMenuOpen(false)}>
+                <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                  List Property
+                </Button>
+              </Link>
             </div>
           </div>
         </div>

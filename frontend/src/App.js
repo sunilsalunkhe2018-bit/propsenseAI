@@ -8,6 +8,7 @@ import Properties from "./pages/Properties";
 import PropertyDetail from "./pages/PropertyDetail";
 import Valuation from "./pages/Valuation";
 import Favorites from "./pages/Favorites";
+import ListProperty from "./pages/ListProperty";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -21,6 +22,7 @@ function App() {
           <Route path="/property/:id" element={<PropertyDetail />} />
           <Route path="/valuation" element={<Valuation />} />
           <Route path="/favorites" element={<Favorites />} />
+          <Route path="/list-property" element={<ListProperty />} />
         </Routes>
         <Footer />
         <Toaster />
