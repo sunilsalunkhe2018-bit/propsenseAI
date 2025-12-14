@@ -4,7 +4,7 @@ import { Heart, Bed, Bath, Maximize, MapPin, CheckCircle } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
-import { toast } from './ui/use-toast';
+import { toast } from '../hooks/use-toast';
 
 const PropertyCard = ({ property }) => {
   const [isFavorite, setIsFavorite] = useState(false);

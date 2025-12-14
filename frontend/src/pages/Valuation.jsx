@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
-import { toast } from '../components/ui/use-toast';
+import { toast } from '../hooks/use-toast';
 import { cities, areas, propertyTypes } from '../mockData';
 
 const Valuation = () => {
