@@ -9,6 +9,7 @@ import PropertyDetail from "./pages/PropertyDetail";
 import Valuation from "./pages/Valuation";
 import Favorites from "./pages/Favorites";
 import ListProperty from "./pages/ListProperty";
+import Account from "./pages/Account";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
           <Route path="/valuation" element={<Valuation />} />
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/list-property" element={<ListProperty />} />
+          <Route path="/account" element={<Account />} />
         </Routes>
         <Footer />
         <Toaster />
