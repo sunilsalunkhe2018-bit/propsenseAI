@@ -11,71 +11,44 @@ import {
   SelectTrigger,
   SelectValue,
 } from '../components/ui/select';
-import { mockProperties } from '../mockData';
+import { getProperties } from '../utils/api';
 
 const Properties = () => {
   const [searchParams] = useSearchParams();
-  const [filteredProperties, setFilteredProperties] = useState(mockProperties);
+  const [properties, setProperties] = useState([]);
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('grid');
+  const [loading, setLoading] = useState(true);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
-    let filtered = [...mockProperties];
+    const fetchProperties = async () => {
+      setLoading(true);
+      try {
+        const params = {
+          sort_by: sortBy,
+        };
 
-    // Apply filters from URL params
-    const type = searchParams.get('type');
-    const city = searchParams.get('city');
-    const area = searchParams.get('area');
-    const propertyType = searchParams.get('propertyType');
-    const bedrooms = searchParams.get('bedrooms');
-    const minPrice = searchParams.get('minPrice');
-    const maxPrice = searchParams.get('maxPrice');
+        // Apply filters from URL params
+        if (searchParams.get('type')) params.type = searchParams.get('type');
+        if (searchParams.get('city')) params.city = searchParams.get('city');
+        if (searchParams.get('area')) params.area = searchParams.get('area');
+        if (searchParams.get('propertyType')) params.property_type = searchParams.get('propertyType');
+        if (searchParams.get('bedrooms')) params.bedrooms = parseInt(searchParams.get('bedrooms'));
+        if (searchParams.get('minPrice')) params.min_price = parseInt(searchParams.get('minPrice'));
+        if (searchParams.get('maxPrice')) params.max_price = parseInt(searchParams.get('maxPrice'));
 
-    if (type) {
-      filtered = filtered.filter(p => p.type === type);
-    }
-    if (city) {
-      filtered = filtered.filter(p => p.location.city === city);
-    }
-    if (area) {
-      filtered = filtered.filter(p => p.location.area === area);
-    }
-    if (propertyType) {
-      filtered = filtered.filter(p => p.propertyType === propertyType);
-    }
-    if (bedrooms) {
-      const bedroomsNum = parseInt(bedrooms);
-      if (bedroomsNum === 5) {
-        filtered = filtered.filter(p => p.bedrooms >= 5);
-      } else {
-        filtered = filtered.filter(p => p.bedrooms === bedroomsNum);
+        const response = await getProperties(params);
+        setProperties(response.data.properties);
+        setTotal(response.data.total);
+      } catch (error) {
+        console.error('Error fetching properties:', error);
+      } finally {
+        setLoading(false);
       }
-    }
-    if (minPrice) {
-      filtered = filtered.filter(p => p.price >= parseInt(minPrice));
-    }
-    if (maxPrice) {
-      filtered = filtered.filter(p => p.price <= parseInt(maxPrice));
-    }
+    };
 
-    // Apply sorting
-    switch (sortBy) {
-      case 'price-asc':
-        filtered.sort((a, b) => a.price - b.price);
-        break;
-      case 'price-desc':
-        filtered.sort((a, b) => b.price - a.price);
-        break;
-      case 'area-desc':
-        filtered.sort((a, b) => b.area - a.area);
-        break;
-      case 'newest':
-      default:
-        filtered.sort((a, b) => new Date(b.postedDate) - new Date(a.postedDate));
-        break;
-    }
-
-    setFilteredProperties(filtered);
+    fetchProperties();
   }, [searchParams, sortBy]);
 
   return (
@@ -96,7 +69,7 @@ const Properties = () => {
               Properties {searchParams.get('type') === 'sale' ? 'for Sale' : searchParams.get('type') === 'rent' ? 'for Rent' : ''}
             </h1>
             <p className="text-gray-600 mt-1">
-              {filteredProperties.length} properties found
+              {total} properties found
             </p>
           </div>
 
@@ -137,14 +110,18 @@ const Properties = () => {
         </div>
 
         {/* Properties Grid */}
-        {filteredProperties.length > 0 ? (
+        {loading ? (
+          <div className="text-center py-16 text-gray-600">
+            Loading properties...
+          </div>
+        ) : properties.length > 0 ? (
           <div className={`grid gap-6 ${
             viewMode === 'grid'
               ? 'md:grid-cols-2 lg:grid-cols-3'
               : 'grid-cols-1'
           }`}>
-            {filteredProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
+            {properties.map((property) => (
+              <PropertyCard key={property._id} property={property} />
             ))}
           </div>
         ) : (
