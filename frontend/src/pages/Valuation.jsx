@@ -12,6 +12,7 @@ import {
 } from '../components/ui/select';
 import { toast } from '../hooks/use-toast';
 import { cities, areas, propertyTypes } from '../mockData';
+import { getValuation } from '../utils/api';
 
 const Valuation = () => {
   const [formData, setFormData] = useState({
@@ -25,33 +26,36 @@ const Valuation = () => {
   const [valuation, setValuation] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     
-    // Simulate AI processing
-    setTimeout(() => {
-      // Mock valuation calculation
-      const basePrice = Math.random() * 2000000 + 1000000;
-      const currentValue = Math.floor(basePrice);
-      const sixMonthForecast = Math.floor(basePrice * (1 + (Math.random() * 0.1 - 0.05)));
-      const rentalValue = Math.floor(currentValue * 0.06);
-
-      setValuation({
-        currentValue,
-        sixMonthForecast,
-        rentalValue,
-        pricePerSqft: Math.floor(currentValue / parseInt(formData.sqft)),
-        marketTrend: Math.random() > 0.5 ? 'up' : 'down',
-        trendPercentage: (Math.random() * 10).toFixed(1)
+    try {
+      const response = await getValuation({
+        city: formData.city,
+        area: formData.area,
+        property_type: formData.propertyType,
+        bedrooms: parseInt(formData.bedrooms),
+        bathrooms: parseInt(formData.bathrooms),
+        sqft: parseInt(formData.sqft)
       });
-      setLoading(false);
+
+      setValuation(response.data);
       
       toast({
         title: 'Valuation Complete!',
         description: 'Your property has been analyzed using AI.',
       });
-    }, 2000);
+    } catch (error) {
+      console.error('Error getting valuation:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to get valuation. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   const formatPrice = (price) => {
@@ -230,13 +234,13 @@ const Valuation = () => {
                   </CardHeader>
                   <CardContent>
                     <div className="text-4xl font-bold mb-2">
-                      AED {formatPrice(valuation.currentValue)}
+                      AED {formatPrice(valuation.current_value)}
                     </div>
                     <div className="flex items-center text-teal-100">
                       <TrendingUp className={`w-4 h-4 mr-1 ${
-                        valuation.marketTrend === 'up' ? '' : 'rotate-180'
+                        valuation.market_trend === 'up' ? '' : 'rotate-180'
                       }`} />
-                      {valuation.marketTrend === 'up' ? '+' : '-'}{valuation.trendPercentage}% from last month
+                      {valuation.market_trend === 'up' ? '+' : '-'}{valuation.trend_percentage}% from last month
                     </div>
                   </CardContent>
                 </Card>
@@ -249,7 +253,7 @@ const Valuation = () => {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-teal-600">
-                        AED {formatPrice(valuation.sixMonthForecast)}
+                        AED {formatPrice(valuation.six_month_forecast)}
                       </div>
                       <p className="text-sm text-gray-600 mt-1">
                         Predicted value in 6 months
@@ -263,7 +267,7 @@ const Valuation = () => {
                     </CardHeader>
                     <CardContent>
                       <div className="text-2xl font-bold text-teal-600">
-                        AED {formatPrice(valuation.rentalValue)}
+                        AED {formatPrice(valuation.rental_value)}
                       </div>
                       <p className="text-sm text-gray-600 mt-1">
                         Expected yearly rental income
@@ -285,7 +289,7 @@ const Valuation = () => {
                       <div className="flex justify-between items-center">
                         <span className="text-gray-600">Price per sq ft</span>
                         <span className="font-bold text-gray-900">
-                          AED {formatPrice(valuation.pricePerSqft)}
+                          AED {formatPrice(valuation.price_per_sqft)}
                         </span>
                       </div>
                       <div className="flex justify-between items-center">
