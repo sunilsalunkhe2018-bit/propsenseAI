@@ -30,6 +30,7 @@ import { Badge } from '../components/ui/badge';
 import { Checkbox } from '../components/ui/checkbox';
 import { toast } from '../hooks/use-toast';
 import { cities, areas, propertyTypes } from '../mockData';
+import { createProperty } from '../utils/api';
 
 const ListProperty = () => {
   const navigate = useNavigate();
@@ -115,16 +116,52 @@ const ListProperty = () => {
     }, 2000);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Mock submission
-    toast({
-      title: 'Property Listed Successfully!',
-      description: 'Your property is now live on PropertySense AI',
-    });
-    setTimeout(() => {
-      navigate('/properties');
-    }, 2000);
+    
+    try {
+      // Create FormData for multipart upload
+      const formDataToSend = new FormData();
+      formDataToSend.append('title', formData.title);
+      formDataToSend.append('description', formData.description);
+      formDataToSend.append('price', formData.price);
+      formDataToSend.append('type', formData.type);
+      formDataToSend.append('property_type', formData.propertyType);
+      formDataToSend.append('bedrooms', formData.bedrooms);
+      formDataToSend.append('bathrooms', formData.bathrooms);
+      formDataToSend.append('area', formData.area);
+      formDataToSend.append('city', formData.city);
+      formDataToSend.append('area_location', formData.areaLocation);
+      formDataToSend.append('address', formData.address || '');
+      formDataToSend.append('features', JSON.stringify(formData.features));
+      formDataToSend.append('agent_name', 'PropertySense Agent');
+      formDataToSend.append('agent_phone', '+971 50 123 4567');
+      formDataToSend.append('agent_email', 'agent@propertysense.ae');
+      formDataToSend.append('featured', 'false');
+      
+      // Append image files
+      images.forEach((img) => {
+        formDataToSend.append('images', img.file);
+      });
+      
+      await createProperty(formDataToSend);
+      
+      toast({
+        title: 'Property Listed Successfully!',
+        description: 'Your property is now live on PropertySense AI',
+      });
+      
+      setTimeout(() => {
+        navigate('/properties');
+      }, 2000);
+    } catch (error) {
+      console.error('Error creating property:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to list property. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   const toggleFeature = (feature) => {
