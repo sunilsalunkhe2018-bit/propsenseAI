@@ -3,8 +3,8 @@ import { Link } from 'react-router-dom';
 import { Heart, Bed, Bath, Maximize, MapPin, CheckCircle } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
-import { Button } from './ui/button';
 import { toast } from '../hooks/use-toast';
+import { getImageUrl, formatPrice } from '../utils/helpers';
 
 const PropertyCard = ({ property }) => {
   const [isFavorite, setIsFavorite] = useState(false);
@@ -19,15 +19,8 @@ const PropertyCard = ({ property }) => {
     });
   };
 
-  const formatPrice = (price) => {
-    if (price >= 1000000) {
-      return `${(price / 1000000).toFixed(2)}M`;
-    }
-    return price.toLocaleString();
-  };
-
   return (
-    <Link to={`/property/${property.id}`}>
+    <Link to={`/property/${property._id}`}>
       <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 group">
         {/* Image */}
         <div className="relative h-56 overflow-hidden">
