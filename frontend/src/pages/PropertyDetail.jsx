@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   Heart,
@@ -21,11 +21,13 @@ import { Badge } from '../components/ui/badge';
 import { Input } from '../components/ui/input';
 import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
-import { mockProperties } from '../mockData';
+import { getProperty, contactAgent } from '../utils/api';
+import { getImageUrl } from '../utils/helpers';
 
 const PropertyDetail = () => {
   const { id } = useParams();
-  const property = mockProperties.find(p => p.id === id);
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -35,6 +37,31 @@ const PropertyDetail = () => {
     phone: '',
     message: ''
   });
+
+  useEffect(() => {
+    const fetchProperty = async () => {
+      try {
+        const response = await getProperty(id);
+        setProperty(response.data);
+      } catch (error) {
+        console.error('Error fetching property:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperty();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-lg text-gray-600">Loading property...</div>
+        </div>
+      </div>
+    );
+  }
 
   if (!property) {
     return (
@@ -65,13 +92,25 @@ const PropertyDetail = () => {
     );
   };
 
-  const handleContactSubmit = (e) => {
+  const handleContactSubmit = async (e) => {
     e.preventDefault();
-    toast({
-      title: 'Message sent!',
-      description: 'The agent will contact you soon.',
-    });
-    setContactForm({ name: '', email: '', phone: '', message: '' });
+    try {
+      await contactAgent({
+        property_id: id,
+        ...contactForm
+      });
+      toast({
+        title: 'Message sent!',
+        description: 'The agent will contact you soon.',
+      });
+      setContactForm({ name: '', email: '', phone: '', message: '' });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to send message. Please try again.',
+        variant: 'destructive',
+      });
+    }
   };
 
   return (
@@ -97,7 +136,7 @@ const PropertyDetail = () => {
             <div className="relative bg-white rounded-lg overflow-hidden shadow-lg">
               <div className="relative h-96 md:h-[500px]">
                 <img
-                  src={property.images[currentImageIndex]}
+                  src={getImageUrl(property.images[currentImageIndex])}
                   alt={property.title}
                   className="w-full h-full object-cover cursor-pointer"
                   onClick={() => setShowLightbox(true)}
@@ -163,7 +202,7 @@ const PropertyDetail = () => {
                       }`}
                     >
                       <img
-                        src={image}
+                        src={getImageUrl(image)}
                         alt={`Thumbnail ${index + 1}`}
                         className="w-full h-full object-cover"
                       />
@@ -366,7 +405,7 @@ const PropertyDetail = () => {
             <X className="w-8 h-8" />
           </button>
           <img
-            src={property.images[currentImageIndex]}
+            src={getImageUrl(property.images[currentImageIndex])}
             alt={property.title}
             className="max-w-[90vw] max-h-[90vh] object-contain"
           />
