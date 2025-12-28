@@ -1,0 +1,60 @@
+import axios from 'axios';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
+
+const api = axios.create({
+  baseURL: `${API_URL}/api`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+// Properties
+export const getProperties = (params = {}) => {
+  return api.get('/properties', { params });
+};
+
+export const getProperty = (id) => {
+  return api.get(`/properties/${id}`);
+};
+
+export const createProperty = (formData) => {
+  return api.post('/properties', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+};
+
+export const updateProperty = (id, data) => {
+  return api.put(`/properties/${id}`, data);
+};
+
+export const deleteProperty = (id) => {
+  return api.delete(`/properties/${id}`);
+};
+
+// Favorites
+export const getFavorites = (userId) => {
+  return api.get('/favorites', { params: { user_id: userId } });
+};
+
+export const addFavorite = (userId, propertyId) => {
+  return api.post('/favorites', { user_id: userId, property_id: propertyId });
+};
+
+export const removeFavorite = (userId, propertyId) => {
+  return api.delete(`/favorites/${propertyId}`, { params: { user_id: userId } });
+};
+
+// Valuation
+export const getValuation = (data) => {
+  return api.post('/valuation', data);
+};
+
+// Contact
+export const contactAgent = (data) => {
+  return api.post('/contact', data);
+};
+
+export default api;
