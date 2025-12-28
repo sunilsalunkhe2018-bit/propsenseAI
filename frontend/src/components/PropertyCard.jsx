@@ -32,7 +32,7 @@ const PropertyCard = ({ property }) => {
         {/* Image */}
         <div className="relative h-56 overflow-hidden">
           <img
-            src={property.images[0]}
+            src={getImageUrl(property.images[0])}
             alt={property.title}
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
           />
