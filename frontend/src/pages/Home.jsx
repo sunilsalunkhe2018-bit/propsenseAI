@@ -1,14 +1,31 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { TrendingUp, Shield, Sparkles, BarChart3, ArrowRight } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import PropertyCard from '../components/PropertyCard';
 import { Button } from '../components/ui/button';
 import { Card, CardContent } from '../components/ui/card';
-import { mockProperties } from '../mockData';
+import { getProperties } from '../utils/api';
 
 const Home = () => {
-  const featuredProperties = mockProperties.filter(p => p.featured).slice(0, 6);
+  const [featuredProperties, setFeaturedProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFeaturedProperties = async () => {
+      try {
+        const response = await getProperties({ limit: 6 });
+        const featured = response.data.properties.filter(p => p.featured);
+        setFeaturedProperties(featured.slice(0, 6));
+      } catch (error) {
+        console.error('Error fetching featured properties:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFeaturedProperties();
+  }, []);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -91,9 +108,19 @@ const Home = () => {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {featuredProperties.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
+          {loading ? (
+            <div className="col-span-3 text-center py-12 text-gray-600">
+              Loading featured properties...
+            </div>
+          ) : featuredProperties.length > 0 ? (
+            featuredProperties.map((property) => (
+              <PropertyCard key={property._id} property={property} />
+            ))
+          ) : (
+            <div className="col-span-3 text-center py-12 text-gray-600">
+              No featured properties available
+            </div>
+          )}
         </div>
       </div>
 
