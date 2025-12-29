@@ -30,10 +30,11 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-indigo-50 to-blue-50 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative bg-gradient-to-br from-indigo-50 via-blue-50 to-indigo-50 py-20">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzgzODNmZiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-20"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
           <div className="text-center mb-12">
-            <h1 className="text-5xl font-bold text-gray-900 mb-4">
+            <h1 className="text-5xl font-bold bg-gradient-to-r from-indigo-900 via-indigo-700 to-indigo-900 bg-clip-text text-transparent mb-4">
               Find Your Dream Property in UAE
             </h1>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
@@ -52,7 +53,7 @@ const Home = () => {
         <div className="grid md:grid-cols-4 gap-6">
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <Shield className="w-6 h-6 text-indigo-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">Verified Listings</h3>
@@ -62,8 +63,8 @@ const Home = () => {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-6 h-6 text-indigo-600" />
+              <div className="w-12 h-12 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-6 h-6 text-amber-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">AI-Powered Search</h3>
               <p className="text-sm text-gray-600">Smart recommendations based on your preferences</p>
@@ -72,7 +73,7 @@ const Home = () => {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-indigo-100 to-indigo-200 rounded-lg flex items-center justify-center mx-auto mb-4">
                 <BarChart3 className="w-6 h-6 text-indigo-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">Market Insights</h3>
@@ -82,8 +83,8 @@ const Home = () => {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <TrendingUp className="w-6 h-6 text-indigo-600" />
+              <div className="w-12 h-12 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <TrendingUp className="w-6 h-6 text-amber-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">Home Valuation</h3>
               <p className="text-sm text-gray-600">Get instant property value estimates</p>
@@ -125,22 +126,23 @@ const Home = () => {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="bg-gradient-to-br from-indigo-600 via-indigo-700 to-indigo-800 py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSAxMCAwIEwgMCAwIDAgMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIwLjUiLz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz48L3N2Zz4=')] opacity-10"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
           <h2 className="text-3xl font-bold text-white mb-4">
             Ready to Find Your Perfect Home?
           </h2>
-          <p className="text-xl text-indigo-50 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-indigo-100 mb-8 max-w-2xl mx-auto">
             Get started with AI-powered property search and expert guidance
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/properties">
-              <Button size="lg" className="bg-white text-indigo-600 hover:bg-gray-100">
+              <Button size="lg" className="bg-white text-indigo-700 hover:bg-gray-50 shadow-xl">
                 Browse Properties
               </Button>
             </Link>
             <Link to="/valuation">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-indigo-500">
+              <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white/10 shadow-xl">
                 Get Home Valuation
               </Button>
             </Link>
@@ -152,20 +154,20 @@ const Home = () => {
       <div className="bg-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 text-center">
-            <div>
-              <div className="text-4xl font-bold text-indigo-600 mb-2">400K+</div>
+            <div className="group">
+              <div className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-indigo-700 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">400K+</div>
               <div className="text-gray-600">Active Listings</div>
             </div>
-            <div>
-              <div className="text-4xl font-bold text-indigo-600 mb-2">10M+</div>
+            <div className="group">
+              <div className="text-4xl font-bold bg-gradient-to-r from-amber-500 to-amber-600 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">10M+</div>
               <div className="text-gray-600">Annual Searches</div>
             </div>
-            <div>
-              <div className="text-4xl font-bold text-indigo-600 mb-2">5K+</div>
+            <div className="group">
+              <div className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-indigo-700 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">5K+</div>
               <div className="text-gray-600">Verified Agents</div>
             </div>
-            <div>
-              <div className="text-4xl font-bold text-indigo-600 mb-2">80%</div>
+            <div className="group">
+              <div className="text-4xl font-bold bg-gradient-to-r from-amber-500 to-amber-600 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">80%</div>
               <div className="text-gray-600">Dubai Coverage</div>
             </div>
           </div>
