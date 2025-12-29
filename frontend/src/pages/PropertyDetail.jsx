@@ -69,7 +69,7 @@ const PropertyDetail = () => {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Property not found</h2>
           <Link to="/properties">
-            <Button className="bg-teal-600 hover:bg-teal-700 text-white">Browse Properties</Button>
+            <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">Browse Properties</Button>
           </Link>
         </div>
       </div>
@@ -119,9 +119,9 @@ const PropertyDetail = () => {
       <div className="bg-white border-b border-gray-200 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center text-sm text-gray-600">
-            <Link to="/" className="hover:text-teal-600">Home</Link>
+            <Link to="/" className="hover:text-indigo-600">Home</Link>
             <ChevronRight className="w-4 h-4 mx-2" />
-            <Link to="/properties" className="hover:text-teal-600">Properties</Link>
+            <Link to="/properties" className="hover:text-indigo-600">Properties</Link>
             <ChevronRight className="w-4 h-4 mx-2" />
             <span className="text-gray-900">{property.title}</span>
           </div>
@@ -197,7 +197,7 @@ const PropertyDetail = () => {
                       onClick={() => setCurrentImageIndex(index)}
                       className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all ${
                         index === currentImageIndex
-                          ? 'border-teal-600'
+                          ? 'border-indigo-600'
                           : 'border-transparent opacity-60 hover:opacity-100'
                       }`}
                     >
@@ -218,11 +218,11 @@ const PropertyDetail = () => {
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Badge className="bg-teal-600 text-white">
+                      <Badge className="bg-indigo-600 text-white">
                         For {property.type === 'sale' ? 'Sale' : 'Rent'}
                       </Badge>
                       {property.verified && (
-                        <Badge variant="outline" className="text-teal-600 border-teal-600">
+                        <Badge variant="outline" className="text-indigo-600 border-indigo-600">
                           <CheckCircle className="w-3 h-3 mr-1" />
                           Verified
                         </Badge>
@@ -230,12 +230,12 @@ const PropertyDetail = () => {
                     </div>
                     <CardTitle className="text-3xl">{property.title}</CardTitle>
                     <div className="flex items-center text-gray-600 mt-2">
-                      <MapPin className="w-4 h-4 mr-1 text-teal-600" />
+                      <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
                       {property.location.address}, {property.location.area}, {property.location.city}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-teal-600">
+                    <div className="text-3xl font-bold text-indigo-600">
                       AED {formatPrice(property.price)}
                     </div>
                     {property.type === 'rent' && (
@@ -249,7 +249,7 @@ const PropertyDetail = () => {
                 <div className="grid grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg mb-6">
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Bed className="w-6 h-6 text-teal-600" />
+                      <Bed className="w-6 h-6 text-indigo-600" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">
                       {property.bedrooms || 'Studio'}
@@ -258,21 +258,21 @@ const PropertyDetail = () => {
                   </div>
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Bath className="w-6 h-6 text-teal-600" />
+                      <Bath className="w-6 h-6 text-indigo-600" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">{property.bathrooms}</div>
                     <div className="text-sm text-gray-600">Bathrooms</div>
                   </div>
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Maximize className="w-6 h-6 text-teal-600" />
+                      <Maximize className="w-6 h-6 text-indigo-600" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">{property.area}</div>
                     <div className="text-sm text-gray-600">sq ft</div>
                   </div>
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Calendar className="w-6 h-6 text-teal-600" />
+                      <Calendar className="w-6 h-6 text-indigo-600" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">
                       {property.propertyType}
@@ -293,7 +293,7 @@ const PropertyDetail = () => {
                   <div className="grid md:grid-cols-2 gap-2">
                     {property.features.map((feature, index) => (
                       <div key={index} className="flex items-center text-gray-700">
-                        <CheckCircle className="w-4 h-4 text-teal-600 mr-2" />
+                        <CheckCircle className="w-4 h-4 text-indigo-600 mr-2" />
                         {feature}
                       </div>
                     ))}
@@ -330,8 +330,8 @@ const PropertyDetail = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center">
-                    <span className="text-lg font-bold text-teal-600">
+                  <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
+                    <span className="text-lg font-bold text-indigo-600">
                       {property.agent.name.charAt(0)}
                     </span>
                   </div>
@@ -344,14 +344,14 @@ const PropertyDetail = () => {
                 <div className="space-y-2">
                   <a
                     href={`tel:${property.agent.phone}`}
-                    className="flex items-center gap-2 text-gray-700 hover:text-teal-600 transition-colors"
+                    className="flex items-center gap-2 text-gray-700 hover:text-indigo-600 transition-colors"
                   >
                     <Phone className="w-4 h-4" />
                     {property.agent.phone}
                   </a>
                   <a
                     href={`mailto:${property.agent.email}`}
-                    className="flex items-center gap-2 text-gray-700 hover:text-teal-600 transition-colors"
+                    className="flex items-center gap-2 text-gray-700 hover:text-indigo-600 transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     {property.agent.email}
@@ -385,7 +385,7 @@ const PropertyDetail = () => {
                     onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
                     rows={3}
                   />
-                  <Button type="submit" className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                  <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
                     Send Message
                   </Button>
                 </form>

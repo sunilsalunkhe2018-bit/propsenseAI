@@ -41,10 +41,10 @@ const SearchBar = ({ variant = 'hero' }) => {
       {/* Buy/Rent Tabs */}
       <Tabs value={searchType} onValueChange={setSearchType} className="mb-4">
         <TabsList className="grid w-full grid-cols-2 max-w-md">
-          <TabsTrigger value="sale" className="data-[state=active]:bg-teal-600 data-[state=active]:text-white">
+          <TabsTrigger value="sale" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
             Buy
           </TabsTrigger>
-          <TabsTrigger value="rent" className="data-[state=active]:bg-teal-600 data-[state=active]:text-white">
+          <TabsTrigger value="rent" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
             Rent
           </TabsTrigger>
         </TabsList>
@@ -55,7 +55,7 @@ const SearchBar = ({ variant = 'hero' }) => {
         {/* City */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700 flex items-center">
-            <MapPin className="w-4 h-4 mr-1 text-teal-600" />
+            <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
             City
           </label>
           <Select value={filters.city} onValueChange={(value) => setFilters({...filters, city: value, area: ''})}>
@@ -73,7 +73,7 @@ const SearchBar = ({ variant = 'hero' }) => {
         {/* Area */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700 flex items-center">
-            <MapPin className="w-4 h-4 mr-1 text-teal-600" />
+            <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
             Area
           </label>
           <Select 
@@ -95,7 +95,7 @@ const SearchBar = ({ variant = 'hero' }) => {
         {/* Property Type */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700 flex items-center">
-            <Home className="w-4 h-4 mr-1 text-teal-600" />
+            <Home className="w-4 h-4 mr-1 text-indigo-600" />
             Property Type
           </label>
           <Select value={filters.propertyType} onValueChange={(value) => setFilters({...filters, propertyType: value})}>
@@ -115,7 +115,7 @@ const SearchBar = ({ variant = 'hero' }) => {
         {/* Bedrooms */}
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700 flex items-center">
-            <Bed className="w-4 h-4 mr-1 text-teal-600" />
+            <Bed className="w-4 h-4 mr-1 text-indigo-600" />
             Bedrooms
           </label>
           <Select value={filters.bedrooms} onValueChange={(value) => setFilters({...filters, bedrooms: value})}>
@@ -139,7 +139,7 @@ const SearchBar = ({ variant = 'hero' }) => {
         <div className="grid md:grid-cols-2 gap-4 mt-4">
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 flex items-center">
-              <DollarSign className="w-4 h-4 mr-1 text-teal-600" />
+              <DollarSign className="w-4 h-4 mr-1 text-indigo-600" />
               Min Price (AED)
             </label>
             <Input
@@ -151,7 +151,7 @@ const SearchBar = ({ variant = 'hero' }) => {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 flex items-center">
-              <DollarSign className="w-4 h-4 mr-1 text-teal-600" />
+              <DollarSign className="w-4 h-4 mr-1 text-indigo-600" />
               Max Price (AED)
             </label>
             <Input
@@ -167,7 +167,7 @@ const SearchBar = ({ variant = 'hero' }) => {
       {/* Search Button */}
       <Button
         onClick={handleSearch}
-        className={`w-full bg-teal-600 hover:bg-teal-700 text-white ${isHero ? 'mt-6 h-12 text-lg' : 'mt-4'}`}
+        className={`w-full bg-indigo-600 hover:bg-indigo-700 text-white ${isHero ? 'mt-6 h-12 text-lg' : 'mt-4'}`}
       >
         <Search className="w-5 h-5 mr-2" />
         Search Properties

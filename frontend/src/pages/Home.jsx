@@ -30,7 +30,7 @@ const Home = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-teal-50 to-blue-50 py-20">
+      <div className="relative bg-gradient-to-br from-indigo-50 to-blue-50 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h1 className="text-5xl font-bold text-gray-900 mb-4">
@@ -52,8 +52,8 @@ const Home = () => {
         <div className="grid md:grid-cols-4 gap-6">
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Shield className="w-6 h-6 text-teal-600" />
+              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Shield className="w-6 h-6 text-indigo-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">Verified Listings</h3>
               <p className="text-sm text-gray-600">All properties verified by our expert team</p>
@@ -62,8 +62,8 @@ const Home = () => {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <Sparkles className="w-6 h-6 text-teal-600" />
+              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <Sparkles className="w-6 h-6 text-indigo-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">AI-Powered Search</h3>
               <p className="text-sm text-gray-600">Smart recommendations based on your preferences</p>
@@ -72,8 +72,8 @@ const Home = () => {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <BarChart3 className="w-6 h-6 text-teal-600" />
+              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="w-6 h-6 text-indigo-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">Market Insights</h3>
               <p className="text-sm text-gray-600">Real-time market data and price trends</p>
@@ -82,8 +82,8 @@ const Home = () => {
 
           <Card className="hover:shadow-lg transition-shadow">
             <CardContent className="p-6 text-center">
-              <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                <TrendingUp className="w-6 h-6 text-teal-600" />
+              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <TrendingUp className="w-6 h-6 text-indigo-600" />
               </div>
               <h3 className="font-semibold text-gray-900 mb-2">Home Valuation</h3>
               <p className="text-sm text-gray-600">Get instant property value estimates</p>
@@ -125,22 +125,22 @@ const Home = () => {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-br from-teal-600 to-teal-700 py-16">
+      <div className="bg-gradient-to-br from-indigo-600 to-indigo-700 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl font-bold text-white mb-4">
             Ready to Find Your Perfect Home?
           </h2>
-          <p className="text-xl text-teal-50 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-indigo-50 mb-8 max-w-2xl mx-auto">
             Get started with AI-powered property search and expert guidance
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link to="/properties">
-              <Button size="lg" className="bg-white text-teal-600 hover:bg-gray-100">
+              <Button size="lg" className="bg-white text-indigo-600 hover:bg-gray-100">
                 Browse Properties
               </Button>
             </Link>
             <Link to="/valuation">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-teal-500">
+              <Button size="lg" variant="outline" className="border-white text-white hover:bg-indigo-500">
                 Get Home Valuation
               </Button>
             </Link>
@@ -153,19 +153,19 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-4xl font-bold text-teal-600 mb-2">400K+</div>
+              <div className="text-4xl font-bold text-indigo-600 mb-2">400K+</div>
               <div className="text-gray-600">Active Listings</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-teal-600 mb-2">10M+</div>
+              <div className="text-4xl font-bold text-indigo-600 mb-2">10M+</div>
               <div className="text-gray-600">Annual Searches</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-teal-600 mb-2">5K+</div>
+              <div className="text-4xl font-bold text-indigo-600 mb-2">5K+</div>
               <div className="text-gray-600">Verified Agents</div>
             </div>
             <div>
-              <div className="text-4xl font-bold text-teal-600 mb-2">80%</div>
+              <div className="text-4xl font-bold text-indigo-600 mb-2">80%</div>
               <div className="text-gray-600">Dubai Coverage</div>
             </div>
           </div>

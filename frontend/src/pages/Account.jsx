@@ -18,8 +18,8 @@ const Account = () => {
           <Card className="md:col-span-1">
             <CardHeader>
               <div className="flex items-center gap-4">
-                <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center">
-                  <User className="w-8 h-8 text-teal-600" />
+                <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center">
+                  <User className="w-8 h-8 text-indigo-600" />
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">Guest User</h3>

@@ -50,7 +50,7 @@ const PropertyCard = ({ property }) => {
               </Badge>
             )}
             {property.verified && (
-              <Badge className="bg-teal-600 text-white flex items-center gap-1">
+              <Badge className="bg-indigo-600 text-white flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 Verified
               </Badge>
@@ -75,13 +75,13 @@ const PropertyCard = ({ property }) => {
           </div>
 
           {/* Title */}
-          <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-teal-600 transition-colors">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-indigo-600 transition-colors">
             {property.title}
           </h3>
 
           {/* Location */}
           <div className="flex items-center text-sm text-gray-600 mb-3">
-            <MapPin className="w-4 h-4 mr-1 text-teal-600" />
+            <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
             {property.location.area}, {property.location.city}
           </div>
 
@@ -89,21 +89,21 @@ const PropertyCard = ({ property }) => {
           <div className="flex items-center gap-4 text-sm text-gray-600 pb-3 border-b border-gray-200">
             {property.bedrooms > 0 ? (
               <div className="flex items-center">
-                <Bed className="w-4 h-4 mr-1 text-teal-600" />
+                <Bed className="w-4 h-4 mr-1 text-indigo-600" />
                 {property.bedrooms} Beds
               </div>
             ) : (
               <div className="flex items-center">
-                <Bed className="w-4 h-4 mr-1 text-teal-600" />
+                <Bed className="w-4 h-4 mr-1 text-indigo-600" />
                 Studio
               </div>
             )}
             <div className="flex items-center">
-              <Bath className="w-4 h-4 mr-1 text-teal-600" />
+              <Bath className="w-4 h-4 mr-1 text-indigo-600" />
               {property.bathrooms} Baths
             </div>
             <div className="flex items-center">
-              <Maximize className="w-4 h-4 mr-1 text-teal-600" />
+              <Maximize className="w-4 h-4 mr-1 text-indigo-600" />
               {property.area} sq ft
             </div>
           </div>

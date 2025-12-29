@@ -15,7 +15,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-teal-600 rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center">
               <Search className="w-6 h-6 text-white" />
             </div>
             <span className="text-xl font-bold text-gray-900">PropertySense AI</span>
@@ -25,9 +25,9 @@ const Navbar = () => {
           <div className="hidden md:flex items-center space-x-8">
             <Link
               to="/properties?type=sale"
-              className={`text-sm font-medium transition-colors hover:text-teal-600 ${
+              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
                 isActive('/properties') && location.search.includes('sale')
-                  ? 'text-teal-600'
+                  ? 'text-indigo-600'
                   : 'text-gray-700'
               }`}
             >
@@ -35,9 +35,9 @@ const Navbar = () => {
             </Link>
             <Link
               to="/properties?type=rent"
-              className={`text-sm font-medium transition-colors hover:text-teal-600 ${
+              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
                 isActive('/properties') && location.search.includes('rent')
-                  ? 'text-teal-600'
+                  ? 'text-indigo-600'
                   : 'text-gray-700'
               }`}
             >
@@ -45,14 +45,14 @@ const Navbar = () => {
             </Link>
             <Link
               to="/properties?propertyType=Commercial"
-              className="text-sm font-medium text-gray-700 transition-colors hover:text-teal-600"
+              className="text-sm font-medium text-gray-700 transition-colors hover:text-indigo-600"
             >
               Commercial
             </Link>
             <Link
               to="/valuation"
-              className={`text-sm font-medium transition-colors hover:text-teal-600 ${
-                isActive('/valuation') ? 'text-teal-600' : 'text-gray-700'
+              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
+                isActive('/valuation') ? 'text-indigo-600' : 'text-gray-700'
               }`}
             >
               Home Valuation
@@ -62,17 +62,17 @@ const Navbar = () => {
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center space-x-4">
             <Link to="/favorites">
-              <Button variant="ghost" size="sm" className="text-gray-700 hover:text-teal-600">
+              <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
                 <Heart className="w-5 h-5" />
               </Button>
             </Link>
             <Link to="/account">
-              <Button variant="ghost" size="sm" className="text-gray-700 hover:text-teal-600">
+              <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
                 <User className="w-5 h-5" />
               </Button>
             </Link>
             <Link to="/list-property">
-              <Button className="bg-teal-600 hover:bg-teal-700 text-white">
+              <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">
                 List Property
               </Button>
             </Link>
@@ -94,28 +94,28 @@ const Navbar = () => {
           <div className="px-4 py-3 space-y-3">
             <Link
               to="/properties?type=sale"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
               onClick={() => setMobileMenuOpen(false)}
             >
               Buy
             </Link>
             <Link
               to="/properties?type=rent"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
               onClick={() => setMobileMenuOpen(false)}
             >
               Rent
             </Link>
             <Link
               to="/properties?propertyType=Commercial"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
               onClick={() => setMobileMenuOpen(false)}
             >
               Commercial
             </Link>
             <Link
               to="/valuation"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
               onClick={() => setMobileMenuOpen(false)}
             >
               Home Valuation
@@ -123,20 +123,20 @@ const Navbar = () => {
             <div className="pt-3 border-t border-gray-200 space-y-3">
               <Link
                 to="/favorites"
-                className="block py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
+                className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 My Favorites
               </Link>
               <Link
                 to="/account"
-                className="block py-2 text-sm font-medium text-gray-700 hover:text-teal-600"
+                className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Account
               </Link>
               <Link to="/list-property" onClick={() => setMobileMenuOpen(false)}>
-                <Button className="w-full bg-teal-600 hover:bg-teal-700 text-white">
+                <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
                   List Property
                 </Button>
               </Link>
