@@ -15,10 +15,10 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center">
+            <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg flex items-center justify-center shadow-lg">
               <Search className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">PropertySense AI</span>
+            <span className="text-xl font-bold bg-gradient-to-r from-indigo-900 to-indigo-700 bg-clip-text text-transparent">PropertySense AI</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -27,7 +27,7 @@ const Navbar = () => {
               to="/properties?type=sale"
               className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
                 isActive('/properties') && location.search.includes('sale')
-                  ? 'text-indigo-600'
+                  ? 'text-indigo-600 font-semibold'
                   : 'text-gray-700'
               }`}
             >
@@ -72,7 +72,7 @@ const Navbar = () => {
               </Button>
             </Link>
             <Link to="/list-property">
-              <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">
+              <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg">
                 List Property
               </Button>
             </Link>
