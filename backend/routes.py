@@ -14,6 +14,7 @@ from models import (
     ContactRequest
 )
 from database import properties_collection, favorites_collection
+from ai_services import ai_valuation_service
 
 router = APIRouter()
 
@@ -281,24 +282,31 @@ async def remove_favorite(property_id: str, user_id: str = Query(...)):
 
 @router.post("/valuation", response_model=ValuationResponse)
 async def property_valuation(request: ValuationRequest):
-    """AI-powered property valuation (mock)"""
-    # Mock valuation calculation
-    base_price = random.randint(1000000, 5000000)
-    current_value = base_price
-    six_month_forecast = int(base_price * (1 + random.uniform(-0.05, 0.1)))
-    rental_value = int(current_value * 0.06)
-    price_per_sqft = int(current_value / request.sqft)
-    market_trend = "up" if six_month_forecast > current_value else "down"
-    trend_percentage = abs((six_month_forecast - current_value) / current_value * 100)
-    
-    return ValuationResponse(
-        current_value=current_value,
-        six_month_forecast=six_month_forecast,
-        rental_value=rental_value,
-        price_per_sqft=price_per_sqft,
-        market_trend=market_trend,
-        trend_percentage=round(trend_percentage, 1)
-    )
+    """AI-powered property valuation using LLM"""
+    try:
+        # Use AI service for valuation
+        valuation_data = await ai_valuation_service.get_valuation({
+            'city': request.city,
+            'area': request.area,
+            'property_type': request.property_type,
+            'bedrooms': request.bedrooms,
+            'bathrooms': request.bathrooms,
+            'sqft': request.sqft
+        })
+        
+        return ValuationResponse(**valuation_data)
+    except Exception as e:
+        print(f"Valuation error: {str(e)}")
+        # Fallback to mock if AI fails
+        base_price = random.randint(1000000, 5000000)
+        return ValuationResponse(
+            current_value=base_price,
+            six_month_forecast=int(base_price * 1.05),
+            rental_value=int(base_price * 0.06),
+            price_per_sqft=int(base_price / request.sqft),
+            market_trend="up",
+            trend_percentage=5.0
+        )
 
 
 # CONTACT ENDPOINT
