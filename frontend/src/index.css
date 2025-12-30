@@ -80,6 +80,46 @@ code {
     body {
         @apply bg-background text-foreground;
     }
+    
+    /* RTL Support */
+    [dir="rtl"] {
+        text-align: right;
+    }
+    
+    [dir="rtl"] .space-x-2 > * + * {
+        margin-left: 0;
+        margin-right: 0.5rem;
+    }
+    
+    [dir="rtl"] .space-x-4 > * + * {
+        margin-left: 0;
+        margin-right: 1rem;
+    }
+    
+    [dir="rtl"] .space-x-8 > * + * {
+        margin-left: 0;
+        margin-right: 2rem;
+    }
+    
+    [dir="rtl"] .ml-2 {
+        margin-left: 0;
+        margin-right: 0.5rem;
+    }
+    
+    [dir="rtl"] .mr-2 {
+        margin-left: 0.5rem;
+        margin-right: 0;
+    }
+    
+    [dir="rtl"] .pl-6 {
+        padding-left: 0;
+        padding-right: 1.5rem;
+    }
+    
+    [dir="rtl"] .pr-6 {
+        padding-right: 0;
+        padding-left: 1.5rem;
+    }
 }
 
 @layer base {
