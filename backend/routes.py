@@ -14,7 +14,12 @@ from models import (
     ContactRequest
 )
 from database import properties_collection, favorites_collection
-from ai_services import ai_valuation_service
+from ai_services import (
+    ai_valuation_service, 
+    ai_recommendation_service,
+    ai_market_insights_service,
+    ai_comparative_service
+)
 
 router = APIRouter()
 
@@ -330,3 +335,111 @@ async def contact_agent(request: ContactRequest):
         "message": "Contact request sent successfully",
         "agent_email": property_data["agent"]["email"]
     }
+
+
+# AI RECOMMENDATIONS ENDPOINT
+
+@router.post("/ai/recommendations")
+async def get_ai_recommendations(user_profile: dict):
+    """Get AI-powered property recommendations"""
+    try:
+        # Get all properties for recommendation
+        properties_cursor = properties_collection.find({}).limit(50)
+        properties = await properties_cursor.to_list(length=50)
+        
+        # Get AI recommendations
+        recommendations = await ai_recommendation_service.get_recommendations(
+            user_profile, properties
+        )
+        
+        # Enrich recommendations with full property data
+        enriched_recs = []
+        for rec in recommendations.get('recommendations', []):
+            prop_id = rec['property_id']
+            if ObjectId.is_valid(prop_id):
+                prop_data = await properties_collection.find_one({"_id": ObjectId(prop_id)})
+                if prop_data:
+                    enriched_recs.append({
+                        **rec,
+                        "property": property_helper(prop_data)
+                    })
+        
+        return {
+            "recommendations": enriched_recs,
+            "insights": recommendations.get('insights', '')
+        }
+    except Exception as e:
+        print(f"Recommendation error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to generate recommendations")
+
+
+# AI MARKET INSIGHTS ENDPOINT
+
+@router.get("/ai/market-insights")
+async def get_market_insights(location: Optional[str] = None):
+    """Get AI-powered market insights and analytics"""
+    try:
+        # Get properties for analysis
+        query = {}
+        if location:
+            query["$or"] = [
+                {"location.city": location},
+                {"location.area": location}
+            ]
+        
+        properties_cursor = properties_collection.find(query).limit(100)
+        properties = await properties_cursor.to_list(length=100)
+        
+        if not properties:
+            raise HTTPException(status_code=404, detail="No properties found for analysis")
+        
+        # Get AI insights
+        insights = await ai_market_insights_service.get_insights(properties, location)
+        
+        return insights
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Market insights error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to generate market insights")
+
+
+# AI COMPARATIVE ANALYSIS ENDPOINT
+
+@router.post("/ai/compare")
+async def compare_properties(property_ids: list[str]):
+    """Compare properties with AI analysis"""
+    try:
+        if len(property_ids) < 2:
+            raise HTTPException(status_code=400, detail="Need at least 2 properties to compare")
+        
+        # Get all properties
+        properties_cursor = properties_collection.find({})
+        properties = await properties_cursor.to_list(length=1000)
+        
+        # Get AI comparison
+        comparison = await ai_comparative_service.compare(property_ids, properties)
+        
+        if "error" in comparison:
+            raise HTTPException(status_code=400, detail=comparison["error"])
+        
+        # Enrich with full property data
+        enriched_matrix = []
+        for item in comparison.get('comparison_matrix', []):
+            prop_id = item['property_id']
+            if ObjectId.is_valid(prop_id):
+                prop_data = await properties_collection.find_one({"_id": ObjectId(prop_id)})
+                if prop_data:
+                    enriched_matrix.append({
+                        **item,
+                        "property": property_helper(prop_data)
+                    })
+        
+        comparison['comparison_matrix'] = enriched_matrix
+        return comparison
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Comparison error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to compare properties")
