@@ -27,6 +27,9 @@ async def root():
 # Include property routes
 api_router.include_router(api_routes)
 
+# Include chat routes
+api_router.include_router(chat_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
 
