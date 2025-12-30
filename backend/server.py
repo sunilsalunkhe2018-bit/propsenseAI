@@ -7,6 +7,7 @@ import logging
 from pathlib import Path
 
 from routes import router as api_routes
+from chat_routes import router as chat_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
