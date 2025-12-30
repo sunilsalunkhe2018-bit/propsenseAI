@@ -155,13 +155,42 @@ const Navbar = () => {
             >
               Commercial
             </Link>
-            <Link
-              to="/valuation"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Home Valuation
-            </Link>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 py-2 text-sm font-medium text-gray-700">
+                <Sparkles className="w-4 h-4" />
+                AI Features
+              </div>
+              <div className="pl-6 space-y-2">
+                <Link
+                  to="/ai-recommendations"
+                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  AI Recommendations
+                </Link>
+                <Link
+                  to="/ai-insights"
+                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Market Insights
+                </Link>
+                <Link
+                  to="/ai-comparison"
+                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Compare Properties
+                </Link>
+                <Link
+                  to="/valuation"
+                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  AI Valuation
+                </Link>
+              </div>
+            </div>
             <div className="pt-3 border-t border-gray-200 space-y-3">
               <Link
                 to="/favorites"
