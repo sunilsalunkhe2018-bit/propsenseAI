@@ -31,6 +31,7 @@ import { Checkbox } from '../components/ui/checkbox';
 import { toast } from '../hooks/use-toast';
 import { cities, areas, propertyTypes } from '../mockData';
 import { createProperty } from '../utils/api';
+import VirtualTourUpload from '../components/VirtualTourUpload';
 
 const ListProperty = () => {
   const navigate = useNavigate();
@@ -38,6 +39,7 @@ const ListProperty = () => {
   const [images, setImages] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [generatingDescription, setGeneratingDescription] = useState(false);
+  const [virtualTour, setVirtualTour] = useState(null);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -191,7 +193,7 @@ const ListProperty = () => {
               <p className="text-gray-600 mt-1">Upload images and details to list in minutes</p>
             </div>
             <div className="flex items-center gap-2">
-              {[1, 2, 3].map((s) => (
+              {[1, 2, 3, 4].map((s) => (
                 <div
                   key={s}
                   className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
