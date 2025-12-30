@@ -437,6 +437,19 @@ const PropertyDetail = () => {
           )}
         </div>
       )}
+
+      {/* Virtual Tour Viewer */}
+      {showVirtualTour && property.images && (
+        <VirtualTourViewer
+          panoramas={property.images.map((img, idx) => ({
+            id: `pano_${idx}`,
+            imageUrl: getImageUrl(img),
+            title: `${property.title} - View ${idx + 1}`,
+            hotspots: []
+          }))}
+          onClose={() => setShowVirtualTour(false)}
+        />
+      )}
     </div>
   );
 };
