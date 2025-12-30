@@ -218,13 +218,15 @@ const ChatWidget = () => {
     <>
       {/* Chat Toggle Button */}
       <button
+        id="chat-toggle-btn"
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110",
+          "fixed bottom-6 right-6 z-[9999] w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110",
           isOpen 
             ? "bg-gray-700 hover:bg-gray-600" 
             : "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700"
         )}
+        style={{ position: 'fixed', bottom: '24px', right: '24px' }}
       >
         {isOpen ? (
           <X className="w-6 h-6 text-white" />
