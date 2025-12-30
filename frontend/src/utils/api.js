@@ -57,4 +57,17 @@ export const contactAgent = (data) => {
   return api.post('/contact', data);
 };
 
+// AI Services
+export const getAIRecommendations = (userProfile) => {
+  return api.post('/ai/recommendations', userProfile);
+};
+
+export const getMarketInsights = (location = null) => {
+  return api.get('/ai/market-insights', { params: { location } });
+};
+
+export const compareProperties = (propertyIds) => {
+  return api.post('/ai/compare', propertyIds);
+};
+
 export default api;
