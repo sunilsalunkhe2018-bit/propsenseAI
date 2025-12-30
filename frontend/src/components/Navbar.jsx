@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Heart, User, Menu, X } from 'lucide-react';
+import { Search, Heart, User, Menu, X, Sparkles, ChevronDown } from 'lucide-react';
 import { Button } from './ui/button';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [aiDropdownOpen, setAiDropdownOpen] = useState(false);
   const location = useLocation();
 
   const isActive = (path) => location.pathname === path;
@@ -49,14 +50,55 @@ const Navbar = () => {
             >
               Commercial
             </Link>
-            <Link
-              to="/valuation"
-              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
-                isActive('/valuation') ? 'text-indigo-600' : 'text-gray-700'
-              }`}
+            
+            {/* AI Features Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={() => setAiDropdownOpen(true)}
+              onMouseLeave={() => setAiDropdownOpen(false)}
             >
-              Home Valuation
-            </Link>
+              <button className="text-sm font-medium text-gray-700 transition-colors hover:text-indigo-600 flex items-center gap-1">
+                <Sparkles className="w-4 h-4" />
+                AI Features
+                <ChevronDown className="w-3 h-3" />
+              </button>
+              {aiDropdownOpen && (
+                <div className="absolute top-full left-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2">
+                  <Link
+                    to="/ai-recommendations"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+                    onClick={() => setAiDropdownOpen(false)}
+                  >
+                    <Sparkles className="w-4 h-4 inline mr-2" />
+                    AI Recommendations
+                  </Link>
+                  <Link
+                    to="/ai-insights"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+                    onClick={() => setAiDropdownOpen(false)}
+                  >
+                    <Sparkles className="w-4 h-4 inline mr-2" />
+                    Market Insights
+                  </Link>
+                  <Link
+                    to="/ai-comparison"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+                    onClick={() => setAiDropdownOpen(false)}
+                  >
+                    <Sparkles className="w-4 h-4 inline mr-2" />
+                    Compare Properties
+                  </Link>
+                  <Link
+                    to="/valuation"
+                    className="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600"
+                    onClick={() => setAiDropdownOpen(false)}
+                  >
+                    <Sparkles className="w-4 h-4 inline mr-2" />
+                    AI Valuation
+                  </Link>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Desktop Actions */}
