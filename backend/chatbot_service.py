@@ -1,6 +1,7 @@
 """
 AI Property Agent - Conversational real estate assistant
 Helps buyers find properties, schedule appointments, get insights, and make informed decisions.
+Directly integrated with native property listings.
 """
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
@@ -8,8 +9,9 @@ from dotenv import load_dotenv
 import os
 import json
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Optional, Dict, Any, List
+import re
 
 # Load environment variables
 ROOT_DIR = Path(__file__).parent
@@ -18,18 +20,18 @@ load_dotenv(ROOT_DIR / '.env')
 # Get API key
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
 
-# Store chat sessions in memory (in production, use Redis or database)
+# Store chat sessions in memory
 chat_sessions: Dict[str, Dict[str, Any]] = {}
 
 
 class PropertyAgentTools:
-    """Tools available to the AI Property Agent"""
+    """Tools for searching and managing property data"""
     
     def __init__(self, db):
         self.db = db
         
     async def search_properties(self, filters: dict) -> List[dict]:
-        """Search properties based on filters"""
+        """Search properties from our database"""
         query = {}
         
         if filters.get('type'):
@@ -40,40 +42,44 @@ class PropertyAgentTools:
             query['location.area'] = {'$regex': filters['area'], '$options': 'i'}
         if filters.get('property_type'):
             query['property_type'] = {'$regex': filters['property_type'], '$options': 'i'}
+        if filters.get('bedrooms'):
+            query['bedrooms'] = filters['bedrooms']
         if filters.get('min_bedrooms'):
             query['bedrooms'] = {'$gte': filters['min_bedrooms']}
-        if filters.get('max_bedrooms'):
-            query['bedrooms'] = query.get('bedrooms', {})
-            query['bedrooms']['$lte'] = filters['max_bedrooms']
-        if filters.get('min_price'):
-            query['price'] = {'$gte': filters['min_price']}
         if filters.get('max_price'):
+            query['price'] = {'$lte': filters['max_price']}
+        if filters.get('min_price'):
             query['price'] = query.get('price', {})
-            query['price']['$lte'] = filters['max_price']
+            query['price']['$gte'] = filters['min_price']
         
         cursor = self.db.properties.find(query).limit(10)
         properties = await cursor.to_list(length=10)
         
-        # Convert ObjectId to string
         for prop in properties:
             prop['_id'] = str(prop['_id'])
         
         return properties
     
-    async def get_property_details(self, property_id: str) -> Optional[dict]:
-        """Get detailed information about a specific property"""
+    async def get_all_properties(self, limit: int = 10) -> List[dict]:
+        """Get all available properties"""
+        cursor = self.db.properties.find({}).limit(limit)
+        properties = await cursor.to_list(length=limit)
+        for prop in properties:
+            prop['_id'] = str(prop['_id'])
+        return properties
+    
+    async def get_property_by_id(self, property_id: str) -> Optional[dict]:
+        """Get property by ID"""
         from bson import ObjectId
-        
         if not ObjectId.is_valid(property_id):
             return None
-            
-        property_data = await self.db.properties.find_one({"_id": ObjectId(property_id)})
-        if property_data:
-            property_data['_id'] = str(property_data['_id'])
-        return property_data
+        prop = await self.db.properties.find_one({"_id": ObjectId(property_id)})
+        if prop:
+            prop['_id'] = str(prop['_id'])
+        return prop
     
     async def get_market_stats(self, location: str = None) -> dict:
-        """Get market statistics for a location"""
+        """Get market statistics"""
         query = {}
         if location:
             query['$or'] = [
@@ -84,288 +90,257 @@ class PropertyAgentTools:
         properties = await self.db.properties.find(query).to_list(length=100)
         
         if not properties:
-            return {"message": "No properties found for this location"}
+            return {"total": 0, "message": "No properties found"}
         
         prices = [p['price'] for p in properties]
-        avg_price = sum(prices) / len(prices)
-        
-        by_type = {}
-        for p in properties:
-            ptype = p['property_type']
-            if ptype not in by_type:
-                by_type[ptype] = []
-            by_type[ptype].append(p['price'])
-        
-        type_stats = {
-            ptype: {
-                'count': len(prices),
-                'avg_price': sum(prices) / len(prices),
-                'min_price': min(prices),
-                'max_price': max(prices)
-            }
-            for ptype, prices in by_type.items()
-        }
-        
         return {
-            'total_properties': len(properties),
-            'average_price': avg_price,
+            'total': len(properties),
+            'avg_price': sum(prices) / len(prices),
             'min_price': min(prices),
             'max_price': max(prices),
-            'by_property_type': type_stats,
             'location': location or 'All UAE'
         }
-    
-    async def compare_properties(self, property_ids: List[str]) -> List[dict]:
-        """Compare multiple properties side by side"""
-        from bson import ObjectId
-        
-        properties = []
-        for pid in property_ids[:5]:  # Max 5 properties
-            if ObjectId.is_valid(pid):
-                prop = await self.db.properties.find_one({"_id": ObjectId(pid)})
-                if prop:
-                    prop['_id'] = str(prop['_id'])
-                    properties.append(prop)
-        
-        return properties
 
 
 class AIPropertyAgent:
-    """Main AI Property Agent class"""
+    """AI Property Agent - directly integrated with native listings"""
     
     def __init__(self, db):
         self.db = db
         self.tools = PropertyAgentTools(db)
         
-    def _get_system_prompt(self) -> str:
-        return """You are PropertySense AI Agent, an expert real estate assistant for the UAE property market. 
-You help buyers find their perfect property, provide market insights, schedule viewings, and make informed decisions.
+    def _get_system_prompt(self, available_properties: str) -> str:
+        return f"""You are PropertySense AI, a helpful real estate assistant for UAE properties.
 
-YOUR CAPABILITIES:
-1. **Property Search**: Find properties based on budget, location, bedrooms, property type (apartment, villa, penthouse, commercial)
-2. **Market Insights**: Provide price trends, area comparisons, and investment advice
-3. **Property Comparisons**: Compare multiple properties side by side
-4. **Appointment Scheduling**: Help schedule property viewings with agents
-5. **Expert Advice**: Answer questions about buying/renting process in UAE
+IMPORTANT RULES:
+1. ONLY recommend properties from the list below - these are our ACTUAL listings
+2. NEVER ask users for links to other property portals
+3. NEVER ask too many questions - be proactive and show relevant listings immediately
+4. When user asks for properties, SHOW them directly from the available listings
+5. Include property IDs so users can reference them
+6. Keep responses concise and helpful
 
-WHEN RESPONDING:
-- Be conversational and helpful
-- Ask clarifying questions to understand needs better
-- Provide specific property recommendations when possible
-- Include property IDs when mentioning specific properties
-- Format prices in AED with proper formatting
-- Be knowledgeable about UAE real estate (Dubai, Abu Dhabi, etc.)
+AVAILABLE PROPERTIES IN OUR DATABASE:
+{available_properties}
 
-AVAILABLE AREAS: Dubai Marina, Downtown Dubai, Palm Jumeirah, Business Bay, Arabian Ranches, JBR, Abu Dhabi Corniche
-PROPERTY TYPES: Apartment, Villa, Penthouse, Townhouse, Commercial
+WHAT YOU CAN DO:
+- Show properties matching user criteria (bedrooms, location, price, type)
+- Provide property details and recommendations
+- Help schedule viewings (ask for name, phone, preferred date/time)
+- Answer questions about UAE real estate
 
-When user wants to schedule a viewing:
-1. Ask for property they're interested in (if not specified)
-2. Ask for preferred date and time
-3. Ask for their name and contact number
-4. Confirm the appointment details
+RESPONSE STYLE:
+- Be direct and show properties immediately when asked
+- Don't ask unnecessary follow-up questions
+- If user's criteria is vague, show a variety of options
+- Always use property IDs from the list above
+- Format prices nicely (AED X,XXX,XXX)
 
-Always be professional, knowledgeable, and focused on helping the user make the best property decision."""
+Remember: All properties shown must be from the database listing above. Never reference external sites."""
 
-    async def _execute_tool(self, tool_name: str, params: dict) -> str:
-        """Execute a tool and return results"""
-        try:
-            if tool_name == 'search_properties':
-                results = await self.tools.search_properties(params)
-                if not results:
-                    return "No properties found matching your criteria."
-                
-                response = f"Found {len(results)} properties:\n\n"
-                for i, prop in enumerate(results, 1):
-                    response += f"{i}. **{prop['title']}**\n"
-                    response += f"   - ID: {prop['_id']}\n"
-                    response += f"   - Price: AED {prop['price']:,}\n"
-                    response += f"   - Location: {prop['location']['area']}, {prop['location']['city']}\n"
-                    response += f"   - Beds: {prop['bedrooms']} | Baths: {prop['bathrooms']} | Area: {prop['area']} sqft\n"
-                    response += f"   - Type: {prop['property_type']} ({prop['type']})\n\n"
-                return response
-                
-            elif tool_name == 'get_property_details':
-                result = await self.tools.get_property_details(params.get('property_id', ''))
-                if not result:
-                    return "Property not found."
-                
-                return f"""**{result['title']}**
-- Price: AED {result['price']:,}
-- Location: {result['location']['area']}, {result['location']['city']}
-- Type: {result['property_type']} for {result['type']}
-- Bedrooms: {result['bedrooms']} | Bathrooms: {result['bathrooms']}
-- Size: {result['area']} sqft
-- Features: {', '.join(result.get('features', []))}
-- Description: {result.get('description', 'N/A')}
-- Agent: {result['agent']['name']} ({result['agent']['phone']})"""
-
-            elif tool_name == 'get_market_stats':
-                result = await self.tools.get_market_stats(params.get('location'))
-                return f"""Market Statistics for {result.get('location', 'UAE')}:
-- Total Properties: {result['total_properties']}
-- Average Price: AED {result['average_price']:,.0f}
-- Price Range: AED {result['min_price']:,} - AED {result['max_price']:,}
-- Property Types: {', '.join(result.get('by_property_type', {}).keys())}"""
-
-            elif tool_name == 'compare_properties':
-                results = await self.tools.compare_properties(params.get('property_ids', []))
-                if not results:
-                    return "No properties found for comparison."
-                
-                response = "**Property Comparison:**\n\n"
-                for prop in results:
-                    response += f"**{prop['title']}** (ID: {prop['_id']})\n"
-                    response += f"- Price: AED {prop['price']:,}\n"
-                    response += f"- Size: {prop['area']} sqft | Price/sqft: AED {prop['price']/prop['area']:,.0f}\n"
-                    response += f"- Location: {prop['location']['area']}\n"
-                    response += f"- Beds: {prop['bedrooms']} | Baths: {prop['bathrooms']}\n\n"
-                return response
-                
-        except Exception as e:
-            return f"Error executing {tool_name}: {str(e)}"
+    def _format_properties_for_context(self, properties: List[dict]) -> str:
+        """Format properties for the system prompt"""
+        if not properties:
+            return "No properties currently available."
         
-        return "Unknown tool"
+        lines = []
+        for p in properties:
+            line = f"ID: {p['_id']} | {p['title']} | {p['property_type']} | {p['bedrooms']}BR | {p['location']['area']}, {p['location']['city']} | AED {p['price']:,} | {p['type']}"
+            lines.append(line)
+        return "\n".join(lines)
 
-    async def _analyze_intent(self, message: str, context: List[dict]) -> dict:
-        """Analyze user intent to determine if we need to call tools"""
+    def _format_property_response(self, properties: List[dict]) -> str:
+        """Format properties for display to user"""
+        if not properties:
+            return "I couldn't find any properties matching your criteria. Would you like me to show you all available listings?"
+        
+        response = f"Here are {len(properties)} properties from our listings:\n\n"
+        for i, p in enumerate(properties, 1):
+            response += f"**{i}. {p['title']}**\n"
+            response += f"   📍 {p['location']['area']}, {p['location']['city']}\n"
+            response += f"   💰 AED {p['price']:,}"
+            if p['type'] == 'rent':
+                response += "/year"
+            response += f"\n   🛏️ {p['bedrooms']} beds | 🚿 {p['bathrooms']} baths | 📐 {p['area']} sqft\n"
+            response += f"   🏠 {p['property_type']} for {p['type'].title()}\n"
+            response += f"   🆔 Property ID: {p['_id']}\n\n"
+        
+        response += "Would you like more details on any of these properties, or shall I help you schedule a viewing?"
+        return response
+
+    async def _search_from_message(self, message: str) -> dict:
+        """Extract search criteria from user message"""
         message_lower = message.lower()
+        filters = {}
         
-        # Check for property search intent
-        search_keywords = ['find', 'search', 'looking for', 'show me', 'want', 'need', 'properties', 'apartment', 'villa', 'house', 'bedroom', 'br', 'budget']
-        if any(kw in message_lower for kw in search_keywords):
-            filters = {}
-            
-            # Detect type (buy/rent)
-            if 'rent' in message_lower:
-                filters['type'] = 'rent'
-            elif 'buy' in message_lower or 'sale' in message_lower or 'purchase' in message_lower:
-                filters['type'] = 'sale'
-            
-            # Detect property type
-            if 'villa' in message_lower:
-                filters['property_type'] = 'Villa'
-            elif 'penthouse' in message_lower:
-                filters['property_type'] = 'Penthouse'
-            elif 'apartment' in message_lower or 'flat' in message_lower:
-                filters['property_type'] = 'Apartment'
-            elif 'commercial' in message_lower or 'office' in message_lower:
-                filters['property_type'] = 'Commercial'
-            
-            # Detect bedrooms
-            import re
-            bedroom_match = re.search(r'(\d+)\s*(?:bed|br|bedroom)', message_lower)
-            if bedroom_match:
-                filters['min_bedrooms'] = int(bedroom_match.group(1))
-                filters['max_bedrooms'] = int(bedroom_match.group(1))
-            
-            # Detect location
-            locations = ['dubai marina', 'downtown', 'palm jumeirah', 'business bay', 'arabian ranches', 'jbr', 'abu dhabi', 'corniche']
-            for loc in locations:
-                if loc in message_lower:
-                    filters['area'] = loc.title()
-                    break
-            
-            # Detect budget
-            budget_match = re.search(r'(\d+(?:,\d+)*(?:\.\d+)?)\s*(?:k|m|million|aed)?', message_lower)
-            if budget_match:
-                budget = budget_match.group(1).replace(',', '')
+        # Detect buy/rent
+        if any(w in message_lower for w in ['rent', 'renting', 'lease']):
+            filters['type'] = 'rent'
+        elif any(w in message_lower for w in ['buy', 'purchase', 'sale', 'buying']):
+            filters['type'] = 'sale'
+        
+        # Detect property type
+        if 'villa' in message_lower:
+            filters['property_type'] = 'Villa'
+        elif 'penthouse' in message_lower:
+            filters['property_type'] = 'Penthouse'
+        elif any(w in message_lower for w in ['apartment', 'flat', 'apt']):
+            filters['property_type'] = 'Apartment'
+        elif any(w in message_lower for w in ['commercial', 'office']):
+            filters['property_type'] = 'Commercial'
+        
+        # Detect bedrooms
+        bedroom_patterns = [
+            r'(\d+)\s*(?:bed|bedroom|br|bhk)',
+            r'(\d+)\s*-?\s*(?:bed|bedroom|br)',
+        ]
+        for pattern in bedroom_patterns:
+            match = re.search(pattern, message_lower)
+            if match:
+                filters['bedrooms'] = int(match.group(1))
+                break
+        
+        # Detect location
+        locations = {
+            'dubai marina': 'Dubai Marina',
+            'marina': 'Dubai Marina',
+            'downtown': 'Downtown Dubai',
+            'downtown dubai': 'Downtown Dubai',
+            'palm': 'Palm Jumeirah',
+            'palm jumeirah': 'Palm Jumeirah',
+            'business bay': 'Business Bay',
+            'arabian ranches': 'Arabian Ranches',
+            'jbr': 'Jumeirah Beach Residence',
+            'jumeirah beach': 'Jumeirah Beach Residence',
+            'abu dhabi': 'Abu Dhabi',
+            'corniche': 'Corniche'
+        }
+        for key, value in locations.items():
+            if key in message_lower:
+                filters['area'] = value
+                break
+        
+        # Detect budget
+        budget_patterns = [
+            r'(\d+(?:,\d+)*)\s*(?:aed|dhs|dirhams?)',
+            r'budget\s*(?:of|is|:)?\s*(\d+(?:,\d+)*)',
+            r'under\s*(\d+(?:,\d+)*)',
+            r'below\s*(\d+(?:,\d+)*)',
+            r'(\d+)\s*(?:million|m)\b',
+            r'(\d+)\s*(?:k)\b',
+        ]
+        for pattern in budget_patterns:
+            match = re.search(pattern, message_lower)
+            if match:
+                budget = match.group(1).replace(',', '')
                 budget = float(budget)
-                if 'million' in message_lower or 'm' in message_lower.split():
+                if 'million' in message_lower or pattern.endswith(r'm)\b'):
                     budget *= 1000000
-                elif 'k' in message_lower:
+                elif 'k' in message_lower.split():
                     budget *= 1000
-                filters['max_price'] = int(budget * 1.2)  # 20% buffer
-                filters['min_price'] = int(budget * 0.5)
-            
-            if filters:
-                return {'tool': 'search_properties', 'params': filters}
+                filters['max_price'] = int(budget * 1.2)
+                break
         
-        # Check for market insights intent
-        insight_keywords = ['market', 'insight', 'trend', 'stats', 'statistics', 'average', 'prices']
-        if any(kw in message_lower for kw in insight_keywords):
-            location = None
-            locations = ['dubai marina', 'downtown', 'palm jumeirah', 'business bay', 'dubai', 'abu dhabi']
-            for loc in locations:
-                if loc in message_lower:
-                    location = loc.title()
-                    break
-            return {'tool': 'get_market_stats', 'params': {'location': location}}
-        
-        # Check for property details intent
-        if 'details' in message_lower or 'more about' in message_lower or 'tell me about' in message_lower:
-            # Try to extract property ID from message or recent context
-            import re
-            id_match = re.search(r'([a-f0-9]{24})', message)
-            if id_match:
-                return {'tool': 'get_property_details', 'params': {'property_id': id_match.group(1)}}
-        
-        # Check for comparison intent
-        if 'compare' in message_lower:
-            import re
-            ids = re.findall(r'([a-f0-9]{24})', message)
-            if ids:
-                return {'tool': 'compare_properties', 'params': {'property_ids': ids}}
-        
-        return {'tool': None, 'params': {}}
+        return filters
 
     async def chat(self, session_id: str, message: str) -> dict:
-        """Process a chat message and return response"""
+        """Process chat message and return response"""
         
-        # Initialize or get session
+        # Initialize session
         if session_id not in chat_sessions:
             chat_sessions[session_id] = {
                 'messages': [],
-                'preferences': {},
-                'appointments': [],
                 'created_at': datetime.utcnow()
             }
         
         session = chat_sessions[session_id]
-        
-        # Add user message to history
         session['messages'].append({
             'role': 'user',
             'content': message,
             'timestamp': datetime.utcnow().isoformat()
         })
         
-        # Analyze intent and potentially execute tools
-        intent = await self._analyze_intent(message, session['messages'])
-        tool_context = ""
+        # Get all properties for context
+        all_properties = await self.tools.get_all_properties(limit=20)
+        properties_context = self._format_properties_for_context(all_properties)
         
-        if intent['tool']:
-            tool_result = await self._execute_tool(intent['tool'], intent['params'])
-            tool_context = f"\n\n[TOOL RESULT - {intent['tool']}]:\n{tool_result}\n\n"
+        # Check if user is searching for properties
+        message_lower = message.lower()
+        search_keywords = ['show', 'find', 'search', 'looking', 'want', 'need', 'properties', 'apartment', 'villa', 'house', 'bedroom', 'br', 'available', 'list']
         
-        # Build conversation history for LLM
-        conversation_history = ""
-        recent_messages = session['messages'][-10:]  # Last 10 messages
-        for msg in recent_messages[:-1]:  # Exclude current message
-            role = "User" if msg['role'] == 'user' else "Assistant"
-            conversation_history += f"{role}: {msg['content']}\n\n"
+        tool_result = ""
+        if any(kw in message_lower for kw in search_keywords):
+            # Extract search criteria and search
+            filters = await self._search_from_message(message)
+            if filters:
+                results = await self.tools.search_properties(filters)
+            else:
+                results = all_properties[:6]  # Show top 6 if no specific criteria
+            
+            tool_result = self._format_property_response(results)
         
-        # Create prompt for LLM
-        prompt = f"""Previous conversation:
-{conversation_history}
-
-{tool_context}
-User: {message}
-
-Respond helpfully based on the conversation and any tool results above. If tool results contain properties, summarize them nicely for the user. Be conversational and offer to help further."""
-
+        # Check for market insights
+        elif any(kw in message_lower for kw in ['market', 'trend', 'average', 'price', 'stats', 'insight']):
+            location = None
+            for loc in ['dubai', 'abu dhabi', 'marina', 'downtown', 'palm']:
+                if loc in message_lower:
+                    location = loc.title()
+                    break
+            stats = await self.tools.get_market_stats(location)
+            tool_result = f"📊 Market Stats for {stats.get('location', 'UAE')}:\n"
+            tool_result += f"• Total Properties: {stats['total']}\n"
+            tool_result += f"• Average Price: AED {stats['avg_price']:,.0f}\n"
+            tool_result += f"• Price Range: AED {stats['min_price']:,} - AED {stats['max_price']:,}"
+        
+        # Check for property details by ID
+        elif 'detail' in message_lower or 'more about' in message_lower:
+            id_match = re.search(r'([a-f0-9]{24})', message)
+            if id_match:
+                prop = await self.tools.get_property_by_id(id_match.group(1))
+                if prop:
+                    tool_result = f"**{prop['title']}**\n\n"
+                    tool_result += f"📍 Location: {prop['location']['area']}, {prop['location']['city']}\n"
+                    tool_result += f"💰 Price: AED {prop['price']:,}"
+                    if prop['type'] == 'rent':
+                        tool_result += "/year"
+                    tool_result += f"\n🏠 Type: {prop['property_type']} for {prop['type'].title()}\n"
+                    tool_result += f"🛏️ Bedrooms: {prop['bedrooms']} | 🚿 Bathrooms: {prop['bathrooms']}\n"
+                    tool_result += f"📐 Size: {prop['area']} sqft\n"
+                    tool_result += f"✨ Features: {', '.join(prop.get('features', []))}\n\n"
+                    tool_result += f"📝 {prop.get('description', '')}\n\n"
+                    tool_result += f"👤 Agent: {prop['agent']['name']}\n"
+                    tool_result += f"📞 Contact: {prop['agent']['phone']}"
+        
+        # If we have tool results, return them directly
+        if tool_result:
+            session['messages'].append({
+                'role': 'assistant',
+                'content': tool_result,
+                'timestamp': datetime.utcnow().isoformat()
+            })
+            return {
+                'response': tool_result,
+                'session_id': session_id,
+                'tool_used': 'property_search',
+                'timestamp': datetime.utcnow().isoformat()
+            }
+        
+        # For general questions, use LLM
         try:
-            # Initialize LLM chat
             chat = LlmChat(
                 api_key=EMERGENT_LLM_KEY,
                 session_id=f"property_agent_{session_id}",
-                system_message=self._get_system_prompt()
+                system_message=self._get_system_prompt(properties_context)
             ).with_model('openai', 'gpt-5.2')
             
-            # Get response
+            # Build recent context
+            recent = session['messages'][-6:]
+            context = "\n".join([f"{'User' if m['role']=='user' else 'Assistant'}: {m['content']}" for m in recent[:-1]])
+            
+            prompt = f"{context}\n\nUser: {message}\n\nRespond helpfully. If the user is asking about properties, recommend from the available listings."
+            
             response = await chat.send_message(UserMessage(text=prompt))
             
-            # Add assistant response to history
             session['messages'].append({
                 'role': 'assistant',
                 'content': response,
@@ -375,90 +350,75 @@ Respond helpfully based on the conversation and any tool results above. If tool 
             return {
                 'response': response,
                 'session_id': session_id,
-                'tool_used': intent['tool'],
+                'tool_used': None,
                 'timestamp': datetime.utcnow().isoformat()
             }
             
         except Exception as e:
-            error_response = f"I apologize, but I'm having trouble processing your request. Please try again. Error: {str(e)}"
+            error_msg = "I apologize, I'm having trouble processing your request. Please try again."
             session['messages'].append({
                 'role': 'assistant',
-                'content': error_response,
+                'content': error_msg,
                 'timestamp': datetime.utcnow().isoformat()
             })
             return {
-                'response': error_response,
+                'response': error_msg,
                 'session_id': session_id,
-                'tool_used': None,
                 'error': str(e),
                 'timestamp': datetime.utcnow().isoformat()
             }
     
-    async def schedule_appointment(self, session_id: str, appointment_data: dict) -> dict:
-        """Schedule a property viewing appointment"""
-        required_fields = ['property_id', 'name', 'phone', 'date', 'time']
-        missing = [f for f in required_fields if not appointment_data.get(f)]
+    async def schedule_appointment(self, session_id: str, data: dict) -> dict:
+        """Schedule a property viewing"""
+        required = ['property_id', 'name', 'phone', 'date', 'time']
+        missing = [f for f in required if not data.get(f)]
         
         if missing:
-            return {
-                'success': False,
-                'message': f"Missing required fields: {', '.join(missing)}"
-            }
+            return {'success': False, 'message': f"Missing: {', '.join(missing)}"}
         
-        # Get property details
-        property_data = await self.tools.get_property_details(appointment_data['property_id'])
-        if not property_data:
-            return {
-                'success': False,
-                'message': "Property not found"
-            }
+        prop = await self.tools.get_property_by_id(data['property_id'])
+        if not prop:
+            return {'success': False, 'message': "Property not found"}
         
-        # Create appointment record
         appointment = {
             'id': f"APT-{datetime.utcnow().strftime('%Y%m%d%H%M%S')}",
-            'property_id': appointment_data['property_id'],
-            'property_title': property_data['title'],
-            'property_location': f"{property_data['location']['area']}, {property_data['location']['city']}",
-            'agent_name': property_data['agent']['name'],
-            'agent_phone': property_data['agent']['phone'],
-            'agent_email': property_data['agent']['email'],
-            'visitor_name': appointment_data['name'],
-            'visitor_phone': appointment_data['phone'],
-            'visitor_email': appointment_data.get('email', ''),
-            'date': appointment_data['date'],
-            'time': appointment_data['time'],
-            'notes': appointment_data.get('notes', ''),
+            'property_id': data['property_id'],
+            'property_title': prop['title'],
+            'property_location': f"{prop['location']['area']}, {prop['location']['city']}",
+            'agent_name': prop['agent']['name'],
+            'agent_phone': prop['agent']['phone'],
+            'visitor_name': data['name'],
+            'visitor_phone': data['phone'],
+            'date': data['date'],
+            'time': data['time'],
             'status': 'pending',
             'created_at': datetime.utcnow().isoformat()
         }
         
-        # Store in session
         if session_id in chat_sessions:
+            if 'appointments' not in chat_sessions[session_id]:
+                chat_sessions[session_id]['appointments'] = []
             chat_sessions[session_id]['appointments'].append(appointment)
-        
-        # In production, save to database and send notifications
-        # await self.db.appointments.insert_one(appointment)
         
         return {
             'success': True,
             'appointment': appointment,
-            'message': f"Appointment scheduled successfully! {property_data['agent']['name']} will contact you to confirm the viewing at {appointment_data['time']} on {appointment_data['date']}."
+            'message': f"Viewing scheduled! {prop['agent']['name']} will contact you at {data['phone']} to confirm."
         }
     
     def get_chat_history(self, session_id: str) -> List[dict]:
-        """Get chat history for a session"""
+        """Get chat history"""
         if session_id in chat_sessions:
             return chat_sessions[session_id]['messages']
         return []
     
     def clear_session(self, session_id: str) -> bool:
-        """Clear a chat session"""
+        """Clear session"""
         if session_id in chat_sessions:
             del chat_sessions[session_id]
             return True
         return False
 
 
-# Factory function to create agent with database
 def create_property_agent(db) -> AIPropertyAgent:
     return AIPropertyAgent(db)
