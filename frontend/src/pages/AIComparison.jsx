@@ -162,7 +162,7 @@ const AIComparison = () => {
             </Button>
 
             {/* Comparison Matrix */}
-            <div className=\"grid md:grid-cols-2 lg:grid-cols-${comparison.comparison_matrix?.length || 2} gap-4\">
+            <div className={`grid md:grid-cols-2 lg:grid-cols-${comparison.comparison_matrix?.length || 2} gap-4`}>
               {comparison.comparison_matrix?.map((item, idx) => (
                 <Card key={idx} className=\"border-2 border-indigo-200\">
                   <CardHeader className=\"pb-3\">
