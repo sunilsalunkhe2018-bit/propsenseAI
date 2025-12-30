@@ -41,10 +41,10 @@ const SearchBar = ({ variant = 'hero' }) => {
       {/* Buy/Rent Tabs */}
       <Tabs value={searchType} onValueChange={setSearchType} className="mb-4">
         <TabsList className="grid w-full grid-cols-2 max-w-md">
-          <TabsTrigger value="sale" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+          <TabsTrigger value="sale" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">
             Buy
           </TabsTrigger>
-          <TabsTrigger value="rent" className="data-[state=active]:bg-indigo-600 data-[state=active]:text-white">
+          <TabsTrigger value="rent" className="data-[state=active]:bg-indigo-500 data-[state=active]:text-white">
             Rent
           </TabsTrigger>
         </TabsList>
@@ -167,7 +167,7 @@ const SearchBar = ({ variant = 'hero' }) => {
       {/* Search Button */}
       <Button
         onClick={handleSearch}
-        className={`w-full bg-indigo-600 hover:bg-indigo-700 text-white ${isHero ? 'mt-6 h-12 text-lg' : 'mt-4'}`}
+        className={`w-full bg-indigo-500 hover:bg-indigo-500 text-white ${isHero ? 'mt-6 h-12 text-lg' : 'mt-4'}`}
       >
         <Search className="w-5 h-5 mr-2" />
         Search Properties

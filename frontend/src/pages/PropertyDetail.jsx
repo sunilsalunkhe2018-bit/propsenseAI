@@ -69,7 +69,7 @@ const PropertyDetail = () => {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Property not found</h2>
           <Link to="/properties">
-            <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">Browse Properties</Button>
+            <Button className="bg-indigo-500 hover:bg-indigo-500 text-white">Browse Properties</Button>
           </Link>
         </div>
       </div>
@@ -218,7 +218,7 @@ const PropertyDetail = () => {
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Badge className="bg-indigo-600 text-white">
+                      <Badge className="bg-indigo-500 text-white">
                         For {property.type === 'sale' ? 'Sale' : 'Rent'}
                       </Badge>
                       {property.verified && (
@@ -385,7 +385,7 @@ const PropertyDetail = () => {
                     onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
                     rows={3}
                   />
-                  <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+                  <Button type="submit" className="w-full bg-indigo-500 hover:bg-indigo-500 text-white">
                     Send Message
                   </Button>
                 </form>

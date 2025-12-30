@@ -68,7 +68,7 @@ const Valuation = () => {
       <div className="bg-gradient-to-br from-indigo-50 to-blue-50 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-indigo-600 rounded-full flex items-center justify-center">
+            <div className="w-16 h-16 bg-indigo-500 rounded-full flex items-center justify-center">
               <Sparkles className="w-8 h-8 text-white" />
             </div>
           </div>
@@ -201,7 +201,7 @@ const Valuation = () => {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-indigo-600 hover:bg-indigo-700 text-white h-12"
+                  className="w-full bg-indigo-500 hover:bg-indigo-500 text-white h-12"
                   disabled={loading}
                 >
                   {loading ? (

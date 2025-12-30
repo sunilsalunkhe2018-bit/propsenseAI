@@ -196,7 +196,7 @@ const ListProperty = () => {
                   key={s}
                   className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
                     step >= s
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-indigo-500 text-white'
                       : 'bg-gray-200 text-gray-500'
                   }`}
                 >
@@ -247,7 +247,7 @@ const ListProperty = () => {
                     id="file-upload"
                   />
                   <label htmlFor="file-upload">
-                    <Button type="button" className="bg-indigo-600 hover:bg-indigo-700 text-white" asChild>
+                    <Button type="button" className="bg-indigo-500 hover:bg-indigo-500 text-white" asChild>
                       <span>Choose Files</span>
                     </Button>
                   </label>
@@ -271,7 +271,7 @@ const ListProperty = () => {
                             className="w-full h-32 object-cover rounded-lg"
                           />
                           {index === 0 && (
-                            <Badge className="absolute top-2 left-2 bg-indigo-600 text-white">
+                            <Badge className="absolute top-2 left-2 bg-indigo-500 text-white">
                               Cover
                             </Badge>
                           )}
@@ -293,7 +293,7 @@ const ListProperty = () => {
                     type="button"
                     onClick={() => setStep(2)}
                     disabled={images.length === 0}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                    className="bg-indigo-500 hover:bg-indigo-500 text-white"
                   >
                     Next: Property Details
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -527,7 +527,7 @@ const ListProperty = () => {
                   <Button
                     type="button"
                     onClick={() => setStep(3)}
-                    className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                    className="bg-indigo-500 hover:bg-indigo-500 text-white"
                   >
                     Next: Description
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -568,7 +568,7 @@ const ListProperty = () => {
                     type="button"
                     onClick={generateDescription}
                     disabled={generatingDescription || !formData.propertyType}
-                    className="w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white"
+                    className="w-full bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white"
                   >
                     {generatingDescription ? (
                       <>
@@ -653,7 +653,7 @@ const ListProperty = () => {
                   <Button
                     type="submit"
                     disabled={!formData.description}
-                    className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white"
+                    className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white"
                   >
                     <CheckCircle className="w-4 h-4 mr-2" />
                     Publish Property

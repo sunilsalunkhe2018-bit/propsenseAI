@@ -15,10 +15,10 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-indigo-700 rounded-lg flex items-center justify-center shadow-lg">
+            <div className="w-10 h-10 bg-gradient-to-br from-indigo-400 to-indigo-500 rounded-lg flex items-center justify-center shadow-lg">
               <Search className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-indigo-900 to-indigo-700 bg-clip-text text-transparent">PropertySense AI</span>
+            <span className="text-xl font-bold bg-gradient-to-r from-slate-700 to-indigo-700 bg-clip-text text-transparent">PropertySense AI</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -72,7 +72,7 @@ const Navbar = () => {
               </Button>
             </Link>
             <Link to="/list-property">
-              <Button className="bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg">
+              <Button className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white shadow-lg">
                 List Property
               </Button>
             </Link>
@@ -136,7 +136,7 @@ const Navbar = () => {
                 Account
               </Link>
               <Link to="/list-property" onClick={() => setMobileMenuOpen(false)}>
-                <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white">
+                <Button className="w-full bg-indigo-500 hover:bg-indigo-500 text-white">
                   List Property
                 </Button>
               </Link>

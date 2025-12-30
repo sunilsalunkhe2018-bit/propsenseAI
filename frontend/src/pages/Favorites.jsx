@@ -38,7 +38,7 @@ const Favorites = () => {
               Start exploring properties and save your favorites
             </p>
             <Link to="/properties">
-              <Button className="bg-indigo-600 hover:bg-indigo-700 text-white">
+              <Button className="bg-indigo-500 hover:bg-indigo-500 text-white">
                 Browse Properties
               </Button>
             </Link>

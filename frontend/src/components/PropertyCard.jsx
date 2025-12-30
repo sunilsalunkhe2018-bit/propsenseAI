@@ -50,7 +50,7 @@ const PropertyCard = ({ property }) => {
               </Badge>
             )}
             {property.verified && (
-              <Badge className="bg-indigo-600 text-white flex items-center gap-1">
+              <Badge className="bg-indigo-500 text-white flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 Verified
               </Badge>
