@@ -13,7 +13,8 @@ import {
   Mail,
   ChevronLeft,
   ChevronRight,
-  X
+  X,
+  Eye
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -23,6 +24,7 @@ import { Textarea } from '../components/ui/textarea';
 import { toast } from '../hooks/use-toast';
 import { getProperty, contactAgent } from '../utils/api';
 import { getImageUrl } from '../utils/helpers';
+import VirtualTourViewer from '../components/VirtualTourViewer';
 
 const PropertyDetail = () => {
   const { id } = useParams();
@@ -31,6 +33,7 @@ const PropertyDetail = () => {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [showVirtualTour, setShowVirtualTour] = useState(false);
   const [contactForm, setContactForm] = useState({
     name: '',
     email: '',
@@ -184,6 +187,13 @@ const PropertyDetail = () => {
                   </button>
                   <button className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors">
                     <Share2 className="w-5 h-5 text-gray-600" />
+                  </button>
+                  <button 
+                    onClick={() => setShowVirtualTour(true)}
+                    className="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-600 transition-colors flex items-center gap-2"
+                  >
+                    <Eye className="w-5 h-5" />
+                    <span className="font-medium">360° Tour</span>
                   </button>
                 </div>
               </div>
