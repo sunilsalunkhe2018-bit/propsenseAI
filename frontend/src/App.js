@@ -10,6 +10,9 @@ import Valuation from "./pages/Valuation";
 import Favorites from "./pages/Favorites";
 import ListProperty from "./pages/ListProperty";
 import Account from "./pages/Account";
+import AIInsights from "./pages/AIInsights";
+import AIRecommendations from "./pages/AIRecommendations";
+import AIComparison from "./pages/AIComparison";
 import { Toaster } from "./components/ui/toaster";
 
 function App() {
@@ -25,6 +28,9 @@ function App() {
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/list-property" element={<ListProperty />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/ai-insights" element={<AIInsights />} />
+          <Route path="/ai-recommendations" element={<AIRecommendations />} />
+          <Route path="/ai-comparison" element={<AIComparison />} />
         </Routes>
         <Footer />
         <Toaster />
