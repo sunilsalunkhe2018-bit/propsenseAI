@@ -34,6 +34,7 @@ function App() {
           <Route path="/ai-comparison" element={<AIComparison />} />
         </Routes>
         <Footer />
+        <ChatWidget />
         <Toaster />
       </BrowserRouter>
     </div>
