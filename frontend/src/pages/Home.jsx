@@ -155,19 +155,19 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div className="group">
-              <div className="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-indigo-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">400K+</div>
+              <div className="text-4xl font-bold text-indigo-500 mb-2 group-hover:scale-110 transition-transform">400K+</div>
               <div className="text-gray-600">Active Listings</div>
             </div>
             <div className="group">
-              <div className="text-4xl font-bold bg-gradient-to-r from-amber-500 to-amber-600 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">10M+</div>
+              <div className="text-4xl font-bold text-amber-500 mb-2 group-hover:scale-110 transition-transform">10M+</div>
               <div className="text-gray-600">Annual Searches</div>
             </div>
             <div className="group">
-              <div className="text-4xl font-bold bg-gradient-to-r from-indigo-400 to-indigo-500 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">5K+</div>
+              <div className="text-4xl font-bold text-indigo-500 mb-2 group-hover:scale-110 transition-transform">5K+</div>
               <div className="text-gray-600">Verified Agents</div>
             </div>
             <div className="group">
-              <div className="text-4xl font-bold bg-gradient-to-r from-amber-500 to-amber-600 bg-clip-text text-transparent mb-2 group-hover:scale-110 transition-transform">80%</div>
+              <div className="text-4xl font-bold text-amber-500 mb-2 group-hover:scale-110 transition-transform">80%</div>
               <div className="text-gray-600">Dubai Coverage</div>
             </div>
           </div>
