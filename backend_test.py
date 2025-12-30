@@ -173,10 +173,12 @@ class PropertySenseAPITester:
     def get_sample_property_id(self):
         """Get a sample property ID for testing appointments"""
         try:
-            response = requests.get(f"{API_BASE}/properties?limit=1", timeout=10)
+            response = requests.get(f"{API_BASE}/properties", timeout=10)
             if response.status_code == 200:
                 data = response.json()
-                if data and len(data) > 0:
+                if 'properties' in data and len(data['properties']) > 0:
+                    return data['properties'][0]['_id']
+                elif isinstance(data, list) and len(data) > 0:
                     return data[0]['_id']
         except Exception as e:
             print(f"Error getting sample property: {e}")
