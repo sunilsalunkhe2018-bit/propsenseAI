@@ -653,13 +653,67 @@ const ListProperty = () => {
                     Back
                   </Button>
                   <Button
-                    type="submit"
+                    type="button"
+                    onClick={() => setStep(4)}
                     disabled={!formData.description}
-                    className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white"
+                    className="bg-indigo-500 hover:bg-indigo-600 text-white"
                   >
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    Publish Property
+                    Next: Virtual Tour
+                    <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Step 4: Virtual Tour (Optional) */}
+          {step === 4 && (
+            <Card className="shadow-xl">
+              <CardHeader>
+                <CardTitle className="text-2xl flex items-center">
+                  <Sparkles className="w-6 h-6 mr-2 text-indigo-500" />
+                  3D Virtual Tour (Optional)
+                </CardTitle>
+                <p className="text-gray-600">Add an immersive 360° tour to showcase your property</p>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <VirtualTourUpload 
+                  onTourCreated={(tour) => {
+                    setVirtualTour(tour);
+                    toast({
+                      title: 'Virtual Tour Added!',
+                      description: 'Your property now has a 3D virtual tour',
+                    });
+                  }}
+                />
+
+                <div className="flex justify-between pt-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setStep(3)}
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back
+                  </Button>
+                  <div className="flex gap-3">
+                    <Button
+                      type="submit"
+                      variant="outline"
+                      onClick={handleSubmit}
+                    >
+                      Skip Virtual Tour
+                    </Button>
+                    <Button
+                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={!virtualTour}
+                      className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Publish with Virtual Tour
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>
