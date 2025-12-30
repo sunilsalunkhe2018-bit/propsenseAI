@@ -27,9 +27,11 @@ class PropertySenseAPITester:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
         self.test_results = {
+            'health_check': {'status': 'pending', 'details': []},
             'chat_message': {'status': 'pending', 'details': []},
             'appointment_scheduling': {'status': 'pending', 'details': []},
             'chat_history': {'status': 'pending', 'details': []},
+            'additional_endpoints': {'status': 'pending', 'details': []},
             'overall': {'passed': 0, 'failed': 0, 'errors': []}
         }
         
