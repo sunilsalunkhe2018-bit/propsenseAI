@@ -132,6 +132,7 @@ async def get_property(property_id: str):
 
 @router.post("/properties")
 async def create_property(
+    request: Request,
     title: str = Form(...),
     description: str = Form(...),
     price: int = Form(...),
@@ -150,8 +151,21 @@ async def create_property(
     featured: bool = Form(False),
     images: List[UploadFile] = File([])
 ):
-    """Create a new property with image upload"""
+    """Create a new property with image upload (requires Seller/Agent/Admin role)"""
     import json
+    
+    # Check authentication
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required to list properties")
+    
+    # Check role - only Seller, Agent, Admin can list
+    allowed_roles = [UserRole.SELLER.value, UserRole.AGENT.value, UserRole.ADMIN.value]
+    if user["role"] not in allowed_roles:
+        raise HTTPException(
+            status_code=403, 
+            detail="Only Sellers, Agents, or Admins can list properties"
+        )
     
     # Parse features JSON
     try:
@@ -174,6 +188,10 @@ async def create_property(
             
             # Store relative URL
             image_urls.append(f"/uploads/properties/{filename}")
+    
+    # Determine initial status based on role
+    # Admin listings are auto-approved, others need approval
+    initial_status = "approved" if user["role"] == UserRole.ADMIN.value else "pending"
     
     # Create property document
     property_doc = {
@@ -199,7 +217,10 @@ async def create_property(
             "email": agent_email
         },
         "featured": featured,
-        "verified": True,
+        "verified": user["role"] == UserRole.ADMIN.value,
+        "status": initial_status,
+        "listed_by": user["user_id"],
+        "listed_by_role": user["role"],
         "posted_date": datetime.utcnow(),
         "created_at": datetime.utcnow(),
         "updated_at": datetime.utcnow()
@@ -208,7 +229,13 @@ async def create_property(
     result = await properties_collection.insert_one(property_doc)
     property_doc["_id"] = result.inserted_id
     
-    return property_helper(property_doc)
+    response = property_helper(property_doc)
+    
+    # Add message about approval status
+    if initial_status == "pending":
+        response["_message"] = "Property submitted successfully. Pending admin approval."
+    
+    return response
 
 
 @router.put("/properties/{property_id}")
