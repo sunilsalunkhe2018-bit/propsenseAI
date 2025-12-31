@@ -1,4 +1,4 @@
-from fastapi import APIRouter, HTTPException, Query, UploadFile, File, Form
+from fastapi import APIRouter, HTTPException, Query, UploadFile, File, Form, Request
 from typing import List, Optional
 from datetime import datetime
 from bson import ObjectId
@@ -20,6 +20,8 @@ from ai_services import (
     ai_market_insights_service,
     ai_comparative_service
 )
+from auth_routes import get_current_user
+from auth_models import UserRole
 
 router = APIRouter()
 
