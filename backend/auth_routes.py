@@ -158,8 +158,8 @@ async def register(user_data: UserCreate, response: Response):
     )
     
     # Remove sensitive data
-    del user_doc["hashed_password"]
-    del user_doc["_id"] if "_id" in user_doc else None
+    if "_id" in user_doc:
+        del user_doc["_id"]
     
     return TokenResponse(
         access_token=session_token,
