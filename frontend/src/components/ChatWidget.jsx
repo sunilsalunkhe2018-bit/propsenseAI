@@ -199,16 +199,18 @@ const ChatWidget = () => {
   };
 
   const quickPrompts = [
-    "Show me 2BR apartments in Dubai Marina",
-    "What's the average price in Downtown Dubai?",
-    "I want to buy a villa under 5 million",
-    "Help me schedule a property viewing"
+    "Hi, I'm looking for a property",
+    "I want to buy an apartment",
+    "Looking to rent in Dubai Marina",
+    "What's the market like in Downtown?"
   ];
 
   // Format message content with markdown-like styling
   const formatMessage = (content) => {
     // Handle bold text
     let formatted = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    // Handle links [text](url)
+    formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-indigo-600 underline hover:text-indigo-800">$1</a>');
     // Handle line breaks
     formatted = formatted.replace(/\n/g, '<br/>');
     return formatted;
