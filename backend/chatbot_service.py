@@ -109,7 +109,7 @@ class AIPropertyAgent:
         self.tools = PropertyAgentTools(db)
         
     def _get_system_prompt(self) -> str:
-        return """You are PropertySense AI, a friendly and professional real estate assistant for UAE properties.
+        return """You are PropSense AI, a friendly and professional real estate assistant for UAE properties.
 
 YOUR CONVERSATION STYLE:
 1. Be warm, helpful, and conversational

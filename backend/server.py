@@ -16,7 +16,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 # Create the main app
-app = FastAPI(title="PropertySense AI API", version="1.0.0")
+app = FastAPI(title="PropSense AI API", version="1.0.0")
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
@@ -24,7 +24,7 @@ api_router = APIRouter(prefix="/api")
 # Health check endpoint
 @api_router.get("/")
 async def root():
-    return {"message": "PropertySense AI API is running", "version": "1.0.0"}
+    return {"message": "PropSense AI API is running", "version": "1.0.0"}
 
 # Include property routes
 api_router.include_router(api_routes)
@@ -73,10 +73,10 @@ logger = logging.getLogger(__name__)
 @app.on_event("startup")
 async def startup_event():
     """Seed initial data on startup"""
-    logger.info("Starting PropertySense AI API...")
+    logger.info("Starting PropSense AI API...")
     await seed_initial_data()
     logger.info("Database seeding complete")
 
 @app.on_event("shutdown")
 async def shutdown_event():
-    logger.info("Shutting down PropertySense AI API...")
+    logger.info("Shutting down PropSense AI API...")
