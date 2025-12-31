@@ -1,16 +1,26 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Search, Heart, User, Menu, X, Sparkles, ChevronDown } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield } from 'lucide-react';
 import { Button } from './ui/button';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const { t, isRTL } = useLanguage();
+  const { user, isAuthenticated, logout, isAdmin, canListProperty } = useAuth();
 
   const isActive = (path) => location.pathname === path;
+
+  const handleLogout = async () => {
+    await logout();
+    setUserMenuOpen(false);
+    navigate('/');
+  };
 
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
@@ -96,21 +106,105 @@ const Navbar = () => {
           {/* Desktop Actions */}
           <div className={`hidden md:flex items-center ${isRTL ? 'space-x-reverse space-x-4' : 'space-x-4'}`}>
             <LanguageSwitcher variant="ghost" />
-            <Link to="/favorites">
-              <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
-                <Heart className="w-5 h-5" />
-              </Button>
-            </Link>
-            <Link to="/account">
-              <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
-                <User className="w-5 h-5" />
-              </Button>
-            </Link>
-            <Link to="/list-property">
-              <Button className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white shadow-lg">
-                {t('nav.listProperty')}
-              </Button>
-            </Link>
+            
+            {isAuthenticated ? (
+              <>
+                <Link to="/favorites">
+                  <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
+                    <Heart className="w-5 h-5" />
+                  </Button>
+                </Link>
+                
+                {/* User Menu */}
+                <div className="relative">
+                  <button
+                    onClick={() => setUserMenuOpen(!userMenuOpen)}
+                    className="flex items-center gap-2 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  >
+                    {user?.picture ? (
+                      <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
+                    ) : (
+                      <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
+                        <span className="text-indigo-600 font-medium text-sm">{user?.name?.[0]}</span>
+                      </div>
+                    )}
+                    <ChevronDown className="w-4 h-4 text-gray-500" />
+                  </button>
+                  
+                  {userMenuOpen && (
+                    <div className="absolute right-0 mt-2 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50">
+                      <div className="px-4 py-2 border-b border-gray-100">
+                        <p className="font-medium text-gray-900">{user?.name}</p>
+                        <p className="text-sm text-gray-500">{user?.email}</p>
+                        <span className="inline-block mt-1 px-2 py-0.5 text-xs rounded bg-indigo-100 text-indigo-700 capitalize">
+                          {user?.role}
+                        </span>
+                      </div>
+                      
+                      <Link
+                        to="/account"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        <User className="w-4 h-4 inline mr-2" />
+                        My Account
+                      </Link>
+                      
+                      <Link
+                        to="/favorites"
+                        onClick={() => setUserMenuOpen(false)}
+                        className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        <Heart className="w-4 h-4 inline mr-2" />
+                        {t('nav.myFavorites')}
+                      </Link>
+                      
+                      {isAdmin() && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-indigo-600 hover:bg-indigo-50"
+                        >
+                          <Shield className="w-4 h-4 inline mr-2" />
+                          Admin Dashboard
+                        </Link>
+                      )}
+                      
+                      <div className="border-t border-gray-100 mt-2 pt-2">
+                        <button
+                          onClick={handleLogout}
+                          className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        >
+                          <LogOut className="w-4 h-4 inline mr-2" />
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                
+                {canListProperty() && (
+                  <Link to="/list-property">
+                    <Button className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white shadow-lg">
+                      {t('nav.listProperty')}
+                    </Button>
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <Link to="/login">
+                  <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
+                    Sign In
+                  </Button>
+                </Link>
+                <Link to="/register">
+                  <Button className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white shadow-lg">
+                    Sign Up
+                  </Button>
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile Menu Button */}
@@ -127,9 +221,22 @@ const Navbar = () => {
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-gray-200 bg-white">
           <div className={`px-4 py-3 space-y-3 ${isRTL ? 'text-right' : ''}`}>
-            <div className="pb-3 border-b border-gray-200">
+            <div className="pb-3 border-b border-gray-200 flex items-center justify-between">
               <LanguageSwitcher />
+              {isAuthenticated && (
+                <div className="flex items-center gap-2">
+                  {user?.picture ? (
+                    <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
+                  ) : (
+                    <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
+                      <span className="text-indigo-600 font-medium text-sm">{user?.name?.[0]}</span>
+                    </div>
+                  )}
+                  <span className="text-sm font-medium">{user?.name}</span>
+                </div>
+              )}
             </div>
+            
             <Link
               to="/properties?type=sale"
               className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
@@ -151,65 +258,79 @@ const Navbar = () => {
             >
               {t('nav.commercial')}
             </Link>
+            
             <div className="space-y-2">
               <div className={`flex items-center gap-2 py-2 text-sm font-medium text-gray-700 ${isRTL ? 'flex-row-reverse' : ''}`}>
                 <Sparkles className="w-4 h-4" />
                 {t('nav.aiFeatures')}
               </div>
               <div className={`${isRTL ? 'pr-6' : 'pl-6'} space-y-2`}>
-                <Link
-                  to="/ai-recommendations"
-                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
+                <Link to="/ai-recommendations" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.aiRecommendations')}
                 </Link>
-                <Link
-                  to="/ai-insights"
-                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
+                <Link to="/ai-insights" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.marketInsights')}
                 </Link>
-                <Link
-                  to="/ai-comparison"
-                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
+                <Link to="/ai-comparison" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.compareProperties')}
                 </Link>
-                <Link
-                  to="/valuation"
-                  className="block py-2 text-sm text-gray-600 hover:text-indigo-600"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
+                <Link to="/valuation" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.aiValuation')}
                 </Link>
               </div>
             </div>
+            
             <div className="pt-3 border-t border-gray-200 space-y-3">
-              <Link
-                to="/favorites"
-                className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {t('nav.myFavorites')}
-              </Link>
-              <Link
-                to="/account"
-                className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {t('nav.account')}
-              </Link>
-              <Link to="/list-property" onClick={() => setMobileMenuOpen(false)}>
-                <Button className="w-full bg-indigo-500 hover:bg-indigo-500 text-white">
-                  {t('nav.listProperty')}
-                </Button>
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link to="/favorites" className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                    {t('nav.myFavorites')}
+                  </Link>
+                  <Link to="/account" className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                    {t('nav.account')}
+                  </Link>
+                  {isAdmin() && (
+                    <Link to="/admin" className="block py-2 text-sm font-medium text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                      <Shield className="w-4 h-4 inline mr-2" />
+                      Admin Dashboard
+                    </Link>
+                  )}
+                  {canListProperty() && (
+                    <Link to="/list-property" onClick={() => setMobileMenuOpen(false)}>
+                      <Button className="w-full bg-indigo-500 hover:bg-indigo-600 text-white">
+                        {t('nav.listProperty')}
+                      </Button>
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
+                    className="block w-full text-left py-2 text-sm font-medium text-red-600"
+                  >
+                    <LogOut className="w-4 h-4 inline mr-2" />
+                    Sign Out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link to="/login" onClick={() => setMobileMenuOpen(false)}>
+                    <Button variant="outline" className="w-full">Sign In</Button>
+                  </Link>
+                  <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
+                    <Button className="w-full bg-indigo-500 hover:bg-indigo-600 text-white">Sign Up</Button>
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>
+      )}
+      
+      {/* Click outside to close user menu */}
+      {userMenuOpen && (
+        <div 
+          className="fixed inset-0 z-40" 
+          onClick={() => setUserMenuOpen(false)}
+        />
       )}
     </nav>
   );
