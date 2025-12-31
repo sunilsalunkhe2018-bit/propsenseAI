@@ -36,11 +36,32 @@ import { useAuth } from '../context/AuthContext';
 
 const ListProperty = () => {
   const navigate = useNavigate();
+  const { user, isAuthenticated, canListProperty } = useAuth();
   const [step, setStep] = useState(1);
   const [images, setImages] = useState([]);
   const [dragActive, setDragActive] = useState(false);
   const [generatingDescription, setGeneratingDescription] = useState(false);
   const [virtualTour, setVirtualTour] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  // Redirect if not authenticated or doesn't have permission
+  useEffect(() => {
+    if (!isAuthenticated) {
+      toast({
+        title: 'Authentication Required',
+        description: 'Please login to list a property',
+        variant: 'destructive',
+      });
+      navigate('/login');
+    } else if (!canListProperty()) {
+      toast({
+        title: 'Permission Denied',
+        description: 'Only Sellers, Agents, and Admins can list properties',
+        variant: 'destructive',
+      });
+      navigate('/');
+    }
+  }, [isAuthenticated, canListProperty, navigate]);
   
   const [formData, setFormData] = useState({
     title: '',
