@@ -8,6 +8,8 @@ from pathlib import Path
 
 from routes import router as api_routes
 from chat_routes import router as chat_routes
+from auth_routes import router as auth_routes
+from admin_routes import router as admin_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
