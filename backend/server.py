@@ -52,7 +52,7 @@ app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 cors_origins = [
     "http://localhost:3000",
     "https://localhost:3000",
-    "https://smartprop-finder-2.preview.emergentagent.com",
+    "https://smartlisting-3.preview.emergentagent.com",
 ]
 
 app.add_middleware(
