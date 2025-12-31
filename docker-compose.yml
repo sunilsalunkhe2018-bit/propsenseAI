@@ -1,8 +1,6 @@
 # PropSense AI - Docker Compose for Local Development
 # Use this to test your containers locally before deploying to Fargate
 
-version: '3.8'
-
 services:
   # MongoDB Database
   mongodb:
