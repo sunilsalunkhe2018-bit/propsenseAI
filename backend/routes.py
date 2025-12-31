@@ -51,10 +51,30 @@ async def get_properties(
     max_price: Optional[int] = None,
     sort_by: str = "newest",
     limit: int = 50,
-    skip: int = 0
+    skip: int = 0,
+    include_pending: bool = False,
+    request: Request = None
 ):
     """Get all properties with optional filters"""
     query = {}
+    
+    # By default, only show approved properties (or those without status for legacy data)
+    if not include_pending:
+        query["$or"] = [
+            {"status": "approved"},
+            {"status": {"$exists": False}}  # Legacy properties without status
+        ]
+    else:
+        # Check if user is admin/agent to see pending
+        if request:
+            user = await get_current_user(request)
+            if user and user.get("role") in [UserRole.ADMIN.value, UserRole.AGENT.value]:
+                pass  # Allow seeing all
+            else:
+                query["$or"] = [
+                    {"status": "approved"},
+                    {"status": {"$exists": False}}
+                ]
     
     if type:
         query["type"] = type
