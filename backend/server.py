@@ -47,10 +47,18 @@ uploads_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
 # CORS middleware
+# When credentials are included, we cannot use wildcard origin
+# Allow both localhost (development) and production domain
+cors_origins = [
+    "http://localhost:3000",
+    "https://localhost:3000",
+    "https://smartprop-finder-2.preview.emergentagent.com",
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
