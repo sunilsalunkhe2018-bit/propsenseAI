@@ -143,6 +143,9 @@ const ListProperty = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    
     try {
       // Create FormData for multipart upload
       const formDataToSend = new FormData();
@@ -158,9 +161,9 @@ const ListProperty = () => {
       formDataToSend.append('area_location', formData.areaLocation);
       formDataToSend.append('address', formData.address || '');
       formDataToSend.append('features', JSON.stringify(formData.features));
-      formDataToSend.append('agent_name', 'PropertySense Agent');
+      formDataToSend.append('agent_name', user?.name || 'PropSense Agent');
       formDataToSend.append('agent_phone', '+971 50 123 4567');
-      formDataToSend.append('agent_email', 'agent@propertysense.ae');
+      formDataToSend.append('agent_email', user?.email || 'agent@propsense.ae');
       formDataToSend.append('featured', 'false');
       
       // Append image files
@@ -168,23 +171,64 @@ const ListProperty = () => {
         formDataToSend.append('images', img.file);
       });
       
-      await createProperty(formDataToSend);
+      const response = await createProperty(formDataToSend);
+      const data = response.data;
       
-      toast({
-        title: 'Property Listed Successfully!',
-        description: 'Your property is now live on PropSense AI',
-      });
+      // Check if property needs approval
+      if (data._message) {
+        toast({
+          title: 'Property Submitted',
+          description: data._message,
+        });
+      } else {
+        toast({
+          title: 'Property Listed Successfully!',
+          description: 'Your property is now live on PropSense AI',
+        });
+      }
       
       setTimeout(() => {
         navigate('/properties');
       }, 2000);
     } catch (error) {
       console.error('Error creating property:', error);
-      toast({
-        title: 'Error',
-        description: 'Failed to list property. Please try again.',
-        variant: 'destructive',
-      });
+      
+      // Handle specific error cases
+      if (error.response?.status === 401) {
+        toast({
+          title: 'Authentication Required',
+          description: 'Please login to list a property',
+          variant: 'destructive',
+        });
+        navigate('/login');
+      } else if (error.response?.status === 403) {
+        toast({
+          title: 'Permission Denied',
+          description: 'You do not have permission to list properties',
+          variant: 'destructive',
+        });
+      } else if (error.response?.status === 422) {
+        const detail = error.response?.data?.detail;
+        let errorMsg = 'Please check all required fields are filled correctly';
+        if (Array.isArray(detail)) {
+          errorMsg = detail.map(e => e.msg || e.message).join(', ');
+        } else if (typeof detail === 'string') {
+          errorMsg = detail;
+        }
+        toast({
+          title: 'Validation Error',
+          description: errorMsg,
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Error',
+          description: error.response?.data?.detail || 'Failed to list property. Please try again.',
+          variant: 'destructive',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
