@@ -247,7 +247,7 @@ const ChatWidget = () => {
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h3 className="text-white font-semibold text-sm">PropertySense AI</h3>
+                <h3 className="text-white font-semibold text-sm">PropSense AI</h3>
                 <p className="text-indigo-100 text-xs">Your real estate assistant</p>
               </div>
             </div>

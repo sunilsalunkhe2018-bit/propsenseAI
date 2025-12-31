@@ -31,7 +31,7 @@ const Navbar = () => {
             <div className="w-10 h-10 bg-gradient-to-br from-indigo-400 to-indigo-500 rounded-lg flex items-center justify-center shadow-lg">
               <Search className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-slate-700 to-indigo-700 bg-clip-text text-transparent">PropertySense AI</span>
+            <span className="text-xl font-bold bg-gradient-to-r from-slate-700 to-indigo-700 bg-clip-text text-transparent">PropSense AI</span>
           </Link>
 
           {/* Desktop Navigation */}

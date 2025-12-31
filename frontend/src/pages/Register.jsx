@@ -64,7 +64,7 @@ const Register = () => {
             <Users className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">Create Account</CardTitle>
-          <CardDescription>Join PropertySense AI to find your dream property</CardDescription>
+          <CardDescription>Join PropSense AI to find your dream property</CardDescription>
         </CardHeader>
         
         <CardContent>

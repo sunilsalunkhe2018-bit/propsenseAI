@@ -150,7 +150,7 @@ const ListProperty = () => {
       
       toast({
         title: 'Property Listed Successfully!',
-        description: 'Your property is now live on PropertySense AI',
+        description: 'Your property is now live on PropSense AI',
       });
       
       setTimeout(() => {

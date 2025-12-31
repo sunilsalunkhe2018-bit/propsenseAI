@@ -11,7 +11,7 @@ const Footer = () => {
           <div className="col-span-1">
             <div className="flex items-center space-x-2 mb-4">
               <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg"></div>
-              <span className="text-xl font-bold text-white">PropertySense AI</span>
+              <span className="text-xl font-bold text-white">PropSense AI</span>
             </div>
             <p className="text-sm text-gray-400 mb-4">
               UAE's leading AI-powered property platform. Find your dream home with intelligent insights.
@@ -114,7 +114,7 @@ const Footer = () => {
         {/* Bottom Bar */}
         <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
           <div className="text-gray-500 mb-4 md:mb-0">
-            © 2025 PropertySense AI. All rights reserved.
+            © 2025 PropSense AI. All rights reserved.
           </div>
           <div className="flex space-x-6">
             <a href="#" className="text-gray-500 hover:text-indigo-400 transition-colors">

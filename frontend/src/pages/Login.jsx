@@ -47,7 +47,7 @@ const Login = () => {
             <Lock className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">Welcome Back</CardTitle>
-          <CardDescription>Sign in to your PropertySense AI account</CardDescription>
+          <CardDescription>Sign in to your PropSense AI account</CardDescription>
         </CardHeader>
         
         <CardContent>
