@@ -39,6 +39,12 @@ Create a `.env` file in the project root folder with:
 EMERGENT_LLM_KEY=your_emergent_key_here
 ```
 
+**Note:** A sample `.env.example` file is provided. You can copy it:
+```bash
+cp .env.example .env
+# Then edit .env with your actual key
+```
+
 ### Step 3: Build and Run
 
 ```bash
