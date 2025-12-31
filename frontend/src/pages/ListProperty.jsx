@@ -767,17 +767,27 @@ const ListProperty = () => {
                       type="submit"
                       variant="outline"
                       onClick={handleSubmit}
+                      disabled={isSubmitting}
                     >
-                      Skip Virtual Tour
+                      {isSubmitting ? 'Submitting...' : 'Skip Virtual Tour'}
                     </Button>
                     <Button
                       type="submit"
                       onClick={handleSubmit}
-                      disabled={!virtualTour}
+                      disabled={!virtualTour || isSubmitting}
                       className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
                     >
-                      <CheckCircle className="w-4 h-4 mr-2" />
-                      Publish with Virtual Tour
+                      {isSubmitting ? (
+                        <>
+                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                          Submitting...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Publish with Virtual Tour
+                        </>
+                      )}
                     </Button>
                   </div>
                 </div>
