@@ -51,6 +51,9 @@ source venv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
+
+# Install emergentintegrations (required for AI features)
+pip install emergentintegrations --extra-index-url https://d33sy5i8bnduwe.cloudfront.net/simple/
 ```
 
 **Create/Edit `backend/.env` file:**
