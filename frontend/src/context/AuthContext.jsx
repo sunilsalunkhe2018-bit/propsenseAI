@@ -114,7 +114,8 @@ export const AuthProvider = ({ children }) => {
         body: JSON.stringify({ session_id: sessionId }),
       });
 
-      const data = await response.json();
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
       
       if (!response.ok) {
         throw new Error(data.detail || 'OAuth login failed');
@@ -123,8 +124,9 @@ export const AuthProvider = ({ children }) => {
       setUser(data.user);
       return { success: true, user: data.user };
     } catch (err) {
-      setError(err.message);
-      return { success: false, error: err.message };
+      const errorMsg = err.message || 'OAuth login failed';
+      setError(errorMsg);
+      return { success: false, error: errorMsg };
     }
   };
 
