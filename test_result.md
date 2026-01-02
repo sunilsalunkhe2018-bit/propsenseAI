@@ -111,11 +111,14 @@ backend:
     file: "backend/social_publishing_service.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Implemented AI-powered caption generation using emergentintegrations with gpt-5.2. Generates platform-optimized captions for Facebook (long-form), Instagram (hashtags), Twitter (280 char limit), WhatsApp (shareable). Tested via curl with admin user."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: AI Caption Generation working perfectly. Tested single platform (Twitter) and all platforms (Facebook, Instagram, Twitter, WhatsApp). Twitter captions respect 280 character limit. WhatsApp generates proper share links. AI generates platform-optimized content with emojis and hashtags. LLM integration with gpt-5.2 working correctly."
 
   - task: "Social Publishing API Endpoints"
     implemented: true
@@ -123,11 +126,14 @@ backend:
     file: "backend/social_routes.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Implemented /api/social/platforms, /api/social/generate-captions, /api/social/publish, /api/social/user-config endpoints. Role-based access control restricts to Sellers/Agents/Admins. Publishing is MOCKED except WhatsApp which generates real share links."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: All Social Publishing API endpoints working correctly. GET /api/social/platforms returns 4 platforms with correct structure. POST /api/social/generate-captions generates AI captions for all platforms. POST /api/social/publish correctly marks Facebook/Instagram/Twitter as MOCKED and WhatsApp as real with share links. GET/PUT /api/social/user-config manages user preferences. Role-based access control working: Admin can access any property, Seller can only access own properties, Buyer gets 403 Forbidden on all social endpoints."
 
   - task: "AI Property Agent Chat API"
     implemented: true
