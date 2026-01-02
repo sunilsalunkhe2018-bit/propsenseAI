@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for PropertySense AI - Chat and Multilingual Features
-Tests the AI Chatbot and appointment scheduling functionality
+Backend API Testing for PropertySense AI - Social Publishing Feature
+Tests the Social Publishing AI Caption Generation and Publishing functionality
 """
 
 import requests
@@ -23,15 +23,27 @@ API_BASE = f"{BACKEND_URL}/api"
 
 print(f"Testing backend at: {API_BASE}")
 
+# Test credentials as specified in the review request
+TEST_CREDENTIALS = {
+    'admin': {'email': 'admin@propertysense.ai', 'password': 'admin123'},
+    'seller': {'email': 'seller@propertysense.ai', 'password': 'seller123'},
+    'buyer': {'email': 'buyer@propertysense.ai', 'password': 'buyer123'}
+}
+
 class PropertySenseAPITester:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
+        self.auth_tokens = {}  # Store auth tokens for different users
+        self.test_property_id = None
+        self.seller_property_id = None
         self.test_results = {
             'health_check': {'status': 'pending', 'details': []},
-            'chat_message': {'status': 'pending', 'details': []},
-            'appointment_scheduling': {'status': 'pending', 'details': []},
-            'chat_history': {'status': 'pending', 'details': []},
-            'additional_endpoints': {'status': 'pending', 'details': []},
+            'authentication': {'status': 'pending', 'details': []},
+            'social_platforms': {'status': 'pending', 'details': []},
+            'caption_generation': {'status': 'pending', 'details': []},
+            'social_publishing': {'status': 'pending', 'details': []},
+            'user_config': {'status': 'pending', 'details': []},
+            'role_based_access': {'status': 'pending', 'details': []},
             'overall': {'passed': 0, 'failed': 0, 'errors': []}
         }
         
