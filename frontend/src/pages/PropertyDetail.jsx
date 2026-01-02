@@ -28,7 +28,8 @@ import {
   Clock,
   Star,
   Hospital,
-  Loader2
+  Loader2,
+  Megaphone
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -40,6 +41,8 @@ import { toast } from '../hooks/use-toast';
 import { getProperty, contactAgent, getLocationInsights, getMarketInsights } from '../utils/api';
 import { getImageUrl } from '../utils/helpers';
 import VirtualTourViewer from '../components/VirtualTourViewer';
+import SocialPublishModal from '../components/SocialPublishModal';
+import { useAuth } from '../context/AuthContext';
 
 const PropertyDetail = () => {
   const { id } = useParams();
