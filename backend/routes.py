@@ -492,3 +492,43 @@ async def compare_properties(property_ids: list[str]):
     except Exception as e:
         print(f"Comparison error: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to compare properties")
+
+
+# LOCATION INSIGHTS ENDPOINT
+
+@router.get("/location-insights/{area}")
+async def get_location_insights_api(area: str):
+    """Get location insights including schools, hospitals, shopping, and transport"""
+    from location_service import get_location_insights
+    
+    try:
+        insights = get_location_insights(area)
+        return {
+            "area": area,
+            "insights": insights
+        }
+    except Exception as e:
+        print(f"Location insights error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get location insights")
+
+
+@router.get("/market-insights/{area}")
+async def get_market_insights_api(
+    area: str,
+    property_type: str = "Apartment",
+    bedrooms: int = 2
+):
+    """Get market insights and comparable sales data from DLD transactions"""
+    from location_service import get_market_insights
+    
+    try:
+        insights = get_market_insights(area, property_type, bedrooms)
+        return {
+            "area": area,
+            "property_type": property_type,
+            "bedrooms": bedrooms,
+            "insights": insights
+        }
+    except Exception as e:
+        print(f"Market insights error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get market insights")
