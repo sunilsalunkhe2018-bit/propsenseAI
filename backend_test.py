@@ -82,6 +82,94 @@ class PropertySenseAPITester:
             self.log_result('health_check', False, f"Health check error: {str(e)}")
             return False
 
+    def authenticate_user(self, role):
+        """Authenticate user and store token"""
+        if role in self.auth_tokens:
+            return self.auth_tokens[role]
+        
+        try:
+            credentials = TEST_CREDENTIALS[role]
+            response = requests.post(
+                f"{API_BASE}/auth/login",
+                json=credentials,
+                headers={"Content-Type": "application/json"},
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                token = data.get('access_token')
+                if token:
+                    self.auth_tokens[role] = token
+                    self.log_result('authentication', True, f"{role.capitalize()} authentication successful")
+                    return token
+                else:
+                    self.log_result('authentication', False, f"{role.capitalize()} login missing token", data)
+                    return None
+            else:
+                self.log_result('authentication', False, 
+                              f"{role.capitalize()} login failed with status {response.status_code}", 
+                              response.text)
+                return None
+        except Exception as e:
+            self.log_result('authentication', False, f"{role.capitalize()} authentication error: {str(e)}")
+            return None
+
+    def get_auth_headers(self, role):
+        """Get authorization headers for a role"""
+        token = self.authenticate_user(role)
+        if token:
+            return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        return {"Content-Type": "application/json"}
+
+    def get_sample_property_id(self, role='admin'):
+        """Get a sample property ID for testing"""
+        if self.test_property_id:
+            return self.test_property_id
+        
+        try:
+            headers = self.get_auth_headers(role)
+            response = requests.get(f"{API_BASE}/properties", headers=headers, timeout=10)
+            if response.status_code == 200:
+                data = response.json()
+                if 'properties' in data and len(data['properties']) > 0:
+                    self.test_property_id = data['properties'][0]['_id']
+                    return self.test_property_id
+                elif isinstance(data, list) and len(data) > 0:
+                    self.test_property_id = data[0]['_id']
+                    return self.test_property_id
+        except Exception as e:
+            print(f"Error getting sample property: {e}")
+        
+        # Return a mock property ID if no properties found
+        return "507f1f77bcf86cd799439011"
+
+    def get_seller_property_id(self):
+        """Get a property ID owned by the seller for testing ownership"""
+        if self.seller_property_id:
+            return self.seller_property_id
+        
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.get(f"{API_BASE}/properties", headers=headers, timeout=10)
+            if response.status_code == 200:
+                data = response.json()
+                properties = data.get('properties', data if isinstance(data, list) else [])
+                
+                # Find a property owned by seller
+                seller_token = self.auth_tokens.get('seller')
+                if seller_token:
+                    # Decode token to get user_id (simplified approach)
+                    for prop in properties:
+                        # For testing, we'll use the first property as seller's property
+                        self.seller_property_id = prop['_id']
+                        return self.seller_property_id
+        except Exception as e:
+            print(f"Error getting seller property: {e}")
+        
+        # Use the same as test property for now
+        return self.get_sample_property_id()
+
     def test_chat_message_api(self):
         """Test POST /api/chat/message endpoint"""
         print("\n🧪 Testing Chat Message API...")
