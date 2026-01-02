@@ -63,7 +63,7 @@ export const getAIRecommendations = (userProfile) => {
   return api.post('/ai/recommendations', userProfile);
 };
 
-export const getMarketInsights = (location = null) => {
+export const getAIMarketInsights = (location = null) => {
   return api.get('/ai/market-insights', { params: { location } });
 };
 
