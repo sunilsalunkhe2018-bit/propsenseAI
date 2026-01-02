@@ -380,7 +380,7 @@ const PropertyDetail = () => {
                   <MapPin className="w-5 h-5 text-indigo-600" />
                   Location & Neighborhood
                 </CardTitle>
-                <p className="text-sm text-gray-600">Explore what's nearby in {property.location?.area}</p>
+                <p className="text-sm text-gray-600">Explore what&apos;s nearby in {property.location?.area}</p>
               </CardHeader>
               <CardContent>
                 {loadingInsights ? (

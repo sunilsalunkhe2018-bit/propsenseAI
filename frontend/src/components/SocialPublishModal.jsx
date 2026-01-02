@@ -245,11 +245,6 @@ const SocialPublishModal = ({ property, isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
-  const PlatformIcon = ({ platform, className = "w-5 h-5" }) => {
-    const Icon = PLATFORM_ICONS[platform];
-    return Icon ? <Icon className={className} /> : null;
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
