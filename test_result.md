@@ -175,6 +175,30 @@ backend:
         comment: "✅ TESTED: POST /api/chat/appointment endpoint working correctly. Successfully schedules appointments with valid property_id, name, phone, date, time. Properly validates required fields and rejects invalid property IDs. Returns appointment details with agent contact information."
 
 frontend:
+  - task: "Social Publish Modal Component"
+    implemented: true
+    working: true
+    file: "frontend/src/components/SocialPublishModal.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Implemented full Social Publish modal with 3-step flow: 1) Platform/Image selection 2) AI caption preview with edit/regenerate/copy options 3) Publishing results. Tested via Playwright screenshots - all steps working correctly."
+
+  - task: "Property Detail Publish Button"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/PropertyDetail.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added 'Publish' button visible only to Sellers/Agents/Admins. Uses canListProperty() from AuthContext for role-based visibility. Button opens SocialPublishModal."
+
   - task: "Chat Widget Component"
     implemented: true
     working: true
