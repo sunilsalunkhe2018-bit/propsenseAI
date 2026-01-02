@@ -669,8 +669,8 @@ class PropertySenseAPITester:
             self.log_result('role_based_access', False, "Buyer should be denied access to social endpoints")
 
     def run_all_tests(self):
-        """Run all backend tests"""
-        print("🚀 Starting PropertySense AI Backend Testing...")
+        """Run all social publishing backend tests"""
+        print("🚀 Starting PropertySense AI Social Publishing Backend Testing...")
         print(f"Session ID: {self.session_id}")
         print("=" * 60)
         
@@ -679,15 +679,16 @@ class PropertySenseAPITester:
             print("❌ API health check failed. Stopping tests.")
             return self.test_results
         
-        # Run all tests
-        self.test_chat_message_api()
-        self.test_appointment_scheduling_api()
-        self.test_chat_history_api()
-        self.test_additional_endpoints()
+        # Run all social publishing tests
+        self.test_social_platforms_api()
+        self.test_caption_generation_api()
+        self.test_social_publishing_api()
+        self.test_user_config_api()
+        self.test_role_based_access_control()
         
         # Print summary
         print("\n" + "=" * 60)
-        print("📊 TEST SUMMARY")
+        print("📊 SOCIAL PUBLISHING TEST SUMMARY")
         print("=" * 60)
         print(f"✅ Passed: {self.test_results['overall']['passed']}")
         print(f"❌ Failed: {self.test_results['overall']['failed']}")
@@ -697,7 +698,9 @@ class PropertySenseAPITester:
             for error in self.test_results['overall']['errors']:
                 print(f"   • {error}")
         
-        print(f"\n🎯 Success Rate: {self.test_results['overall']['passed']}/{self.test_results['overall']['passed'] + self.test_results['overall']['failed']} tests passed")
+        total_tests = self.test_results['overall']['passed'] + self.test_results['overall']['failed']
+        success_rate = (self.test_results['overall']['passed'] / total_tests * 100) if total_tests > 0 else 0
+        print(f"\n🎯 Success Rate: {self.test_results['overall']['passed']}/{total_tests} tests passed ({success_rate:.1f}%)")
         
         return self.test_results
 
