@@ -249,20 +249,20 @@ frontend:
 
 metadata:
   created_by: "main_agent"
-  version: "1.0"
-  test_sequence: 1
+  version: "2.0"
+  test_sequence: 2
   run_ui: true
 
 test_plan:
   current_focus:
-    - "AI Property Agent Chat API"
-    - "Chat Widget Component"
-    - "Language Switcher"
-    - "RTL Support"
+    - "Social Publishing AI Caption Generation"
+    - "Social Publishing API Endpoints"
+    - "Social Publish Modal Component"
+    - "Property Detail Publish Button"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Implemented AI Chatbot (Lead Engagement) and Multilingual UX (EN/AR). Chat widget visible at bottom right. Language switcher in navbar. Please test: 1) Chat functionality with property search queries 2) Language toggle and RTL layout 3) Appointment scheduling form"
+    message: "Implemented One-Click Social Publishing feature for property listings. Features: 1) AI-powered caption generation using GPT-5.2 via emergentintegrations 2) Platform selection (Facebook, Instagram, Twitter/X, WhatsApp) 3) Image selection with pre-selection 4) Preview and edit captions before publishing 5) MOCKED publishing for FB/IG/Twitter, real WhatsApp share links 6) Role-based access (Sellers/Agents/Admins only). Test credentials: admin@propertysense.ai / admin123 or seller@propertysense.ai / seller123. Note: Seller can only publish their own properties, Admin can publish any."
