@@ -211,8 +211,8 @@ const AIRecommendations = () => {
                         <ul className="space-y-1">
                           {rec.reasons?.map((reason, ridx) => (
                             <li key={ridx} className="text-xs text-gray-600 flex items-start">
-                              <span className="text-indigo-500 mr-1">\u2022</span>
-                              {reason}
+                              <span className="text-indigo-500 mr-1">•</span>
+                              {reason.replace(/\\u2022/g, '•')}
                             </li>
                           ))}
                         </ul>
