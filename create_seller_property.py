@@ -35,39 +35,31 @@ def create_seller_property():
             return
         
         token = login_response.json().get('access_token')
-        headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+        headers = {"Authorization": f"Bearer {token}"}
         
-        # Create a property
+        # Create a property using form data
         property_data = {
             "title": "Seller's Luxury Apartment in Business Bay",
+            "description": "Beautiful 3-bedroom apartment with canal views. Perfect for families or investors.",
             "price": 1800000,
-            "currency": "AED",
             "type": "sale",
             "property_type": "Apartment",
             "bedrooms": 3,
             "bathrooms": 2,
             "area": 1200,
-            "location": {
-                "city": "Dubai",
-                "area": "Business Bay",
-                "address": "Bay Square Building"
-            },
-            "images": [
-                "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800",
-                "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800"
-            ],
-            "features": ["Balcony", "Pool", "Gym", "Parking", "Canal View"],
-            "description": "Beautiful 3-bedroom apartment with canal views. Perfect for families or investors.",
-            "agent": {
-                "name": "Seller User",
-                "phone": "+971 50 999 8888",
-                "email": "seller@propertysense.ai"
-            }
+            "city": "Dubai",
+            "area_location": "Business Bay",
+            "address": "Bay Square Building",
+            "features": json.dumps(["Balcony", "Pool", "Gym", "Parking", "Canal View"]),
+            "agent_name": "Seller User",
+            "agent_phone": "+971 50 999 8888",
+            "agent_email": "seller@propertysense.ai",
+            "featured": False
         }
         
         response = requests.post(
             f"{API_BASE}/properties",
-            json=property_data,
+            data=property_data,
             headers=headers,
             timeout=15
         )
