@@ -60,15 +60,8 @@ def approve_seller_property():
                 
                 if status == 'pending':
                     # Approve the property
-                    approval_data = {
-                        "property_id": property_id,
-                        "status": "approved",
-                        "admin_notes": "Approved for testing social publishing feature"
-                    }
-                    
-                    approve_response = requests.post(
-                        f"{API_BASE}/admin/approve-property",
-                        json=approval_data,
+                    approve_response = requests.put(
+                        f"{API_BASE}/admin/properties/{property_id}/approve",
                         headers=headers,
                         timeout=10
                     )
