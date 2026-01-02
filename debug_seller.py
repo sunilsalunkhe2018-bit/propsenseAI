@@ -43,8 +43,8 @@ def debug_seller_ownership():
         
         headers = {"Authorization": f"Bearer {token}"}
         
-        # Get all properties
-        response = requests.get(f"{API_BASE}/properties", headers=headers, timeout=10)
+        # Get all properties including pending ones
+        response = requests.get(f"{API_BASE}/properties?include_pending=true", headers=headers, timeout=10)
         if response.status_code == 200:
             data = response.json()
             properties = data.get('properties', data if isinstance(data, list) else [])
