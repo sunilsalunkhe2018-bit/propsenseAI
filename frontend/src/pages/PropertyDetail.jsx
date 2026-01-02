@@ -239,6 +239,16 @@ const PropertyDetail = () => {
                   <button className="p-2 bg-white rounded-full shadow-lg hover:bg-gray-50 transition-colors">
                     <Share2 className="w-5 h-5 text-gray-600" />
                   </button>
+                  {/* Social Publish Button - Only for Sellers/Agents */}
+                  {canListProperty() && (
+                    <button 
+                      onClick={() => setShowSocialPublish(true)}
+                      className="px-4 py-2 bg-gradient-to-r from-pink-500 to-orange-500 text-white rounded-full shadow-lg hover:from-pink-600 hover:to-orange-600 transition-colors flex items-center gap-2"
+                    >
+                      <Megaphone className="w-5 h-5" />
+                      <span className="font-medium">Publish</span>
+                    </button>
+                  )}
                   <button 
                     onClick={() => setShowVirtualTour(true)}
                     className="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-600 transition-colors flex items-center gap-2"
