@@ -17,7 +17,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
 EMERGENT_LLM_KEY = os.environ.get('EMERGENT_LLM_KEY', '')
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'https://smartlisting-3.preview.emergentagent.com')
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'https://dubaihomes-ai.preview.emergentagent.com')
 
 # Store chat sessions
 chat_sessions: Dict[str, Dict[str, Any]] = {}
