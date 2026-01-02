@@ -851,6 +851,15 @@ const PropertyDetail = () => {
           onClose={() => setShowVirtualTour(false)}
         />
       )}
+
+      {/* Social Publish Modal */}
+      {showSocialPublish && property && (
+        <SocialPublishModal
+          property={property}
+          isOpen={showSocialPublish}
+          onClose={() => setShowSocialPublish(false)}
+        />
+      )}
     </div>
   );
 };
