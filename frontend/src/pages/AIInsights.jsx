@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { TrendingUp, TrendingDown, MapPin, DollarSign, BarChart3, Sparkles, Home, ArrowUp, ArrowDown } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
-import { getMarketInsights } from '../utils/api';
+import { getAIMarketInsights } from '../utils/api';
 import { formatPrice } from '../utils/helpers';
 
 const AIInsights = () => {
