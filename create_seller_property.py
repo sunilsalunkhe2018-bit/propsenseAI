@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Create a test property for the seller user
+Create a test property for the seller user with correct user_id
 """
 
 import requests
@@ -21,7 +21,7 @@ def create_seller_property():
     """Create a property for the seller user"""
     print(f"Creating seller property at: {API_BASE}")
     
-    # First, login as seller to get auth token
+    # First, login as seller to get auth token and user_id
     try:
         login_response = requests.post(
             f"{API_BASE}/auth/login",
@@ -34,23 +34,29 @@ def create_seller_property():
             print(f"❌ Failed to login as seller: {login_response.status_code}")
             return
         
-        token = login_response.json().get('access_token')
+        login_data = login_response.json()
+        token = login_data.get('access_token')
+        seller_user_id = login_data.get('user', {}).get('user_id')
+        
+        print(f"✅ Seller logged in successfully")
+        print(f"   Seller user_id: {seller_user_id}")
+        
         headers = {"Authorization": f"Bearer {token}"}
         
         # Create a property using form data
         property_data = {
-            "title": "Seller's Luxury Apartment in Business Bay",
-            "description": "Beautiful 3-bedroom apartment with canal views. Perfect for families or investors.",
-            "price": 1800000,
+            "title": "Seller's Test Property for Social Publishing",
+            "description": "Beautiful 2-bedroom apartment with city views. Perfect for testing social publishing features.",
+            "price": 1500000,
             "type": "sale",
             "property_type": "Apartment",
-            "bedrooms": 3,
+            "bedrooms": 2,
             "bathrooms": 2,
-            "area": 1200,
+            "area": 1000,
             "city": "Dubai",
             "area_location": "Business Bay",
-            "address": "Bay Square Building",
-            "features": json.dumps(["Balcony", "Pool", "Gym", "Parking", "Canal View"]),
+            "address": "Test Building",
+            "features": json.dumps(["Balcony", "Pool", "Gym", "Parking"]),
             "agent_name": "Seller User",
             "agent_phone": "+971 50 999 8888",
             "agent_email": "seller@propertysense.ai",
@@ -67,7 +73,16 @@ def create_seller_property():
         if response.status_code == 200:
             data = response.json()
             property_id = data.get('_id') or data.get('id')
-            print(f"✅ Created property for seller: {property_id}")
+            listed_by = data.get('listed_by')
+            status = data.get('status')
+            
+            print(f"✅ Created property for seller:")
+            print(f"   Property ID: {property_id}")
+            print(f"   Listed by: {listed_by}")
+            print(f"   Status: {status}")
+            print(f"   Expected user_id: {seller_user_id}")
+            print(f"   Match: {listed_by == seller_user_id}")
+            
             return property_id
         else:
             print(f"❌ Failed to create property: {response.status_code} - {response.text}")
