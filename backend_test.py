@@ -157,13 +157,29 @@ class PropertySenseAPITester:
                 properties = data.get('properties', data if isinstance(data, list) else [])
                 
                 # Find a property owned by seller
-                seller_token = self.auth_tokens.get('seller')
-                if seller_token:
-                    # Decode token to get user_id (simplified approach)
-                    for prop in properties:
-                        # For testing, we'll use the first property as seller's property
-                        self.seller_property_id = prop['_id']
-                        return self.seller_property_id
+                seller_user_data = self.authenticate_user('seller')
+                if seller_user_data:
+                    # Get seller user info to find their user_id
+                    seller_response = requests.post(
+                        f"{API_BASE}/auth/login",
+                        json={"email": "seller@propertysense.ai", "password": "seller123"},
+                        headers={"Content-Type": "application/json"},
+                        timeout=10
+                    )
+                    if seller_response.status_code == 200:
+                        seller_info = seller_response.json()
+                        seller_user_id = seller_info.get('user', {}).get('user_id')
+                        
+                        # Find property owned by this seller
+                        for prop in properties:
+                            if prop.get('listed_by') == seller_user_id:
+                                self.seller_property_id = prop['_id']
+                                return self.seller_property_id
+                
+                # If no seller property found, use the first property (for testing)
+                if properties:
+                    self.seller_property_id = properties[0]['_id']
+                    return self.seller_property_id
         except Exception as e:
             print(f"Error getting seller property: {e}")
         
