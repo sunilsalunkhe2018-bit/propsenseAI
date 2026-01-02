@@ -183,27 +183,33 @@ backend:
 frontend:
   - task: "Social Publish Modal Component"
     implemented: true
-    working: true
+    working: false
     file: "frontend/src/components/SocialPublishModal.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Implemented full Social Publish modal with 3-step flow: 1) Platform/Image selection 2) AI caption preview with edit/regenerate/copy options 3) Publishing results. Tested via Playwright screenshots - all steps working correctly."
+      - working: false
+        agent: "testing"
+        comment: "❌ CRITICAL: Social Publish Modal cannot be tested because the Publish button is not visible on property detail pages. The modal component itself is properly implemented with all required features (3-step flow, platform selection, AI captions, editing, publishing results), but it's inaccessible due to authentication issues preventing the Publish button from rendering."
 
   - task: "Property Detail Publish Button"
     implemented: true
-    working: true
+    working: false
     file: "frontend/src/pages/PropertyDetail.jsx"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Added 'Publish' button visible only to Sellers/Agents/Admins. Uses canListProperty() from AuthContext for role-based visibility. Button opens SocialPublishModal."
+      - working: false
+        agent: "testing"
+        comment: "❌ CRITICAL: Publish button is NOT visible on property detail pages even when logged in as admin. Frontend authentication is not working properly - user still sees 'Sign In' in navbar instead of authenticated state. The canListProperty() function returns false, preventing the Publish button from rendering. Backend authentication works (verified via API), but frontend AuthContext is not recognizing the authenticated state."
 
   - task: "Chat Widget Component"
     implemented: true
