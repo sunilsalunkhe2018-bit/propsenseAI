@@ -46,11 +46,13 @@ import { useAuth } from '../context/AuthContext';
 
 const PropertyDetail = () => {
   const { id } = useParams();
+  const { user, canListProperty } = useAuth();
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [showLightbox, setShowLightbox] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [showSocialPublish, setShowSocialPublish] = useState(false);
   const [showVirtualTour, setShowVirtualTour] = useState(false);
   const [locationData, setLocationData] = useState(null);
   const [marketData, setMarketData] = useState(null);
