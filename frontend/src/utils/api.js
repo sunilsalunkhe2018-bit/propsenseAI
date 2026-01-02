@@ -71,4 +71,16 @@ export const compareProperties = (propertyIds) => {
   return api.post('/ai/compare', propertyIds);
 };
 
+// Location Insights
+export const getLocationInsights = (area) => {
+  return api.get(`/location-insights/${encodeURIComponent(area)}`);
+};
+
+// Market Insights (DLD Data)
+export const getMarketInsights = (area, propertyType = 'Apartment', bedrooms = 2) => {
+  return api.get(`/market-insights/${encodeURIComponent(area)}`, {
+    params: { property_type: propertyType, bedrooms }
+  });
+};
+
 export default api;
