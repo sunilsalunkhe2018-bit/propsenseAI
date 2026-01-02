@@ -17,7 +17,7 @@ const AIInsights = () => {
   const fetchInsights = async () => {
     setLoading(true);
     try {
-      const response = await getMarketInsights(selectedLocation);
+      const response = await getAIMarketInsights(selectedLocation);
       setInsights(response.data);
     } catch (error) {
       console.error('Error fetching insights:', error);
