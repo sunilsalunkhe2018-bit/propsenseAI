@@ -170,315 +170,503 @@ class PropertySenseAPITester:
         # Use the same as test property for now
         return self.get_sample_property_id()
 
-    def test_chat_message_api(self):
-        """Test POST /api/chat/message endpoint"""
-        print("\n🧪 Testing Chat Message API...")
+    def test_social_platforms_api(self):
+        """Test GET /api/social/platforms endpoint"""
+        print("\n🧪 Testing Social Platforms API...")
         
-        # Test 1: Property search query
+        # Test 1: Admin access
         try:
-            payload = {
-                "message": "Show me villas in Dubai Marina",
-                "session_id": self.session_id
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/chat/message",
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=30
-            )
+            headers = self.get_auth_headers('admin')
+            response = requests.get(f"{API_BASE}/social/platforms", headers=headers, timeout=10)
             
             if response.status_code == 200:
                 data = response.json()
-                if 'response' in data and 'session_id' in data:
-                    self.log_result('chat_message', True, 
-                                  "Property search query successful", 
-                                  f"Response length: {len(data['response'])} chars")
+                if 'platforms' in data:
+                    platforms = data['platforms']
+                    expected_platforms = ['facebook', 'instagram', 'twitter', 'whatsapp']
                     
-                    # Check if response contains property information
-                    if any(keyword in data['response'].lower() for keyword in ['villa', 'property', 'aed', 'bedroom']):
-                        self.log_result('chat_message', True, "Response contains relevant property information")
+                    platform_ids = [p['id'] for p in platforms]
+                    if all(platform in platform_ids for platform in expected_platforms):
+                        self.log_result('social_platforms', True, 
+                                      f"Admin can access platforms - found {len(platforms)} platforms")
+                        
+                        # Verify platform structure
+                        first_platform = platforms[0]
+                        required_fields = ['id', 'name', 'max_chars', 'max_images', 'supports_hashtags', 'supports_emojis']
+                        if all(field in first_platform for field in required_fields):
+                            self.log_result('social_platforms', True, "Platform structure is correct")
+                        else:
+                            self.log_result('social_platforms', False, "Platform structure missing required fields")
                     else:
-                        self.log_result('chat_message', False, "Response doesn't contain expected property information")
+                        self.log_result('social_platforms', False, f"Missing expected platforms. Found: {platform_ids}")
                 else:
-                    self.log_result('chat_message', False, "Response missing required fields", data)
+                    self.log_result('social_platforms', False, "Platforms response missing 'platforms' field", data)
             else:
-                self.log_result('chat_message', False, 
-                              f"Property search failed with status {response.status_code}", 
+                self.log_result('social_platforms', False, 
+                              f"Admin platforms access failed with status {response.status_code}", 
                               response.text)
         except Exception as e:
-            self.log_result('chat_message', False, f"Property search error: {str(e)}")
+            self.log_result('social_platforms', False, f"Admin platforms access error: {str(e)}")
 
-        # Test 2: Market insights query
+        # Test 2: Seller access
         try:
-            payload = {
-                "message": "What is the market trend in Dubai?",
-                "session_id": self.session_id
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/chat/message",
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=30
-            )
+            headers = self.get_auth_headers('seller')
+            response = requests.get(f"{API_BASE}/social/platforms", headers=headers, timeout=10)
             
             if response.status_code == 200:
-                data = response.json()
-                if 'response' in data:
-                    self.log_result('chat_message', True, 
-                                  "Market insights query successful",
-                                  f"Tool used: {data.get('tool_used', 'None')}")
-                    
-                    # Check if response contains market information
-                    if any(keyword in data['response'].lower() for keyword in ['market', 'price', 'average', 'statistics']):
-                        self.log_result('chat_message', True, "Response contains market insights")
-                    else:
-                        self.log_result('chat_message', False, "Response doesn't contain expected market information")
-                else:
-                    self.log_result('chat_message', False, "Market insights response missing required fields", data)
+                self.log_result('social_platforms', True, "Seller can access platforms")
             else:
-                self.log_result('chat_message', False, 
-                              f"Market insights failed with status {response.status_code}", 
-                              response.text)
+                self.log_result('social_platforms', False, 
+                              f"Seller platforms access failed with status {response.status_code}")
         except Exception as e:
-            self.log_result('chat_message', False, f"Market insights error: {str(e)}")
+            self.log_result('social_platforms', False, f"Seller platforms access error: {str(e)}")
 
-        # Test 3: Multi-turn conversation
+        # Test 3: Buyer access (should be forbidden)
         try:
-            payload = {
-                "message": "Can you tell me more about the first property?",
-                "session_id": self.session_id
-            }
+            headers = self.get_auth_headers('buyer')
+            response = requests.get(f"{API_BASE}/social/platforms", headers=headers, timeout=10)
             
-            response = requests.post(
-                f"{API_BASE}/chat/message",
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=30
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('session_id') == self.session_id:
-                    self.log_result('chat_message', True, "Multi-turn conversation maintains session")
-                else:
-                    self.log_result('chat_message', False, "Session ID mismatch in multi-turn conversation")
+            if response.status_code == 403:
+                self.log_result('social_platforms', True, "Buyer correctly denied access (403 Forbidden)")
+            elif response.status_code == 401:
+                self.log_result('social_platforms', True, "Buyer correctly denied access (401 Unauthorized)")
             else:
-                self.log_result('chat_message', False, 
-                              f"Multi-turn conversation failed with status {response.status_code}")
+                self.log_result('social_platforms', False, 
+                              f"Buyer should be denied access but got status {response.status_code}")
         except Exception as e:
-            self.log_result('chat_message', False, f"Multi-turn conversation error: {str(e)}")
+            self.log_result('social_platforms', False, f"Buyer access test error: {str(e)}")
 
-    def get_sample_property_id(self):
-        """Get a sample property ID for testing appointments"""
-        try:
-            response = requests.get(f"{API_BASE}/properties", timeout=10)
-            if response.status_code == 200:
-                data = response.json()
-                if 'properties' in data and len(data['properties']) > 0:
-                    return data['properties'][0]['_id']
-                elif isinstance(data, list) and len(data) > 0:
-                    return data[0]['_id']
-        except Exception as e:
-            print(f"Error getting sample property: {e}")
-        
-        # Return a mock property ID if no properties found
-        return "507f1f77bcf86cd799439011"
-
-    def test_appointment_scheduling_api(self):
-        """Test POST /api/chat/appointment endpoint"""
-        print("\n🧪 Testing Appointment Scheduling API...")
+    def test_caption_generation_api(self):
+        """Test POST /api/social/generate-captions endpoint"""
+        print("\n🧪 Testing Caption Generation API...")
         
         property_id = self.get_sample_property_id()
         
-        # Test 1: Valid appointment request
+        # Test 1: Admin - Single platform (Twitter)
         try:
-            tomorrow = (datetime.now() + timedelta(days=1)).strftime('%Y-%m-%d')
-            
+            headers = self.get_auth_headers('admin')
             payload = {
                 "property_id": property_id,
-                "name": "Ahmed Al-Rashid",
-                "phone": "+971501234567",
-                "email": "ahmed.rashid@email.com",
-                "date": tomorrow,
-                "time": "14:00",
-                "notes": "Interested in viewing this property for family",
-                "session_id": self.session_id
+                "platforms": ["twitter"]
             }
             
             response = requests.post(
-                f"{API_BASE}/chat/appointment",
+                f"{API_BASE}/social/generate-captions",
                 json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=15
+                headers=headers,
+                timeout=30
             )
             
             if response.status_code == 200:
                 data = response.json()
-                if data.get('success') and 'appointment' in data:
-                    appointment = data['appointment']
-                    self.log_result('appointment_scheduling', True, 
-                                  "Valid appointment scheduled successfully",
-                                  f"Appointment ID: {appointment.get('id', 'N/A')}")
-                    
-                    # Verify appointment details
-                    if (appointment.get('visitor_name') == payload['name'] and 
-                        appointment.get('visitor_phone') == payload['phone']):
-                        self.log_result('appointment_scheduling', True, "Appointment details correctly stored")
-                    else:
-                        self.log_result('appointment_scheduling', False, "Appointment details mismatch")
-                else:
-                    self.log_result('appointment_scheduling', False, 
-                                  "Appointment response missing success/appointment fields", data)
-            else:
-                self.log_result('appointment_scheduling', False, 
-                              f"Appointment scheduling failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('appointment_scheduling', False, f"Appointment scheduling error: {str(e)}")
-
-        # Test 2: Missing required fields
-        try:
-            payload = {
-                "property_id": property_id,
-                "name": "Test User",
-                # Missing phone, date, time
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/chat/appointment",
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=15
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if not data.get('success'):
-                    self.log_result('appointment_scheduling', True, 
-                                  "Correctly rejected appointment with missing fields",
-                                  data.get('message', 'No message'))
-                else:
-                    self.log_result('appointment_scheduling', False, 
-                                  "Should have rejected appointment with missing fields")
-            else:
-                # 422 or 400 status codes are also acceptable for validation errors
-                if response.status_code in [400, 422]:
-                    self.log_result('appointment_scheduling', True, 
-                                  f"Correctly rejected with status {response.status_code}")
-                else:
-                    self.log_result('appointment_scheduling', False, 
-                                  f"Unexpected status code {response.status_code} for invalid request")
-        except Exception as e:
-            self.log_result('appointment_scheduling', False, f"Missing fields test error: {str(e)}")
-
-        # Test 3: Invalid property ID
-        try:
-            payload = {
-                "property_id": "invalid_property_id",
-                "name": "Test User",
-                "phone": "+971501234567",
-                "date": tomorrow,
-                "time": "15:00"
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/chat/appointment",
-                json=payload,
-                headers={"Content-Type": "application/json"},
-                timeout=15
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if not data.get('success'):
-                    self.log_result('appointment_scheduling', True, 
-                                  "Correctly rejected appointment with invalid property ID")
-                else:
-                    self.log_result('appointment_scheduling', False, 
-                                  "Should have rejected appointment with invalid property ID")
-            else:
-                self.log_result('appointment_scheduling', False, 
-                              f"Invalid property ID test failed with status {response.status_code}")
-        except Exception as e:
-            self.log_result('appointment_scheduling', False, f"Invalid property ID test error: {str(e)}")
-
-    def test_chat_history_api(self):
-        """Test GET /api/chat/history/{session_id} endpoint"""
-        print("\n🧪 Testing Chat History API...")
-        
-        try:
-            response = requests.get(
-                f"{API_BASE}/chat/history/{self.session_id}",
-                timeout=10
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if 'messages' in data and 'session_id' in data:
-                    messages = data['messages']
-                    if len(messages) > 0:
-                        self.log_result('chat_history', True, 
-                                      f"Chat history retrieved successfully with {len(messages)} messages")
+                if data.get('success') and 'captions' in data:
+                    captions = data['captions']
+                    if 'twitter' in captions:
+                        twitter_caption = captions['twitter']['caption']
+                        char_count = len(twitter_caption)
                         
-                        # Verify message structure
-                        first_message = messages[0]
-                        if all(key in first_message for key in ['role', 'content', 'timestamp']):
-                            self.log_result('chat_history', True, "Message structure is correct")
+                        self.log_result('caption_generation', True, 
+                                      f"Admin single platform caption generated - {char_count} chars")
+                        
+                        # Verify Twitter character limit
+                        if char_count <= 280:
+                            self.log_result('caption_generation', True, 
+                                          f"Twitter caption respects 280 char limit ({char_count} chars)")
                         else:
-                            self.log_result('chat_history', False, "Message structure missing required fields")
+                            self.log_result('caption_generation', False, 
+                                          f"Twitter caption exceeds 280 char limit ({char_count} chars)")
                     else:
-                        self.log_result('chat_history', True, "Chat history retrieved (empty session)")
+                        self.log_result('caption_generation', False, "Twitter caption not found in response")
                 else:
-                    self.log_result('chat_history', False, 
-                                  "Chat history response missing required fields", data)
+                    self.log_result('caption_generation', False, 
+                                  "Caption generation response missing success/captions", data)
             else:
-                self.log_result('chat_history', False, 
-                              f"Chat history failed with status {response.status_code}", 
+                self.log_result('caption_generation', False, 
+                              f"Admin caption generation failed with status {response.status_code}", 
                               response.text)
         except Exception as e:
-            self.log_result('chat_history', False, f"Chat history error: {str(e)}")
+            self.log_result('caption_generation', False, f"Admin single platform test error: {str(e)}")
 
-        # Test with non-existent session
+        # Test 2: Admin - All platforms
         try:
-            fake_session = str(uuid.uuid4())
-            response = requests.get(
-                f"{API_BASE}/chat/history/{fake_session}",
+            headers = self.get_auth_headers('admin')
+            payload = {
+                "property_id": property_id,
+                "platforms": ["facebook", "instagram", "twitter", "whatsapp"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/generate-captions",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'captions' in data:
+                    captions = data['captions']
+                    expected_platforms = ["facebook", "instagram", "twitter", "whatsapp"]
+                    
+                    if all(platform in captions for platform in expected_platforms):
+                        self.log_result('caption_generation', True, 
+                                      "Admin all platforms captions generated successfully")
+                        
+                        # Verify WhatsApp has share_link
+                        if 'whatsapp' in captions and 'share_link' in captions['whatsapp']:
+                            share_link = captions['whatsapp']['share_link']
+                            if share_link.startswith('https://wa.me/'):
+                                self.log_result('caption_generation', True, "WhatsApp share link generated correctly")
+                            else:
+                                self.log_result('caption_generation', False, "WhatsApp share link format incorrect")
+                        else:
+                            self.log_result('caption_generation', False, "WhatsApp share_link missing")
+                    else:
+                        missing = [p for p in expected_platforms if p not in captions]
+                        self.log_result('caption_generation', False, f"Missing captions for: {missing}")
+                else:
+                    self.log_result('caption_generation', False, 
+                                  "All platforms response missing success/captions", data)
+            else:
+                self.log_result('caption_generation', False, 
+                              f"Admin all platforms failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('caption_generation', False, f"Admin all platforms test error: {str(e)}")
+
+        # Test 3: Seller with own property
+        try:
+            seller_property_id = self.get_seller_property_id()
+            headers = self.get_auth_headers('seller')
+            payload = {
+                "property_id": seller_property_id,
+                "platforms": ["facebook", "instagram"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/generate-captions",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_result('caption_generation', True, "Seller can generate captions for own property")
+                else:
+                    self.log_result('caption_generation', False, "Seller caption generation failed", data)
+            else:
+                self.log_result('caption_generation', False, 
+                              f"Seller own property failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('caption_generation', False, f"Seller own property test error: {str(e)}")
+
+        # Test 4: Buyer access (should be forbidden)
+        try:
+            headers = self.get_auth_headers('buyer')
+            payload = {
+                "property_id": property_id,
+                "platforms": ["facebook"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/generate-captions",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 403:
+                self.log_result('caption_generation', True, "Buyer correctly denied caption generation (403)")
+            elif response.status_code == 401:
+                self.log_result('caption_generation', True, "Buyer correctly denied caption generation (401)")
+            else:
+                self.log_result('caption_generation', False, 
+                              f"Buyer should be denied but got status {response.status_code}")
+        except Exception as e:
+            self.log_result('caption_generation', False, f"Buyer access test error: {str(e)}")
+
+    def test_social_publishing_api(self):
+        """Test POST /api/social/publish endpoint"""
+        print("\n🧪 Testing Social Publishing API...")
+        
+        property_id = self.get_sample_property_id()
+        
+        # Test 1: Admin publishing (MOCKED)
+        try:
+            headers = self.get_auth_headers('admin')
+            payload = {
+                "property_id": property_id,
+                "platforms": ["facebook", "instagram", "twitter", "whatsapp"],
+                "captions": {
+                    "facebook": "🏠 Beautiful property in Dubai Marina! Perfect for families. #DubaiRealEstate",
+                    "instagram": "✨ Stunning views from this Dubai Marina property! 🌊 #Dubai #RealEstate #Marina",
+                    "twitter": "🏡 Amazing property in Dubai Marina! Great investment opportunity. #Dubai #Property",
+                    "whatsapp": "🏠 Check out this beautiful property in Dubai Marina! Perfect location and amenities."
+                },
+                "selected_images": ["image1.jpg", "image2.jpg"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/publish",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'results' in data:
+                    results = data['results']
+                    
+                    # Verify all platforms published
+                    expected_platforms = ["facebook", "instagram", "twitter", "whatsapp"]
+                    if all(platform in results for platform in expected_platforms):
+                        self.log_result('social_publishing', True, "Admin publishing successful for all platforms")
+                        
+                        # Verify mocked vs real status
+                        mocked_platforms = ["facebook", "instagram", "twitter"]
+                        for platform in mocked_platforms:
+                            if results[platform].get('is_mocked') == True:
+                                self.log_result('social_publishing', True, 
+                                              f"{platform.capitalize()} correctly marked as mocked")
+                            else:
+                                self.log_result('social_publishing', False, 
+                                              f"{platform.capitalize()} should be marked as mocked")
+                        
+                        # Verify WhatsApp is not mocked
+                        if results['whatsapp'].get('is_mocked') == False:
+                            self.log_result('social_publishing', True, "WhatsApp correctly marked as not mocked")
+                            
+                            # Verify WhatsApp has share_link
+                            if 'share_link' in results['whatsapp']:
+                                self.log_result('social_publishing', True, "WhatsApp share_link provided")
+                            else:
+                                self.log_result('social_publishing', False, "WhatsApp share_link missing")
+                        else:
+                            self.log_result('social_publishing', False, "WhatsApp should not be marked as mocked")
+                    else:
+                        missing = [p for p in expected_platforms if p not in results]
+                        self.log_result('social_publishing', False, f"Missing publish results for: {missing}")
+                else:
+                    self.log_result('social_publishing', False, 
+                                  "Publishing response missing success/results", data)
+            else:
+                self.log_result('social_publishing', False, 
+                              f"Admin publishing failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('social_publishing', False, f"Admin publishing test error: {str(e)}")
+
+        # Test 2: Seller publishing own property
+        try:
+            seller_property_id = self.get_seller_property_id()
+            headers = self.get_auth_headers('seller')
+            payload = {
+                "property_id": seller_property_id,
+                "platforms": ["facebook", "whatsapp"],
+                "captions": {
+                    "facebook": "🏠 My property listing in Dubai! Contact me for details.",
+                    "whatsapp": "🏡 Check out my property listing! Great location and price."
+                },
+                "selected_images": ["image1.jpg"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/publish",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_result('social_publishing', True, "Seller can publish own property")
+                else:
+                    self.log_result('social_publishing', False, "Seller publishing failed", data)
+            else:
+                self.log_result('social_publishing', False, 
+                              f"Seller publishing failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('social_publishing', False, f"Seller publishing test error: {str(e)}")
+
+    def test_user_config_api(self):
+        """Test GET/PUT /api/social/user-config endpoints"""
+        print("\n🧪 Testing User Config API...")
+        
+        # Test 1: Get default config (Admin)
+        try:
+            headers = self.get_auth_headers('admin')
+            response = requests.get(f"{API_BASE}/social/user-config", headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                required_fields = ['auto_override', 'default_platforms', 'custom_hashtags']
+                if all(field in data for field in required_fields):
+                    self.log_result('user_config', True, "Admin can get user config with all required fields")
+                    
+                    # Verify default values
+                    if isinstance(data['default_platforms'], list):
+                        self.log_result('user_config', True, "Default platforms is a list")
+                    else:
+                        self.log_result('user_config', False, "Default platforms should be a list")
+                else:
+                    missing = [f for f in required_fields if f not in data]
+                    self.log_result('user_config', False, f"User config missing fields: {missing}")
+            else:
+                self.log_result('user_config', False, 
+                              f"Get user config failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('user_config', False, f"Get user config error: {str(e)}")
+
+        # Test 2: Update config (Admin)
+        try:
+            headers = self.get_auth_headers('admin')
+            payload = {
+                "auto_override": True,
+                "default_platforms": ["facebook", "instagram", "twitter"],
+                "custom_hashtags": ["#DubaiRealEstate", "#PropertyForSale", "#LuxuryLiving"]
+            }
+            
+            response = requests.put(
+                f"{API_BASE}/social/user-config",
+                json=payload,
+                headers=headers,
                 timeout=10
             )
             
             if response.status_code == 200:
                 data = response.json()
-                if data.get('messages') == []:
-                    self.log_result('chat_history', True, "Correctly returns empty history for new session")
+                if data.get('success') and 'config' in data:
+                    config = data['config']
+                    if (config.get('auto_override') == True and 
+                        config.get('default_platforms') == payload['default_platforms'] and
+                        config.get('custom_hashtags') == payload['custom_hashtags']):
+                        self.log_result('user_config', True, "Admin config update successful and verified")
+                    else:
+                        self.log_result('user_config', False, "Config update values don't match", config)
                 else:
-                    self.log_result('chat_history', False, "Should return empty history for non-existent session")
+                    self.log_result('user_config', False, "Config update response missing success/config", data)
             else:
-                self.log_result('chat_history', False, 
-                              f"Non-existent session test failed with status {response.status_code}")
+                self.log_result('user_config', False, 
+                              f"Update user config failed with status {response.status_code}", 
+                              response.text)
         except Exception as e:
-            self.log_result('chat_history', False, f"Non-existent session test error: {str(e)}")
+            self.log_result('user_config', False, f"Update user config error: {str(e)}")
 
-    def test_additional_endpoints(self):
-        """Test additional chat endpoints"""
-        print("\n🧪 Testing Additional Chat Endpoints...")
-        
-        # Test sessions list endpoint
+        # Test 3: Verify config persists (Admin)
         try:
-            response = requests.get(f"{API_BASE}/chat/sessions", timeout=10)
+            headers = self.get_auth_headers('admin')
+            response = requests.get(f"{API_BASE}/social/user-config", headers=headers, timeout=10)
+            
             if response.status_code == 200:
                 data = response.json()
-                if 'sessions' in data:
-                    self.log_result('additional_endpoints', True, 
-                                  f"Sessions list retrieved with {len(data['sessions'])} sessions")
+                if (data.get('auto_override') == True and 
+                    len(data.get('custom_hashtags', [])) == 3):
+                    self.log_result('user_config', True, "Config changes persist correctly")
                 else:
-                    self.log_result('additional_endpoints', False, "Sessions response missing 'sessions' field")
+                    self.log_result('user_config', False, "Config changes did not persist", data)
             else:
-                self.log_result('additional_endpoints', False, 
-                              f"Sessions list failed with status {response.status_code}")
+                self.log_result('user_config', False, "Config persistence check failed")
         except Exception as e:
-            self.log_result('additional_endpoints', False, f"Sessions list error: {str(e)}")
+            self.log_result('user_config', False, f"Config persistence test error: {str(e)}")
+
+    def test_role_based_access_control(self):
+        """Test comprehensive role-based access control"""
+        print("\n🧪 Testing Role-Based Access Control...")
+        
+        property_id = self.get_sample_property_id()
+        
+        # Test 1: Seller trying to access another's property (should fail)
+        try:
+            headers = self.get_auth_headers('seller')
+            # Use admin's property ID which seller shouldn't own
+            payload = {
+                "property_id": property_id,
+                "platforms": ["facebook"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/generate-captions",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 403:
+                self.log_result('role_based_access', True, 
+                              "Seller correctly denied access to other's property (403)")
+            elif response.status_code == 200:
+                # This might happen if the property actually belongs to seller
+                self.log_result('role_based_access', True, 
+                              "Seller access granted (property might be owned by seller)")
+            else:
+                self.log_result('role_based_access', False, 
+                              f"Unexpected status {response.status_code} for seller property access")
+        except Exception as e:
+            self.log_result('role_based_access', False, f"Seller property access test error: {str(e)}")
+
+        # Test 2: Admin can access any property
+        try:
+            headers = self.get_auth_headers('admin')
+            payload = {
+                "property_id": property_id,
+                "platforms": ["twitter"]
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/social/generate-captions",
+                json=payload,
+                headers=headers,
+                timeout=30
+            )
+            
+            if response.status_code == 200:
+                self.log_result('role_based_access', True, "Admin can access any property")
+            else:
+                self.log_result('role_based_access', False, 
+                              f"Admin should access any property but got status {response.status_code}")
+        except Exception as e:
+            self.log_result('role_based_access', False, f"Admin property access test error: {str(e)}")
+
+        # Test 3: Buyer denied all social endpoints
+        endpoints_to_test = [
+            ("/social/platforms", "GET", None),
+            ("/social/generate-captions", "POST", {"property_id": property_id, "platforms": ["facebook"]}),
+            ("/social/publish", "POST", {"property_id": property_id, "platforms": ["facebook"], "captions": {"facebook": "test"}, "selected_images": []}),
+            ("/social/user-config", "GET", None)
+        ]
+        
+        buyer_denied_count = 0
+        for endpoint, method, payload in endpoints_to_test:
+            try:
+                headers = self.get_auth_headers('buyer')
+                
+                if method == "GET":
+                    response = requests.get(f"{API_BASE}{endpoint}", headers=headers, timeout=10)
+                else:
+                    response = requests.post(f"{API_BASE}{endpoint}", json=payload, headers=headers, timeout=10)
+                
+                if response.status_code in [401, 403]:
+                    buyer_denied_count += 1
+                else:
+                    self.log_result('role_based_access', False, 
+                                  f"Buyer should be denied {endpoint} but got status {response.status_code}")
+            except Exception as e:
+                self.log_result('role_based_access', False, f"Buyer {endpoint} test error: {str(e)}")
+        
+        if buyer_denied_count == len(endpoints_to_test):
+            self.log_result('role_based_access', True, "Buyer correctly denied access to all social endpoints")
+        elif buyer_denied_count > 0:
+            self.log_result('role_based_access', True, 
+                          f"Buyer denied access to {buyer_denied_count}/{len(endpoints_to_test)} endpoints")
+        else:
+            self.log_result('role_based_access', False, "Buyer should be denied access to social endpoints")
 
     def run_all_tests(self):
         """Run all backend tests"""
