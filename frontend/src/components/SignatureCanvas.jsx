@@ -122,7 +122,7 @@ const SignatureCanvas = ({ isOpen, onClose, onSave, signerType, loading }) => {
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
+        <div className="flex items-center justify-between p-4 border-b bg-gradient-to-r from-blue-500 to-brand-400 text-white">
           <div className="flex items-center gap-2">
             <PenTool className="w-5 h-5" />
             <h3 className="font-bold">

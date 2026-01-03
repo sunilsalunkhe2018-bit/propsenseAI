@@ -78,10 +78,10 @@ const VirtualTourUpload = ({ onTourCreated }) => {
       <CardHeader>
         <CardTitle className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-indigo-500" />
+            <ImageIcon className="w-5 h-5 text-brand-400" />
             3D Virtual Tour
           </div>
-          <Badge className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white">
+          <Badge className="bg-gradient-to-r from-brand-400 to-teal-500 text-white">
             <Sparkles className="w-3 h-3 mr-1" />
             Premium Feature
           </Badge>
@@ -92,7 +92,7 @@ const VirtualTourUpload = ({ onTourCreated }) => {
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Upload Area */}
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-indigo-400 transition-colors">
+        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-brand-300 transition-colors">
           <Upload className="w-12 h-12 mx-auto mb-3 text-gray-400" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">
             Upload Property Images
@@ -109,7 +109,7 @@ const VirtualTourUpload = ({ onTourCreated }) => {
             id="vr-upload"
           />
           <label htmlFor="vr-upload">
-            <Button type="button" className="bg-indigo-500 hover:bg-indigo-600 text-white" asChild>
+            <Button type="button" className="bg-brand-400 hover:bg-brand-500 text-white" asChild>
               <span>Choose Images</span>
             </Button>
           </label>
@@ -154,7 +154,7 @@ const VirtualTourUpload = ({ onTourCreated }) => {
             <Button
               onClick={handleConvert}
               disabled={converting}
-              className="flex-1 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
+              className="flex-1 bg-gradient-to-r from-brand-400 to-teal-500 hover:from-brand-500 hover:to-teal-600 text-white"
             >
               {converting ? (
                 <>
@@ -173,7 +173,7 @@ const VirtualTourUpload = ({ onTourCreated }) => {
               <Button
                 onClick={() => setShowViewer(true)}
                 variant="outline"
-                className="border-indigo-500 text-indigo-500 hover:bg-indigo-50"
+                className="border-brand-400 text-brand-400 hover:bg-brand-50"
               >
                 <Eye className="w-4 h-4 mr-2" />
                 Preview Tour

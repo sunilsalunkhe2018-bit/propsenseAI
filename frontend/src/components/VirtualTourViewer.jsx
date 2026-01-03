@@ -198,7 +198,7 @@ const VirtualTourViewer = ({ panoramas, onClose }) => {
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="text-white">
             <div className="flex items-center gap-3">
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-500 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
+              <div className="bg-gradient-to-r from-brand-400 to-teal-500 px-3 py-1 rounded-full text-sm font-medium flex items-center gap-2">
                 <Move3D className="w-4 h-4" />
                 3D Virtual Tour
               </div>
@@ -261,7 +261,7 @@ const VirtualTourViewer = ({ panoramas, onClose }) => {
           >
             {isLoading && (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-900 z-10">
-                <Loader2 className="w-12 h-12 animate-spin text-indigo-500" />
+                <Loader2 className="w-12 h-12 animate-spin text-brand-400" />
               </div>
             )}
             <img
@@ -320,14 +320,14 @@ const VirtualTourViewer = ({ panoramas, onClose }) => {
         <>
           <button
             onClick={handlePrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-4 bg-black/50 hover:bg-indigo-500/70 text-white rounded-full transition-all hover:scale-110 shadow-lg"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-4 bg-black/50 hover:bg-brand-400/70 text-white rounded-full transition-all hover:scale-110 shadow-lg"
             aria-label="Previous"
           >
             <ChevronLeft className="w-8 h-8" />
           </button>
           <button
             onClick={handleNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-4 bg-black/50 hover:bg-indigo-500/70 text-white rounded-full transition-all hover:scale-110 shadow-lg"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-4 bg-black/50 hover:bg-brand-400/70 text-white rounded-full transition-all hover:scale-110 shadow-lg"
             aria-label="Next"
           >
             <ChevronRight className="w-8 h-8" />
@@ -372,7 +372,7 @@ const VirtualTourViewer = ({ panoramas, onClose }) => {
             variant="ghost"
             size="sm"
             onClick={() => setIsAutoRotating(!isAutoRotating)}
-            className={`text-white hover:bg-white/20 h-10 w-10 p-0 ${isAutoRotating ? 'bg-indigo-500/50' : ''}`}
+            className={`text-white hover:bg-white/20 h-10 w-10 p-0 ${isAutoRotating ? 'bg-brand-400/50' : ''}`}
             aria-label={isAutoRotating ? 'Stop' : 'Auto-rotate'}
           >
             {isAutoRotating ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
@@ -420,7 +420,7 @@ const VirtualTourViewer = ({ panoramas, onClose }) => {
               }}
               className={`w-16 h-12 rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 ${
                 idx === currentIndex
-                  ? 'border-indigo-500 ring-2 ring-indigo-500/30'
+                  ? 'border-brand-400 ring-2 ring-brand-400/30'
                   : 'border-transparent opacity-60 hover:opacity-100'
               }`}
             >

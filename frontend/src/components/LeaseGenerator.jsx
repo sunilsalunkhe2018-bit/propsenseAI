@@ -141,12 +141,12 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-indigo-500 to-purple-500 text-white">
+        <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-brand-400 to-teal-500 text-white">
           <div className="flex items-center gap-3">
             <FileText className="w-6 h-6" />
             <div>
               <h2 className="text-xl font-bold">AI Lease Generator</h2>
-              <p className="text-sm text-indigo-100">Step {step} of 3</p>
+              <p className="text-sm text-brand-100">Step {step} of 3</p>
             </div>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-white/20 rounded-full transition-colors">
@@ -157,7 +157,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
         {/* Progress Bar */}
         <div className="h-2 bg-gray-100">
           <div
-            className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300"
+            className="h-full bg-gradient-to-r from-brand-400 to-teal-500 transition-all duration-300"
             style={{ width: `${(step / 3) * 100}%` }}
           />
         </div>
@@ -169,7 +169,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Home className="w-5 h-5 text-indigo-600" />
+                  <Home className="w-5 h-5 text-brand-500" />
                   Select Property
                 </h3>
                 {properties.length === 0 ? (
@@ -182,7 +182,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
                         onClick={() => setFormData(prev => ({ ...prev, property_id: property._id }))}
                         className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
                           formData.property_id === property._id
-                            ? 'border-indigo-500 bg-indigo-50'
+                            ? 'border-brand-400 bg-brand-50'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
@@ -195,12 +195,12 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
                           <div className="flex-1 min-w-0">
                             <p className="font-medium text-gray-900 truncate">{property.title}</p>
                             <p className="text-sm text-gray-500">{property.location?.area}</p>
-                            <p className="text-sm font-semibold text-indigo-600">
+                            <p className="text-sm font-semibold text-brand-500">
                               AED {(property.price || 0).toLocaleString()}/year
                             </p>
                           </div>
                           {formData.property_id === property._id && (
-                            <Check className="w-5 h-5 text-indigo-600" />
+                            <Check className="w-5 h-5 text-brand-500" />
                           )}
                         </div>
                       </div>
@@ -211,7 +211,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
 
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <User className="w-5 h-5 text-indigo-600" />
+                  <User className="w-5 h-5 text-brand-500" />
                   Select Tenant
                 </h3>
                 {tenants.length === 0 ? (
@@ -224,7 +224,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
                         onClick={() => setFormData(prev => ({ ...prev, tenant_id: tenant.id }))}
                         className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
                           formData.tenant_id === tenant.id
-                            ? 'border-indigo-500 bg-indigo-50'
+                            ? 'border-brand-400 bg-brand-50'
                             : 'border-gray-200 hover:border-gray-300'
                         }`}
                       >
@@ -241,7 +241,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
                             <p className="text-sm text-gray-500">{tenant.email}</p>
                           </div>
                           {formData.tenant_id === tenant.id && (
-                            <Check className="w-5 h-5 text-indigo-600" />
+                            <Check className="w-5 h-5 text-brand-500" />
                           )}
                         </div>
                       </div>
@@ -257,7 +257,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Calendar className="w-5 h-5 text-indigo-600" />
+                  <Calendar className="w-5 h-5 text-brand-500" />
                   Lease Duration
                 </h3>
                 <div className="grid md:grid-cols-2 gap-4">
@@ -286,7 +286,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
 
               <div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <DollarSign className="w-5 h-5 text-indigo-600" />
+                  <DollarSign className="w-5 h-5 text-brand-500" />
                   Financial Terms
                 </h3>
                 <div className="grid md:grid-cols-3 gap-4">
@@ -336,7 +336,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
                       onClick={() => handleUtilityToggle(utility.id)}
                       className={`px-4 py-2 rounded-lg border-2 transition-all ${
                         formData.utilities_included.includes(utility.id)
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                          ? 'border-brand-400 bg-brand-50 text-brand-600'
                           : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
@@ -387,9 +387,9 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
           {/* Step 3: Review & Generate */}
           {step === 3 && (
             <div className="space-y-6">
-              <div className="p-6 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl border border-indigo-100">
+              <div className="p-6 bg-gradient-to-r from-brand-50 to-teal-50 rounded-xl border border-brand-100">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-indigo-600" />
+                  <Sparkles className="w-5 h-5 text-brand-500" />
                   Ready to Generate AI Lease
                 </h3>
                 <p className="text-gray-600 mb-4">
@@ -400,7 +400,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
               <div className="grid md:grid-cols-2 gap-6">
                 <div className="p-4 bg-gray-50 rounded-lg">
                   <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Home className="w-4 h-4 text-indigo-600" />
+                    <Home className="w-4 h-4 text-brand-500" />
                     Property
                   </h4>
                   {selectedProperty && (
@@ -413,7 +413,7 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
 
                 <div className="p-4 bg-gray-50 rounded-lg">
                   <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <User className="w-4 h-4 text-indigo-600" />
+                    <User className="w-4 h-4 text-brand-500" />
                     Tenant
                   </h4>
                   {selectedTenant && (
@@ -460,14 +460,14 @@ const LeaseGenerator = ({ isOpen, onClose, onGenerated, tenants, properties }) =
           </Button>
           
           {step < 3 ? (
-            <Button onClick={handleNextStep} className="bg-indigo-600 hover:bg-indigo-700 text-white">
+            <Button onClick={handleNextStep} className="bg-brand-500 hover:bg-brand-600 text-white">
               Continue
             </Button>
           ) : (
             <Button
               onClick={handleGenerateLease}
               disabled={loading}
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white"
+              className="bg-gradient-to-r from-brand-500 to-teal-600 hover:from-brand-600 hover:to-teal-700 text-white"
             >
               {loading ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Generating...</>

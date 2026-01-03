@@ -91,7 +91,7 @@ const TenantForm = ({ tenant, isOpen, onClose, onSave }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-blue-500 to-indigo-500 text-white">
+        <div className="flex items-center justify-between p-6 border-b bg-gradient-to-r from-blue-500 to-brand-400 text-white">
           <div className="flex items-center gap-3">
             <User className="w-6 h-6" />
             <h2 className="text-xl font-bold">{tenant ? 'Edit Tenant' : 'Add New Tenant'}</h2>
@@ -278,7 +278,7 @@ const TenantForm = ({ tenant, isOpen, onClose, onSave }) => {
           <Button
             onClick={handleSubmit}
             disabled={loading}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white"
+            className="bg-brand-500 hover:bg-brand-600 text-white"
           >
             {loading ? (
               <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</>
