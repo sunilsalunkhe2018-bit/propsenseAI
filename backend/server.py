@@ -12,6 +12,8 @@ from auth_routes import router as auth_routes
 from admin_routes import router as admin_routes
 from social_routes import router as social_routes
 from tenant_routes import router as tenant_routes
+from lead_routes import router as lead_routes
+from lead_api_routes import router as lead_api_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
