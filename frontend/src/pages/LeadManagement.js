@@ -61,10 +61,14 @@ const LeadManagement = () => {
     if (userId) {
       fetchLeads();
       fetchStats();
+    } else if (user !== undefined) {
+      // User is loaded but no ID - stop loading
+      setLoading(false);
     }
-  }, [userId]);
+  }, [userId, user]);
 
   const fetchLeads = async () => {
+    if (!userId) return;
     try {
       const response = await api.get(`/leads?agent_id=${userId}`);
       setLeads(response.data.leads || []);
