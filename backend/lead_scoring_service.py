@@ -220,7 +220,7 @@ class LeadScoringService:
                 score += 15
             elif days_ago <= 7:
                 score += 10
-        except:
+        except Exception:
             pass
         
         # Sentiment analysis
