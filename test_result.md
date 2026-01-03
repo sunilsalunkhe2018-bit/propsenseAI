@@ -357,22 +357,23 @@ frontend:
 
 metadata:
   created_by: "main_agent"
-  version: "2.1"
-  test_sequence: 3
+  version: "3.0"
+  test_sequence: 4
   run_ui: true
 
 test_plan:
   current_focus:
-    - "Social Publish Modal Component"
-    - "Property Detail Publish Button"
+    - "Tenant Management API"
+    - "AI Lease Generation Service"
+    - "Digital Lease Signing API"
+    - "Property Management Dashboard Page"
+    - "Tenant Form Component"
+    - "AI Lease Generator Component"
+    - "Lease Viewer with Signature Canvas"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
 agent_communication:
   - agent: "main"
-    message: "Implemented One-Click Social Publishing feature for property listings. Features: 1) AI-powered caption generation using GPT-5.2 via emergentintegrations 2) Platform selection (Facebook, Instagram, Twitter/X, WhatsApp) 3) Image selection with pre-selection 4) Preview and edit captions before publishing 5) MOCKED publishing for FB/IG/Twitter, real WhatsApp share links 6) Role-based access (Sellers/Agents/Admins only). Test credentials: admin@propertysense.ai / admin123 or seller@propertysense.ai / seller123. Note: Seller can only publish their own properties, Admin can publish any."
-  - agent: "testing"
-    message: "✅ BACKEND TESTING COMPLETE: All Social Publishing backend APIs are working perfectly (28/28 tests passed). Tested: 1) Platform endpoints with correct structure 2) AI caption generation for all platforms with character limits respected 3) Publishing with proper mocked vs real status 4) User config management 5) Comprehensive role-based access control (Admin can access any property, Seller only own properties, Buyer denied access). Created test users and seller properties for testing. All endpoints properly authenticated and authorized. Ready for frontend testing."
-  - agent: "testing"
-    message: "❌ FRONTEND AUTHENTICATION CRITICAL ISSUE: Social Publishing feature UI is inaccessible due to authentication problems. Backend APIs work perfectly (login, caption generation, publishing all tested successfully), but frontend AuthContext is not recognizing authenticated state. Users see 'Sign In' instead of being logged in, causing canListProperty() to return false and hiding the Publish button. The SocialPublishModal component is fully implemented with all required features but cannot be accessed. URGENT: Fix frontend authentication flow - the issue is in AuthContext not properly setting user state from cookies/tokens."
+    message: "Implemented Phase 1: Property Management - Tenant Management + Digital Leases. Features: 1) Tenant CRUD with profiles (name, contact, Emirates ID, employer, etc.) 2) AI-powered lease generation using GPT-5.2 - creates UAE-compliant residential lease agreements 3) Digital signature canvas (draw or type signature) 4) Lease status workflow: draft -> pending_signature -> active 5) Dashboard with stats (active tenants, leases, monthly income, expiring soon) 6) Notifications system 7) Rental properties listing. All backend APIs tested via curl - working. Test credentials: seller@propertysense.ai / seller123. Test flow: Add tenant -> Select rental property -> Generate AI Lease -> Sign (landlord + tenant) -> Lease activates."
