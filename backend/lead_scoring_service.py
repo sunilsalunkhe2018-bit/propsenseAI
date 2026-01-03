@@ -239,37 +239,37 @@ class LeadScoringService:
         """Score based on how well property matches buyer requirements"""
         score = 30  # Base score
         
-        # Budget match
-        price = property_details.get('price', 0)
-        budget_min = buyer.get('budget_min', 0)
-        budget_max = buyer.get('budget_max', float('inf'))
+        # Budget match - handle None values
+        price = property_details.get('price') or 0
+        budget_min = buyer.get('budget_min') or 0
+        budget_max = buyer.get('budget_max') or float('inf')
         
-        if budget_min and budget_max:
+        if budget_min or budget_max != float('inf'):
             if budget_min <= price <= budget_max:
                 score += 25
             elif price < budget_min:
                 score += 15  # Under budget is good
-            elif price <= budget_max * 1.1:  # Within 10% over
+            elif budget_max != float('inf') and price <= budget_max * 1.1:  # Within 10% over
                 score += 10
         
         # Area match
         property_area = property_details.get('location', {}).get('area', '')
-        preferred_areas = buyer.get('preferred_areas', [])
+        preferred_areas = buyer.get('preferred_areas') or []
         if property_area and preferred_areas:
             if any(area.lower() in property_area.lower() for area in preferred_areas):
                 score += 20
         
         # Property type match
         property_type = property_details.get('property_type', '')
-        preferred_types = buyer.get('preferred_property_types', [])
+        preferred_types = buyer.get('preferred_property_types') or []
         if property_type and preferred_types:
             if any(pt.lower() == property_type.lower() for pt in preferred_types):
                 score += 15
         
-        # Bedroom match
-        bedrooms = property_details.get('bedrooms', 0)
-        bed_min = buyer.get('bedrooms_min', 0)
-        bed_max = buyer.get('bedrooms_max', 10)
+        # Bedroom match - handle None values
+        bedrooms = property_details.get('bedrooms') or 0
+        bed_min = buyer.get('bedrooms_min') or 0
+        bed_max = buyer.get('bedrooms_max') or 10
         if bed_min <= bedrooms <= bed_max:
             score += 10
         
