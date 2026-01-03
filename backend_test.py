@@ -31,20 +31,23 @@ TEST_CREDENTIALS = {
     'buyer': {'email': 'buyer@propertysense.ai', 'password': 'buyer123'}
 }
 
-class PropertySenseAPITester:
+class PropertyManagementAPITester:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
         self.auth_tokens = {}  # Store auth tokens for different users
         self.test_property_id = None
-        self.seller_property_id = None
+        self.test_tenant_id = None
+        self.test_lease_id = None
         self.test_results = {
             'health_check': {'status': 'pending', 'details': []},
             'authentication': {'status': 'pending', 'details': []},
-            'social_platforms': {'status': 'pending', 'details': []},
-            'caption_generation': {'status': 'pending', 'details': []},
-            'social_publishing': {'status': 'pending', 'details': []},
-            'user_config': {'status': 'pending', 'details': []},
             'role_based_access': {'status': 'pending', 'details': []},
+            'tenant_crud': {'status': 'pending', 'details': []},
+            'lease_generation': {'status': 'pending', 'details': []},
+            'lease_signing': {'status': 'pending', 'details': []},
+            'dashboard_stats': {'status': 'pending', 'details': []},
+            'notifications': {'status': 'pending', 'details': []},
+            'rental_properties': {'status': 'pending', 'details': []},
             'overall': {'passed': 0, 'failed': 0, 'errors': []}
         }
         
