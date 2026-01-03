@@ -60,7 +60,7 @@ app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 cors_origins = [
     "http://localhost:3000",
     "https://localhost:3000",
-    "https://dubaihomes-ai.preview.emergentagent.com",
+    "https://realestate-socials.preview.emergentagent.com",
 ]
 
 app.add_middleware(
