@@ -293,12 +293,16 @@ def get_location_insights(area: str) -> dict:
     return DEFAULT_LOCATION_DATA
 
 
-def get_market_insights(area: str, property_type: str = "Apartment", bedrooms: int = 2) -> dict:
-    """Get market insights and comparable properties"""
+def get_market_insights(area: str, property_type: str = "Apartment", bedrooms: int = 2, transaction_type: str = "sale") -> dict:
+    """Get market insights and comparable properties for sales or rentals"""
     rooms_str = str(bedrooms) if bedrooms > 0 else "Studio"
     
+    # Select the appropriate dataset based on transaction type
+    is_rental = transaction_type.lower() == "rent"
+    data_source = SAMPLE_DLD_RENTAL_DATA if is_rental else SAMPLE_DLD_SALES_DATA
+    
     # Find matching transactions
-    same_area = [t for t in SAMPLE_DLD_TRANSACTIONS 
+    same_area = [t for t in data_source 
                  if area.lower() in t["area"].lower() 
                  and t["property_type"].lower() == property_type.lower()]
     
@@ -318,19 +322,25 @@ def get_market_insights(area: str, property_type: str = "Apartment", bedrooms: i
     
     comparables = []
     for comp_area in comparable_areas:
-        comp_data = [t for t in SAMPLE_DLD_TRANSACTIONS 
+        comp_data = [t for t in data_source 
                      if comp_area.lower() in t["area"].lower() 
                      and t["property_type"].lower() == property_type.lower()
                      and t["rooms"] == rooms_str]
         if comp_data:
             comparables.append(comp_data[0])
     
+    # Calculate total contracts/transactions
+    count_key = "contracts" if is_rental else "transactions"
+    total_count = sum(t.get(count_key, t.get("transactions", 0)) for t in same_area)
+    
     return {
         "current_area": exact_match[0] if exact_match else (same_area[0] if same_area else None),
         "same_area_all": same_area,
         "comparables": comparables,
+        "is_rental": is_rental,
+        "bedrooms": bedrooms,
         "market_summary": {
-            "total_transactions_area": sum(t["transactions"] for t in same_area),
-            "avg_trend": "+5.2%" if same_area else "N/A"
+            "total_transactions_area": total_count,
+            "avg_trend": "+7.5%" if is_rental and same_area else ("+5.2%" if same_area else "N/A")
         }
     }
