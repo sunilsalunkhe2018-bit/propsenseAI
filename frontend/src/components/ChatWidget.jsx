@@ -210,7 +210,7 @@ const ChatWidget = () => {
     // Handle bold text
     let formatted = content.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     // Handle links [text](url)
-    formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-indigo-600 underline hover:text-indigo-800">$1</a>');
+    formatted = formatted.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-brand-500 underline hover:text-brand-700">$1</a>');
     // Handle line breaks
     formatted = formatted.replace(/\n/g, '<br/>');
     return formatted;
@@ -271,8 +271,8 @@ const ChatWidget = () => {
 
           {/* Appointment Form */}
           {showAppointmentForm && (
-            <div className="p-4 bg-indigo-50 border-b border-indigo-100">
-              <h4 className="font-medium text-sm text-indigo-900 mb-3">Schedule a Viewing</h4>
+            <div className="p-4 bg-brand-50 border-b border-brand-100">
+              <h4 className="font-medium text-sm text-brand-800 mb-3">Schedule a Viewing</h4>
               <div className="space-y-2">
                 <Input
                   placeholder="Property ID"
@@ -311,7 +311,7 @@ const ChatWidget = () => {
                     size="sm"
                     onClick={scheduleAppointment}
                     disabled={isLoading}
-                    className="flex-1 bg-indigo-500 hover:bg-indigo-600 text-xs"
+                    className="flex-1 bg-brand-400 hover:bg-brand-500 text-xs"
                   >
                     {isLoading ? <Loader2 className="w-3 h-3 animate-spin" /> : 'Schedule'}
                   </Button>
@@ -332,8 +332,8 @@ const ChatWidget = () => {
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center text-center px-4">
-                <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mb-4">
-                  <Bot className="w-8 h-8 text-indigo-500" />
+                <div className="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center mb-4">
+                  <Bot className="w-8 h-8 text-brand-400" />
                 </div>
                 <h4 className="font-semibold text-gray-800 mb-2">Hi! I'm your AI Property Agent</h4>
                 <p className="text-sm text-gray-500 mb-4">
@@ -344,7 +344,7 @@ const ChatWidget = () => {
                     <button
                       key={idx}
                       onClick={() => sendMessage(prompt)}
-                      className="w-full text-left text-sm px-3 py-2 bg-gray-50 hover:bg-indigo-50 rounded-lg text-gray-700 hover:text-indigo-700 transition-colors"
+                      className="w-full text-left text-sm px-3 py-2 bg-gray-50 hover:bg-brand-50 rounded-lg text-gray-700 hover:text-brand-600 transition-colors"
                     >
                       {prompt}
                     </button>
@@ -362,15 +362,15 @@ const ChatWidget = () => {
                     )}
                   >
                     {message.role === 'assistant' && (
-                      <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                        <Bot className="w-4 h-4 text-indigo-600" />
+                      <div className="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0">
+                        <Bot className="w-4 h-4 text-brand-500" />
                       </div>
                     )}
                     <div
                       className={cn(
                         "max-w-[80%] rounded-2xl px-4 py-2 text-sm",
                         message.role === 'user'
-                          ? "bg-indigo-500 text-white rounded-br-md"
+                          ? "bg-brand-400 text-white rounded-br-md"
                           : message.isError
                             ? "bg-red-50 text-red-700 border border-red-200 rounded-bl-md"
                             : "bg-gray-100 text-gray-800 rounded-bl-md"
@@ -387,7 +387,7 @@ const ChatWidget = () => {
                       )}
                     </div>
                     {message.role === 'user' && (
-                      <div className="w-8 h-8 bg-indigo-500 rounded-full flex items-center justify-center flex-shrink-0">
+                      <div className="w-8 h-8 bg-brand-400 rounded-full flex items-center justify-center flex-shrink-0">
                         <User className="w-4 h-4 text-white" />
                       </div>
                     )}
@@ -395,8 +395,8 @@ const ChatWidget = () => {
                 ))}
                 {isLoading && (
                   <div className="flex gap-3 justify-start">
-                    <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                      <Bot className="w-4 h-4 text-indigo-600" />
+                    <div className="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0">
+                      <Bot className="w-4 h-4 text-brand-500" />
                     </div>
                     <div className="bg-gray-100 rounded-2xl rounded-bl-md px-4 py-3">
                       <div className="flex gap-1">
@@ -428,7 +428,7 @@ const ChatWidget = () => {
                 type="submit"
                 disabled={isLoading || !inputValue.trim()}
                 size="sm"
-                className="bg-indigo-500 hover:bg-indigo-600 px-3"
+                className="bg-brand-400 hover:bg-brand-500 px-3"
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
