@@ -516,17 +516,19 @@ async def get_location_insights_api(area: str):
 async def get_market_insights_api(
     area: str,
     property_type: str = "Apartment",
-    bedrooms: int = 2
+    bedrooms: int = 2,
+    transaction_type: str = "sale"
 ):
-    """Get market insights and comparable sales data from DLD transactions"""
+    """Get market insights and comparable sales/rental data from DLD transactions"""
     from location_service import get_market_insights
     
     try:
-        insights = get_market_insights(area, property_type, bedrooms)
+        insights = get_market_insights(area, property_type, bedrooms, transaction_type)
         return {
             "area": area,
             "property_type": property_type,
             "bedrooms": bedrooms,
+            "transaction_type": transaction_type,
             "insights": insights
         }
     except Exception as e:
