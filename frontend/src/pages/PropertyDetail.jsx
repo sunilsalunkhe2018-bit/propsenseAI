@@ -109,7 +109,7 @@ const PropertyDetail = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto mb-2" />
           <div className="text-lg text-gray-600">Loading property...</div>
         </div>
       </div>
@@ -122,7 +122,7 @@ const PropertyDetail = () => {
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900 mb-2">Property not found</h2>
           <Link to="/properties">
-            <Button className="bg-indigo-500 hover:bg-indigo-600 text-white">Browse Properties</Button>
+            <Button className="bg-brand-400 hover:bg-brand-500 text-white">Browse Properties</Button>
           </Link>
         </div>
       </div>
@@ -174,9 +174,9 @@ const PropertyDetail = () => {
       <div className="bg-white border-b border-gray-200 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center text-sm text-gray-600">
-            <Link to="/" className="hover:text-indigo-600">Home</Link>
+            <Link to="/" className="hover:text-brand-500">Home</Link>
             <ChevronRight className="w-4 h-4 mx-2" />
-            <Link to="/properties" className="hover:text-indigo-600">Properties</Link>
+            <Link to="/properties" className="hover:text-brand-500">Properties</Link>
             <ChevronRight className="w-4 h-4 mx-2" />
             <span className="text-gray-900">{property.title}</span>
           </div>
@@ -252,7 +252,7 @@ const PropertyDetail = () => {
                   )}
                   <button 
                     onClick={() => setShowVirtualTour(true)}
-                    className="px-4 py-2 bg-gradient-to-r from-indigo-500 to-purple-500 text-white rounded-full shadow-lg hover:from-indigo-600 hover:to-purple-600 transition-colors flex items-center gap-2"
+                    className="px-4 py-2 bg-gradient-to-r from-brand-400 to-purple-500 text-white rounded-full shadow-lg hover:from-brand-500 hover:to-purple-600 transition-colors flex items-center gap-2"
                   >
                     <Eye className="w-5 h-5" />
                     <span className="font-medium">360° Tour</span>
@@ -269,7 +269,7 @@ const PropertyDetail = () => {
                       onClick={() => setCurrentImageIndex(index)}
                       className={`flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden border-2 transition-all ${
                         index === currentImageIndex
-                          ? 'border-indigo-600'
+                          ? 'border-brand-500'
                           : 'border-transparent opacity-60 hover:opacity-100'
                       }`}
                     >
@@ -290,11 +290,11 @@ const PropertyDetail = () => {
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-2 mb-2">
-                      <Badge className="bg-indigo-500 text-white">
+                      <Badge className="bg-brand-400 text-white">
                         For {property.type === 'sale' ? 'Sale' : 'Rent'}
                       </Badge>
                       {property.verified && (
-                        <Badge variant="outline" className="text-indigo-600 border-indigo-600">
+                        <Badge variant="outline" className="text-brand-500 border-brand-500">
                           <CheckCircle className="w-3 h-3 mr-1" />
                           Verified
                         </Badge>
@@ -302,12 +302,12 @@ const PropertyDetail = () => {
                     </div>
                     <CardTitle className="text-3xl">{property.title}</CardTitle>
                     <div className="flex items-center text-gray-600 mt-2">
-                      <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
+                      <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                       {property.location?.address}, {property.location?.area}, {property.location?.city}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-3xl font-bold text-indigo-600">
+                    <div className="text-3xl font-bold text-brand-500">
                       AED {formatPrice(property.price)}
                     </div>
                     {property.type === 'rent' && (
@@ -321,7 +321,7 @@ const PropertyDetail = () => {
                 <div className="grid grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg mb-6">
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Bed className="w-6 h-6 text-indigo-600" />
+                      <Bed className="w-6 h-6 text-brand-500" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">
                       {property.bedrooms || 'Studio'}
@@ -330,21 +330,21 @@ const PropertyDetail = () => {
                   </div>
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Bath className="w-6 h-6 text-indigo-600" />
+                      <Bath className="w-6 h-6 text-brand-500" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">{property.bathrooms}</div>
                     <div className="text-sm text-gray-600">Bathrooms</div>
                   </div>
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Maximize className="w-6 h-6 text-indigo-600" />
+                      <Maximize className="w-6 h-6 text-brand-500" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">{property.area}</div>
                     <div className="text-sm text-gray-600">sq ft</div>
                   </div>
                   <div className="text-center">
                     <div className="flex justify-center mb-2">
-                      <Calendar className="w-6 h-6 text-indigo-600" />
+                      <Calendar className="w-6 h-6 text-brand-500" />
                     </div>
                     <div className="text-2xl font-bold text-gray-900">
                       {property.property_type || property.propertyType}
@@ -365,7 +365,7 @@ const PropertyDetail = () => {
                   <div className="grid md:grid-cols-2 gap-2">
                     {property.features?.map((feature, index) => (
                       <div key={index} className="flex items-center text-gray-700">
-                        <CheckCircle className="w-4 h-4 text-indigo-600 mr-2" />
+                        <CheckCircle className="w-4 h-4 text-brand-500 mr-2" />
                         {feature}
                       </div>
                     ))}
@@ -378,7 +378,7 @@ const PropertyDetail = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <MapPin className="w-5 h-5 text-indigo-600" />
+                  <MapPin className="w-5 h-5 text-brand-500" />
                   Location & Neighborhood
                 </CardTitle>
                 <p className="text-sm text-gray-600">Explore what&apos;s nearby in {property.location?.area}</p>
@@ -386,7 +386,7 @@ const PropertyDetail = () => {
               <CardContent>
                 {loadingInsights ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+                    <Loader2 className="w-8 h-8 animate-spin text-brand-500" />
                     <span className="ml-2 text-gray-600">Loading neighborhood data...</span>
                   </div>
                 ) : insights ? (
@@ -505,7 +505,7 @@ const PropertyDetail = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Car className="w-5 h-5 text-indigo-600" />
+                  <Car className="w-5 h-5 text-brand-500" />
                   Transport & Connectivity
                 </CardTitle>
                 <p className="text-sm text-gray-600">Travel times and access to major routes</p>
@@ -513,14 +513,14 @@ const PropertyDetail = () => {
               <CardContent>
                 {loadingInsights ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+                    <Loader2 className="w-6 h-6 animate-spin text-brand-500" />
                   </div>
                 ) : insights?.transport ? (
                   <div className="space-y-6">
                     {/* Public Transport */}
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <Train className="w-4 h-4 text-indigo-600" />
+                        <Train className="w-4 h-4 text-brand-500" />
                         Public Transport
                       </h4>
                       <div className="grid sm:grid-cols-2 gap-3">
@@ -551,7 +551,7 @@ const PropertyDetail = () => {
                     {/* Highway Access */}
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <Navigation className="w-4 h-4 text-indigo-600" />
+                        <Navigation className="w-4 h-4 text-brand-500" />
                         Highway Access
                       </h4>
                       <div className="flex flex-wrap gap-2">
@@ -566,7 +566,7 @@ const PropertyDetail = () => {
                     {/* Travel Times */}
                     <div>
                       <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-indigo-600" />
+                        <Clock className="w-4 h-4 text-brand-500" />
                         Travel Times by Car
                       </h4>
                       <div className="grid sm:grid-cols-2 gap-3">
@@ -577,7 +577,7 @@ const PropertyDetail = () => {
                               <div className="text-sm text-gray-500">{travel.distance}</div>
                             </div>
                             <div className="text-right">
-                              <div className="font-semibold text-indigo-600">{travel.time}</div>
+                              <div className="font-semibold text-brand-500">{travel.time}</div>
                             </div>
                           </div>
                         ))}
@@ -596,7 +596,7 @@ const PropertyDetail = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-indigo-600" />
+                  <BarChart3 className="w-5 h-5 text-brand-500" />
                   {property.type === 'rent' ? 'Rental Market Insights' : 'Property Sales Insights'}
                 </CardTitle>
                 <p className="text-sm text-gray-600">
@@ -608,16 +608,16 @@ const PropertyDetail = () => {
               <CardContent>
                 {loadingInsights ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+                    <Loader2 className="w-6 h-6 animate-spin text-brand-500" />
                   </div>
                 ) : marketData?.insights ? (
                   <div className="space-y-6">
                     {/* Current Area Stats */}
                     {marketData.insights.current_area && (
-                      <div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-100">
+                      <div className="p-4 bg-gradient-to-r from-brand-50 to-purple-50 rounded-lg border border-brand-100">
                         <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                           {property.location?.area} - {marketData.property_type}
-                          <Badge variant="outline" className="text-indigo-600 border-indigo-300">
+                          <Badge variant="outline" className="text-brand-500 border-brand-200">
                             <Bed className="w-3 h-3 mr-1" />
                             {marketData.bedrooms === 0 ? 'Studio' : `${marketData.bedrooms} BR`}
                           </Badge>
@@ -626,7 +626,7 @@ const PropertyDetail = () => {
                           {/* Bedrooms */}
                           <div>
                             <div className="text-sm text-gray-500">Bedrooms</div>
-                            <div className="text-lg font-bold text-indigo-600 flex items-center gap-1">
+                            <div className="text-lg font-bold text-brand-500 flex items-center gap-1">
                               <Bed className="w-4 h-4" />
                               {marketData.insights.current_area.rooms === 'Studio' ? 'Studio' : marketData.insights.current_area.rooms}
                             </div>
@@ -636,7 +636,7 @@ const PropertyDetail = () => {
                             <div className="text-sm text-gray-500">
                               {property.type === 'rent' ? 'Avg. Annual Rent' : 'Avg. Price'}
                             </div>
-                            <div className="text-lg font-bold text-indigo-600">
+                            <div className="text-lg font-bold text-brand-500">
                               AED {formatPrice(property.type === 'rent' 
                                 ? marketData.insights.current_area.avg_rent 
                                 : marketData.insights.current_area.avg_price)}
@@ -707,21 +707,21 @@ const PropertyDetail = () => {
                             </thead>
                             <tbody>
                               {marketData.insights.current_area && (
-                                <tr className="border-b border-gray-100 bg-indigo-50">
-                                  <td className="py-3 px-2 font-medium text-indigo-700">
+                                <tr className="border-b border-gray-100 bg-brand-50">
+                                  <td className="py-3 px-2 font-medium text-brand-600">
                                     {marketData.insights.current_area.area} (Current)
                                   </td>
-                                  <td className="text-right py-3 px-2 font-medium text-indigo-700">
+                                  <td className="text-right py-3 px-2 font-medium text-brand-600">
                                     AED {formatPrice(property.type === 'rent'
                                       ? marketData.insights.current_area.avg_rent
                                       : marketData.insights.current_area.avg_price)}
                                   </td>
-                                  <td className="text-right py-3 px-2 text-indigo-600">
+                                  <td className="text-right py-3 px-2 text-brand-500">
                                     {formatPrice(property.type === 'rent'
                                       ? marketData.insights.current_area.avg_rent_sqft
                                       : marketData.insights.current_area.avg_price_sqft)}
                                   </td>
-                                  <td className="text-right py-3 px-2 text-indigo-600">
+                                  <td className="text-right py-3 px-2 text-brand-500">
                                     {property.type === 'rent'
                                       ? marketData.insights.current_area.contracts
                                       : marketData.insights.current_area.transactions}
@@ -784,8 +784,8 @@ const PropertyDetail = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                    <span className="text-lg font-bold text-indigo-600">
+                  <div className="w-12 h-12 bg-brand-100 rounded-full flex items-center justify-center">
+                    <span className="text-lg font-bold text-brand-500">
                       {property.agent?.name?.charAt(0) || 'A'}
                     </span>
                   </div>
@@ -798,14 +798,14 @@ const PropertyDetail = () => {
                 <div className="space-y-2">
                   <a
                     href={`tel:${property.agent?.phone}`}
-                    className="flex items-center gap-2 text-gray-700 hover:text-indigo-600 transition-colors"
+                    className="flex items-center gap-2 text-gray-700 hover:text-brand-500 transition-colors"
                   >
                     <Phone className="w-4 h-4" />
                     {property.agent?.phone}
                   </a>
                   <a
                     href={`mailto:${property.agent?.email}`}
-                    className="flex items-center gap-2 text-gray-700 hover:text-indigo-600 transition-colors"
+                    className="flex items-center gap-2 text-gray-700 hover:text-brand-500 transition-colors"
                   >
                     <Mail className="w-4 h-4" />
                     {property.agent?.email}
@@ -839,7 +839,7 @@ const PropertyDetail = () => {
                     onChange={(e) => setContactForm({...contactForm, message: e.target.value})}
                     rows={3}
                   />
-                  <Button type="submit" className="w-full bg-indigo-500 hover:bg-indigo-600 text-white">
+                  <Button type="submit" className="w-full bg-brand-400 hover:bg-brand-500 text-white">
                     Send Message
                   </Button>
                 </form>

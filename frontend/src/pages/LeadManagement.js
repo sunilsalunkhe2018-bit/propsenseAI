@@ -185,7 +185,7 @@ const LeadManagement = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-500" />
       </div>
     );
   }
@@ -198,12 +198,12 @@ const LeadManagement = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Zap className="w-6 h-6 text-indigo-600" />
+                <Zap className="w-6 h-6 text-brand-500" />
                 AI Lead Scoring
               </h1>
               <p className="text-gray-600 mt-1">Prioritize and convert leads with AI-powered insights</p>
             </div>
-            <Button onClick={() => setShowAddModal(true)} className="bg-indigo-600 hover:bg-indigo-700">
+            <Button onClick={() => setShowAddModal(true)} className="bg-brand-500 hover:bg-brand-600">
               <Plus className="w-4 h-4 mr-2" />
               Add Lead
             </Button>
@@ -221,8 +221,8 @@ const LeadManagement = () => {
                   <p className="text-sm text-gray-500">Total Leads</p>
                   <p className="text-2xl font-bold text-gray-900">{stats?.total_leads || 0}</p>
                 </div>
-                <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                  <Users className="w-6 h-6 text-indigo-600" />
+                <div className="w-12 h-12 bg-brand-100 rounded-full flex items-center justify-center">
+                  <Users className="w-6 h-6 text-brand-500" />
                 </div>
               </div>
             </CardContent>
@@ -317,7 +317,7 @@ const LeadManagement = () => {
                 <Target className="w-12 h-12 mx-auto text-gray-400 mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">No leads found</h3>
                 <p className="text-gray-500 mb-4">Start adding leads to track and score them</p>
-                <Button onClick={() => setShowAddModal(true)} className="bg-indigo-600 hover:bg-indigo-700">
+                <Button onClick={() => setShowAddModal(true)} className="bg-brand-500 hover:bg-brand-600">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Your First Lead
                 </Button>
@@ -330,7 +330,7 @@ const LeadManagement = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       {/* Avatar */}
-                      <div className="w-12 h-12 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
+                      <div className="w-12 h-12 bg-gradient-to-br from-brand-300 to-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
                         {lead.buyer?.name?.charAt(0)?.toUpperCase() || 'L'}
                       </div>
                       

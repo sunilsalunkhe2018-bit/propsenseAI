@@ -35,9 +35,9 @@ const Navbar = () => {
           <div className={`hidden md:flex items-center ${isRTL ? 'space-x-reverse space-x-8' : 'space-x-8'}`}>
             <Link
               to="/properties?type=sale"
-              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
+              className={`text-sm font-medium transition-colors hover:text-brand-500 ${
                 isActive('/properties') && location.search.includes('sale')
-                  ? 'text-indigo-600 font-semibold'
+                  ? 'text-brand-500 font-semibold'
                   : 'text-gray-700'
               }`}
             >
@@ -45,9 +45,9 @@ const Navbar = () => {
             </Link>
             <Link
               to="/properties?type=rent"
-              className={`text-sm font-medium transition-colors hover:text-indigo-600 ${
+              className={`text-sm font-medium transition-colors hover:text-brand-500 ${
                 isActive('/properties') && location.search.includes('rent')
-                  ? 'text-indigo-600'
+                  ? 'text-brand-500'
                   : 'text-gray-700'
               }`}
             >
@@ -55,14 +55,14 @@ const Navbar = () => {
             </Link>
             <Link
               to="/properties?propertyType=Commercial"
-              className="text-sm font-medium text-gray-700 transition-colors hover:text-indigo-600"
+              className="text-sm font-medium text-gray-700 transition-colors hover:text-brand-500"
             >
               {t('nav.commercial')}
             </Link>
             
             {/* AI Features Dropdown */}
             <div className="relative group">
-              <button className={`text-sm font-medium text-gray-700 transition-colors hover:text-indigo-600 flex items-center gap-1`}>
+              <button className={`text-sm font-medium text-gray-700 transition-colors hover:text-brand-500 flex items-center gap-1`}>
                 <Sparkles className="w-4 h-4" />
                 {t('nav.aiFeatures')}
                 <ChevronDown className="w-3 h-3" />
@@ -70,28 +70,28 @@ const Navbar = () => {
               <div className={`absolute top-full ${isRTL ? 'right-0' : 'left-0'} mt-1 w-56 bg-white rounded-lg shadow-xl border border-gray-200 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50`}>
                 <Link
                   to="/ai-recommendations"
-                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 ${isRTL ? 'text-right' : ''}`}
+                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-500 ${isRTL ? 'text-right' : ''}`}
                 >
                   <Sparkles className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
                   {t('nav.aiRecommendations')}
                 </Link>
                 <Link
                   to="/ai-insights"
-                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 ${isRTL ? 'text-right' : ''}`}
+                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-500 ${isRTL ? 'text-right' : ''}`}
                 >
                   <Sparkles className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
                   {t('nav.marketInsights')}
                 </Link>
                 <Link
                   to="/ai-comparison"
-                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 ${isRTL ? 'text-right' : ''}`}
+                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-500 ${isRTL ? 'text-right' : ''}`}
                 >
                   <Sparkles className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
                   {t('nav.compareProperties')}
                 </Link>
                 <Link
                   to="/valuation"
-                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 ${isRTL ? 'text-right' : ''}`}
+                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-500 ${isRTL ? 'text-right' : ''}`}
                 >
                   <Sparkles className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
                   {t('nav.aiValuation')}
@@ -107,7 +107,7 @@ const Navbar = () => {
             {isAuthenticated ? (
               <>
                 <Link to="/favorites">
-                  <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
+                  <Button variant="ghost" size="sm" className="text-gray-700 hover:text-brand-500">
                     <Heart className="w-5 h-5" />
                   </Button>
                 </Link>
@@ -121,8 +121,8 @@ const Navbar = () => {
                     {user?.picture ? (
                       <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
                     ) : (
-                      <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                        <span className="text-indigo-600 font-medium text-sm">{user?.name?.[0]}</span>
+                      <div className="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center">
+                        <span className="text-brand-500 font-medium text-sm">{user?.name?.[0]}</span>
                       </div>
                     )}
                     <ChevronDown className="w-4 h-4 text-gray-500" />
@@ -133,7 +133,7 @@ const Navbar = () => {
                       <div className="px-4 py-2 border-b border-gray-100">
                         <p className="font-medium text-gray-900">{user?.name}</p>
                         <p className="text-sm text-gray-500">{user?.email}</p>
-                        <span className="inline-block mt-1 px-2 py-0.5 text-xs rounded bg-indigo-100 text-indigo-700 capitalize">
+                        <span className="inline-block mt-1 px-2 py-0.5 text-xs rounded bg-brand-100 text-brand-600 capitalize">
                           {user?.role}
                         </span>
                       </div>
@@ -182,7 +182,7 @@ const Navbar = () => {
                         <Link
                           to="/admin"
                           onClick={() => setUserMenuOpen(false)}
-                          className="block px-4 py-2 text-sm text-indigo-600 hover:bg-indigo-50"
+                          className="block px-4 py-2 text-sm text-brand-500 hover:bg-brand-50"
                         >
                           <Shield className="w-4 h-4 inline mr-2" />
                           Admin Dashboard
@@ -204,7 +204,7 @@ const Navbar = () => {
                 
                 {canListProperty() && (
                   <Link to="/list-property">
-                    <Button className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white shadow-lg">
+                    <Button className="bg-gradient-to-r from-brand-300 to-brand-400 hover:from-brand-600 hover:to-brand-500 text-white shadow-lg">
                       {t('nav.listProperty')}
                     </Button>
                   </Link>
@@ -213,12 +213,12 @@ const Navbar = () => {
             ) : (
               <>
                 <Link to="/login">
-                  <Button variant="ghost" size="sm" className="text-gray-700 hover:text-indigo-600">
+                  <Button variant="ghost" size="sm" className="text-gray-700 hover:text-brand-500">
                     Sign In
                   </Button>
                 </Link>
                 <Link to="/register">
-                  <Button className="bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white shadow-lg">
+                  <Button className="bg-gradient-to-r from-brand-300 to-brand-400 hover:from-brand-600 hover:to-brand-500 text-white shadow-lg">
                     Sign Up
                   </Button>
                 </Link>
@@ -247,8 +247,8 @@ const Navbar = () => {
                   {user?.picture ? (
                     <img src={user.picture} alt="" className="w-8 h-8 rounded-full" />
                   ) : (
-                    <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center">
-                      <span className="text-indigo-600 font-medium text-sm">{user?.name?.[0]}</span>
+                    <div className="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center">
+                      <span className="text-brand-500 font-medium text-sm">{user?.name?.[0]}</span>
                     </div>
                   )}
                   <span className="text-sm font-medium">{user?.name}</span>
@@ -258,21 +258,21 @@ const Navbar = () => {
             
             <Link
               to="/properties?type=sale"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-brand-500"
               onClick={() => setMobileMenuOpen(false)}
             >
               {t('nav.buy')}
             </Link>
             <Link
               to="/properties?type=rent"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-brand-500"
               onClick={() => setMobileMenuOpen(false)}
             >
               {t('nav.rent')}
             </Link>
             <Link
               to="/properties?propertyType=Commercial"
-              className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600"
+              className="block py-2 text-sm font-medium text-gray-700 hover:text-brand-500"
               onClick={() => setMobileMenuOpen(false)}
             >
               {t('nav.commercial')}
@@ -284,16 +284,16 @@ const Navbar = () => {
                 {t('nav.aiFeatures')}
               </div>
               <div className={`${isRTL ? 'pr-6' : 'pl-6'} space-y-2`}>
-                <Link to="/ai-recommendations" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/ai-recommendations" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.aiRecommendations')}
                 </Link>
-                <Link to="/ai-insights" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/ai-insights" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.marketInsights')}
                 </Link>
-                <Link to="/ai-comparison" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/ai-comparison" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.compareProperties')}
                 </Link>
-                <Link to="/valuation" className="block py-2 text-sm text-gray-600 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/valuation" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                   {t('nav.aiValuation')}
                 </Link>
               </div>
@@ -302,21 +302,21 @@ const Navbar = () => {
             <div className="pt-3 border-t border-gray-200 space-y-3">
               {isAuthenticated ? (
                 <>
-                  <Link to="/favorites" className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to="/favorites" className="block py-2 text-sm font-medium text-gray-700 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                     {t('nav.myFavorites')}
                   </Link>
-                  <Link to="/account" className="block py-2 text-sm font-medium text-gray-700 hover:text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                  <Link to="/account" className="block py-2 text-sm font-medium text-gray-700 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                     {t('nav.account')}
                   </Link>
                   {isAdmin() && (
-                    <Link to="/admin" className="block py-2 text-sm font-medium text-indigo-600" onClick={() => setMobileMenuOpen(false)}>
+                    <Link to="/admin" className="block py-2 text-sm font-medium text-brand-500" onClick={() => setMobileMenuOpen(false)}>
                       <Shield className="w-4 h-4 inline mr-2" />
                       Admin Dashboard
                     </Link>
                   )}
                   {canListProperty() && (
                     <Link to="/list-property" onClick={() => setMobileMenuOpen(false)}>
-                      <Button className="w-full bg-indigo-500 hover:bg-indigo-600 text-white">
+                      <Button className="w-full bg-brand-400 hover:bg-brand-500 text-white">
                         {t('nav.listProperty')}
                       </Button>
                     </Link>
@@ -335,7 +335,7 @@ const Navbar = () => {
                     <Button variant="outline" className="w-full">Sign In</Button>
                   </Link>
                   <Link to="/register" onClick={() => setMobileMenuOpen(false)}>
-                    <Button className="w-full bg-indigo-500 hover:bg-indigo-600 text-white">Sign Up</Button>
+                    <Button className="w-full bg-brand-400 hover:bg-brand-500 text-white">Sign Up</Button>
                   </Link>
                 </>
               )}
