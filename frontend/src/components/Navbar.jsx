@@ -28,7 +28,7 @@ const Navbar = () => {
         <div className={`flex justify-between items-center h-16 ${isRTL ? 'flex-row-reverse' : ''}`}>
           {/* Logo */}
           <Link to="/" className={`flex items-center ${isRTL ? 'space-x-reverse space-x-2' : 'space-x-2'}`}>
-            <img src="/logo.png" alt="PropSense AI" className="h-8 w-auto" />
+            <img src="/logo.png" alt="PropSense AI" className="h-12 w-auto max-w-[200px] object-contain" />
           </Link>
 
           {/* Desktop Navigation */}
