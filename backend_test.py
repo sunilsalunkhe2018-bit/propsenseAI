@@ -31,23 +31,17 @@ TEST_CREDENTIALS = {
     'buyer': {'email': 'buyer@propertysense.ai', 'password': 'buyer123'}
 }
 
-class PropertyManagementAPITester:
+class MarketInsightsAPITester:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
         self.auth_tokens = {}  # Store auth tokens for different users
-        self.test_property_id = None
-        self.test_tenant_id = None
-        self.test_lease_id = None
         self.test_results = {
             'health_check': {'status': 'pending', 'details': []},
             'authentication': {'status': 'pending', 'details': []},
-            'role_based_access': {'status': 'pending', 'details': []},
-            'tenant_crud': {'status': 'pending', 'details': []},
-            'lease_generation': {'status': 'pending', 'details': []},
-            'lease_signing': {'status': 'pending', 'details': []},
-            'dashboard_stats': {'status': 'pending', 'details': []},
-            'notifications': {'status': 'pending', 'details': []},
-            'rental_properties': {'status': 'pending', 'details': []},
+            'jbr_rental_insights': {'status': 'pending', 'details': []},
+            'business_bay_sale_insights': {'status': 'pending', 'details': []},
+            'downtown_default_transaction': {'status': 'pending', 'details': []},
+            'comparables_validation': {'status': 'pending', 'details': []},
             'overall': {'passed': 0, 'failed': 0, 'errors': []}
         }
         
