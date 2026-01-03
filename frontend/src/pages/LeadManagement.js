@@ -396,7 +396,7 @@ const LeadManagement = () => {
           isOpen={showAddModal}
           onClose={() => setShowAddModal(false)}
           onSuccess={handleLeadAdded}
-          agentId={user?.id}
+          agentId={userId}
         />
       )}
 
