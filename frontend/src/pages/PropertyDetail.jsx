@@ -591,12 +591,12 @@ const PropertyDetail = () => {
               </CardContent>
             </Card>
 
-            {/* Property Sales Insights Section */}
+            {/* Property Market Insights Section */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <BarChart3 className="w-5 h-5 text-indigo-600" />
-                  Property Sales Insights
+                  {property.type === 'rent' ? 'Rental Market Insights' : 'Property Sales Insights'}
                 </CardTitle>
                 <p className="text-sm text-gray-600">
                   Market data powered by Dubai Land Department (DLD) transactions
