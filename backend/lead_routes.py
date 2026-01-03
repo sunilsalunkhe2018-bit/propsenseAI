@@ -18,11 +18,12 @@ from lead_models import (
 )
 from lead_scoring_service import lead_scoring_service
 
-router = APIRouter(prefix="/leads", tags=["Lead Management"])
+router = APIRouter(prefix="/leads", tags=["Lead Management"], redirect_slashes=False)
 
 
 # ============ LEAD MANAGEMENT ============
 
+@router.post("")
 @router.post("/")
 async def create_lead(
     lead_data: dict,
