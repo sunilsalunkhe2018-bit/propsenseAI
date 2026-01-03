@@ -250,7 +250,7 @@ const ListProperty = () => {
                 <Badge className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white">
                   Premium Feature
                 </Badge>
-                <Badge variant="outline" className="text-indigo-600 border-indigo-600">
+                <Badge variant="outline" className="text-brand-500 border-brand-500">
                   <Sparkles className="w-3 h-3 mr-1" />
                   AI-Powered
                 </Badge>
@@ -264,7 +264,7 @@ const ListProperty = () => {
                   key={s}
                   className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
                     step >= s
-                      ? 'bg-indigo-500 text-white'
+                      ? 'bg-brand-400 text-white'
                       : 'bg-gray-200 text-gray-500'
                   }`}
                 >
@@ -283,7 +283,7 @@ const ListProperty = () => {
             <Card className="shadow-xl">
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center">
-                  <ImageIcon className="w-6 h-6 mr-2 text-indigo-600" />
+                  <ImageIcon className="w-6 h-6 mr-2 text-brand-500" />
                   Upload Property Images
                 </CardTitle>
                 <p className="text-gray-600">Add high-quality photos to attract buyers</p>
@@ -297,8 +297,8 @@ const ListProperty = () => {
                   onDrop={handleDrop}
                   className={`border-2 border-dashed rounded-xl p-12 text-center transition-all ${
                     dragActive
-                      ? 'border-indigo-600 bg-indigo-50'
-                      : 'border-gray-300 hover:border-indigo-400'
+                      ? 'border-brand-500 bg-brand-50'
+                      : 'border-gray-300 hover:border-brand-300'
                   }`}
                 >
                   <Upload className="w-16 h-16 mx-auto mb-4 text-gray-400" />
@@ -315,7 +315,7 @@ const ListProperty = () => {
                     id="file-upload"
                   />
                   <label htmlFor="file-upload">
-                    <Button type="button" className="bg-indigo-500 hover:bg-indigo-500 text-white" asChild>
+                    <Button type="button" className="bg-brand-400 hover:bg-brand-400 text-white" asChild>
                       <span>Choose Files</span>
                     </Button>
                   </label>
@@ -339,7 +339,7 @@ const ListProperty = () => {
                             className="w-full h-32 object-cover rounded-lg"
                           />
                           {index === 0 && (
-                            <Badge className="absolute top-2 left-2 bg-indigo-500 text-white">
+                            <Badge className="absolute top-2 left-2 bg-brand-400 text-white">
                               Cover
                             </Badge>
                           )}
@@ -361,7 +361,7 @@ const ListProperty = () => {
                     type="button"
                     onClick={() => setStep(2)}
                     disabled={images.length === 0}
-                    className="bg-indigo-500 hover:bg-indigo-500 text-white"
+                    className="bg-brand-400 hover:bg-brand-400 text-white"
                   >
                     Next: Property Details
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -376,7 +376,7 @@ const ListProperty = () => {
             <Card className="shadow-xl">
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center">
-                  <Home className="w-6 h-6 mr-2 text-indigo-600" />
+                  <Home className="w-6 h-6 mr-2 text-brand-500" />
                   Property Details
                 </CardTitle>
                 <p className="text-gray-600">Provide key information about your property</p>
@@ -440,7 +440,7 @@ const ListProperty = () => {
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
-                      <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
+                      <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                       City *
                     </label>
                     <Select
@@ -465,7 +465,7 @@ const ListProperty = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
-                      <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
+                      <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                       Area *
                     </label>
                     <Select
@@ -502,7 +502,7 @@ const ListProperty = () => {
                 <div className="grid md:grid-cols-4 gap-4">
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
-                      <DollarSign className="w-4 h-4 mr-1 text-indigo-600" />
+                      <DollarSign className="w-4 h-4 mr-1 text-brand-500" />
                       Price (AED) *
                     </label>
                     <Input
@@ -516,7 +516,7 @@ const ListProperty = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
-                      <Bed className="w-4 h-4 mr-1 text-indigo-600" />
+                      <Bed className="w-4 h-4 mr-1 text-brand-500" />
                       Bedrooms *
                     </label>
                     <Input
@@ -531,7 +531,7 @@ const ListProperty = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
-                      <Bath className="w-4 h-4 mr-1 text-indigo-600" />
+                      <Bath className="w-4 h-4 mr-1 text-brand-500" />
                       Bathrooms *
                     </label>
                     <Input
@@ -546,7 +546,7 @@ const ListProperty = () => {
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
-                      <Maximize className="w-4 h-4 mr-1 text-indigo-600" />
+                      <Maximize className="w-4 h-4 mr-1 text-brand-500" />
                       Area (sq ft) *
                     </label>
                     <Input
@@ -595,7 +595,7 @@ const ListProperty = () => {
                   <Button
                     type="button"
                     onClick={() => setStep(3)}
-                    className="bg-indigo-500 hover:bg-indigo-500 text-white"
+                    className="bg-brand-400 hover:bg-brand-400 text-white"
                   >
                     Next: Description
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -610,18 +610,18 @@ const ListProperty = () => {
             <Card className="shadow-xl">
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center">
-                  <Sparkles className="w-6 h-6 mr-2 text-indigo-600" />
+                  <Sparkles className="w-6 h-6 mr-2 text-brand-500" />
                   Description & Preview
                 </CardTitle>
                 <p className="text-gray-600">Add a compelling description or let AI help you</p>
               </CardHeader>
               <CardContent className="space-y-6">
                 {/* AI Description Generator */}
-                <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-6 border-2 border-indigo-200">
+                <div className="bg-gradient-to-br from-brand-50 to-blue-50 rounded-lg p-6 border-2 border-brand-100">
                   <div className="flex items-start justify-between mb-4">
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900 flex items-center">
-                        <Sparkles className="w-5 h-5 mr-2 text-indigo-600" />
+                        <Sparkles className="w-5 h-5 mr-2 text-brand-500" />
                         AI Description Generator
                       </h3>
                       <p className="text-sm text-gray-600 mt-1">
@@ -636,7 +636,7 @@ const ListProperty = () => {
                     type="button"
                     onClick={generateDescription}
                     disabled={generatingDescription || !formData.propertyType}
-                    className="w-full bg-gradient-to-r from-indigo-400 to-indigo-500 hover:from-indigo-700 hover:to-indigo-600 text-white"
+                    className="w-full bg-gradient-to-r from-brand-300 to-brand-400 hover:from-brand-600 hover:to-brand-500 text-white"
                   >
                     {generatingDescription ? (
                       <>
@@ -676,7 +676,7 @@ const ListProperty = () => {
                     <h3 className="text-lg font-semibold text-gray-900 mb-4">Preview</h3>
                     <div className="space-y-3">
                       <div>
-                        <span className="text-2xl font-bold text-indigo-600">
+                        <span className="text-2xl font-bold text-brand-500">
                           AED {parseInt(formData.price || 0).toLocaleString()}
                         </span>
                         {formData.type === 'rent' && (
@@ -685,7 +685,7 @@ const ListProperty = () => {
                       </div>
                       <h4 className="text-xl font-semibold text-gray-900">{formData.title}</h4>
                       <p className="text-gray-600 flex items-center">
-                        <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
+                        <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                         {formData.areaLocation}, {formData.city}
                       </p>
                       <div className="flex gap-4 text-sm text-gray-600">
@@ -699,7 +699,7 @@ const ListProperty = () => {
                       {formData.features.length > 0 && (
                         <div className="flex flex-wrap gap-2 pt-2">
                           {formData.features.map((feature) => (
-                            <Badge key={feature} variant="outline" className="text-indigo-600">
+                            <Badge key={feature} variant="outline" className="text-brand-500">
                               {feature}
                             </Badge>
                           ))}
@@ -722,7 +722,7 @@ const ListProperty = () => {
                     type="button"
                     onClick={() => setStep(4)}
                     disabled={!formData.description}
-                    className="bg-indigo-500 hover:bg-indigo-600 text-white"
+                    className="bg-brand-400 hover:bg-brand-500 text-white"
                   >
                     Next: Virtual Tour
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -737,7 +737,7 @@ const ListProperty = () => {
             <Card className="shadow-xl">
               <CardHeader>
                 <CardTitle className="text-2xl flex items-center">
-                  <Sparkles className="w-6 h-6 mr-2 text-indigo-500" />
+                  <Sparkles className="w-6 h-6 mr-2 text-brand-400" />
                   3D Virtual Tour (Optional)
                 </CardTitle>
                 <p className="text-gray-600">Add an immersive 360° tour to showcase your property</p>
@@ -775,7 +775,7 @@ const ListProperty = () => {
                       type="submit"
                       onClick={handleSubmit}
                       disabled={!virtualTour || isSubmitting}
-                      className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
+                      className="bg-gradient-to-r from-brand-400 to-teal-500 hover:from-brand-500 hover:to-teal-600 text-white"
                     >
                       {isSubmitting ? (
                         <>

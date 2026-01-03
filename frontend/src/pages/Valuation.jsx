@@ -65,10 +65,10 @@ const Valuation = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <div className="bg-gradient-to-br from-indigo-50 to-blue-50 py-16">
+      <div className="bg-gradient-to-br from-brand-50 to-blue-50 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-indigo-500 rounded-full flex items-center justify-center">
+            <div className="w-16 h-16 bg-brand-400 rounded-full flex items-center justify-center">
               <Sparkles className="w-8 h-8 text-white" />
             </div>
           </div>
@@ -94,7 +94,7 @@ const Valuation = () => {
                 {/* City */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-700 flex items-center">
-                    <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
+                    <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                     City *
                   </label>
                   <Select 
@@ -116,7 +116,7 @@ const Valuation = () => {
                 {/* Area */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-700 flex items-center">
-                    <MapPin className="w-4 h-4 mr-1 text-indigo-600" />
+                    <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                     Area *
                   </label>
                   <Select 
@@ -139,7 +139,7 @@ const Valuation = () => {
                 {/* Property Type */}
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-700 flex items-center">
-                    <Home className="w-4 h-4 mr-1 text-indigo-600" />
+                    <Home className="w-4 h-4 mr-1 text-brand-500" />
                     Property Type *
                   </label>
                   <Select 
@@ -201,7 +201,7 @@ const Valuation = () => {
 
                 <Button 
                   type="submit" 
-                  className="w-full bg-indigo-500 hover:bg-indigo-500 text-white h-12"
+                  className="w-full bg-brand-400 hover:bg-brand-400 text-white h-12"
                   disabled={loading}
                 >
                   {loading ? (
@@ -225,7 +225,7 @@ const Valuation = () => {
             {valuation ? (
               <>
                 {/* Current Value */}
-                <Card className="bg-gradient-to-br from-indigo-500 to-indigo-600 text-white">
+                <Card className="bg-gradient-to-br from-brand-400 to-brand-500 text-white">
                   <CardHeader>
                     <CardTitle className="flex items-center text-white">
                       <DollarSign className="w-6 h-6 mr-2" />
@@ -236,7 +236,7 @@ const Valuation = () => {
                     <div className="text-4xl font-bold mb-2">
                       AED {formatPrice(valuation.current_value)}
                     </div>
-                    <div className="flex items-center text-indigo-100">
+                    <div className="flex items-center text-brand-100">
                       <TrendingUp className={`w-4 h-4 mr-1 ${
                         valuation.market_trend === 'up' ? '' : 'rotate-180'
                       }`} />
@@ -252,7 +252,7 @@ const Valuation = () => {
                       <CardTitle className="text-lg">6-Month Forecast</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold text-indigo-600">
+                      <div className="text-2xl font-bold text-brand-500">
                         AED {formatPrice(valuation.six_month_forecast)}
                       </div>
                       <p className="text-sm text-gray-600 mt-1">
@@ -266,7 +266,7 @@ const Valuation = () => {
                       <CardTitle className="text-lg">Annual Rental Value</CardTitle>
                     </CardHeader>
                     <CardContent>
-                      <div className="text-2xl font-bold text-indigo-600">
+                      <div className="text-2xl font-bold text-brand-500">
                         AED {formatPrice(valuation.rental_value)}
                       </div>
                       <p className="text-sm text-gray-600 mt-1">
@@ -280,7 +280,7 @@ const Valuation = () => {
                 <Card>
                   <CardHeader>
                     <CardTitle className="text-lg flex items-center">
-                      <BarChart3 className="w-5 h-5 mr-2 text-indigo-600" />
+                      <BarChart3 className="w-5 h-5 mr-2 text-brand-500" />
                       Market Analysis
                     </CardTitle>
                   </CardHeader>
@@ -306,7 +306,7 @@ const Valuation = () => {
                   </CardContent>
                 </Card>
 
-                <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+                <div className="bg-brand-50 border border-brand-100 rounded-lg p-4">
                   <p className="text-sm text-teal-900">
                     <strong>Note:</strong> This valuation is generated using AI analysis of market trends, 
                     comparable properties, and location data. For a detailed assessment, 
@@ -317,8 +317,8 @@ const Valuation = () => {
             ) : (
               <Card className="h-full flex items-center justify-center">
                 <CardContent className="text-center py-16">
-                  <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Sparkles className="w-8 h-8 text-indigo-600" />
+                  <div className="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Sparkles className="w-8 h-8 text-brand-500" />
                   </div>
                   <h3 className="text-xl font-semibold text-gray-900 mb-2">
                     Ready to Value Your Property?

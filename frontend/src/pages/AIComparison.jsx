@@ -75,7 +75,7 @@ const AIComparison = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-12">
+      <div className="bg-gradient-to-r from-brand-400 to-teal-500 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
@@ -83,7 +83,7 @@ const AIComparison = () => {
             </div>
             <div>
               <h1 className="text-3xl font-bold">AI Property Comparison</h1>
-              <p className="text-indigo-100 mt-1">Compare properties side-by-side with AI analysis</p>
+              <p className="text-brand-100 mt-1">Compare properties side-by-side with AI analysis</p>
             </div>
           </div>
           <Badge className="bg-white/20 text-white border-white/30">
@@ -107,7 +107,7 @@ const AIComparison = () => {
                   <Button
                     onClick={handleCompare}
                     disabled={selectedIds.length < 2 || loading}
-                    className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
+                    className="bg-gradient-to-r from-brand-400 to-teal-500 hover:from-brand-500 hover:to-teal-600 text-white"
                   >
                     {loading ? 'Analyzing...' : 'Compare with AI'}
                   </Button>
@@ -121,14 +121,14 @@ const AIComparison = () => {
                     key={prop._id}
                     className={`relative border-2 rounded-lg overflow-hidden cursor-pointer transition-all ${
                       selectedIds.includes(prop._id)
-                        ? 'border-indigo-500 shadow-lg'
+                        ? 'border-brand-400 shadow-lg'
                         : 'border-gray-200 hover:border-indigo-300'
                     }`}
                     onClick={() => toggleSelection(prop._id)}
                   >
                     {selectedIds.includes(prop._id) && (
                       <div className="absolute top-2 right-2 z-10">
-                        <div className="w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center">
+                        <div className="w-6 h-6 bg-brand-400 rounded-full flex items-center justify-center">
                           <CheckCircle className="w-4 h-4 text-white" />
                         </div>
                       </div>
@@ -143,7 +143,7 @@ const AIComparison = () => {
                         {prop.title}
                       </h3>
                       <p className="text-xs text-gray-600 mb-1">{prop.location.area}</p>
-                      <p className="text-sm font-bold text-indigo-600">
+                      <p className="text-sm font-bold text-brand-500">
                         AED {formatPrice(prop.price)}
                       </p>
                     </div>
@@ -172,7 +172,7 @@ const AIComparison = () => {
             {/* Comparison Matrix */}
             <div className={`grid md:grid-cols-2 lg:grid-cols-${comparison.comparison_matrix?.length || 2} gap-4`}>
               {comparison.comparison_matrix?.map((item, idx) => (
-                <Card key={idx} className="border-2 border-indigo-200">
+                <Card key={idx} className="border-2 border-brand-100">
                   <CardHeader className="pb-3">
                     <img
                       src={getImageUrl(item.property?.images?.[0])}
@@ -182,7 +182,7 @@ const AIComparison = () => {
                     <CardTitle className="text-lg line-clamp-2">
                       {item.property?.title}
                     </CardTitle>
-                    <Badge className="bg-indigo-500 text-white">
+                    <Badge className="bg-brand-400 text-white">
                       Overall Score: {item.overall_score}/100
                     </Badge>
                   </CardHeader>
@@ -213,7 +213,7 @@ const AIComparison = () => {
                           <span className="font-semibold">{item.amenities_score}/100</span>
                         </div>
                         <div className="h-2 bg-gray-200 rounded-full">
-                          <div className="h-full bg-purple-500 rounded-full" style={{width: `${item.amenities_score}%`}}></div>
+                          <div className="h-full bg-teal-500 rounded-full" style={{width: `${item.amenities_score}%`}}></div>
                         </div>
                       </div>
                     </div>
@@ -273,16 +273,16 @@ const AIComparison = () => {
             </Card>
 
             {/* AI Recommendation */}
-            <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+            <Card className="bg-gradient-to-r from-brand-50 to-teal-50 border-brand-100">
               <CardContent className="p-6">
                 <div className="flex items-start gap-3">
-                  <Sparkles className="w-6 h-6 text-indigo-500 mt-1" />
+                  <Sparkles className="w-6 h-6 text-brand-400 mt-1" />
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-2">AI Recommendation</h3>
                     <p className="text-gray-700 mb-3">{comparison.recommendation}</p>
                     <div className="flex flex-wrap gap-2">
                       {comparison.key_differences?.map((diff, idx) => (
-                        <Badge key={idx} variant="outline" className="text-indigo-600">
+                        <Badge key={idx} variant="outline" className="text-brand-500">
                           {diff}
                         </Badge>
                       ))}

@@ -30,7 +30,7 @@ const AIInsights = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="w-16 h-16 border-4 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-gray-600">Loading AI Insights...</p>
         </div>
       </div>
@@ -40,7 +40,7 @@ const AIInsights = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-12">
+      <div className="bg-gradient-to-r from-brand-400 to-teal-500 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
@@ -48,7 +48,7 @@ const AIInsights = () => {
             </div>
             <div>
               <h1 className="text-3xl font-bold">AI Market Insights & Analytics</h1>
-              <p className="text-indigo-100 mt-1">Real-time market intelligence powered by AI</p>
+              <p className="text-brand-100 mt-1">Real-time market intelligence powered by AI</p>
             </div>
           </div>
           <Badge className="bg-white/20 text-white border-white/30">
@@ -63,21 +63,21 @@ const AIInsights = () => {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center">
-              <TrendingUp className="w-5 h-5 mr-2 text-indigo-500" />
+              <TrendingUp className="w-5 h-5 mr-2 text-brand-400" />
               Price Trends & Predictions
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="p-4 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg">
+              <div className="p-4 bg-gradient-to-br from-blue-50 to-brand-50 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Current Average</div>
-                <div className="text-2xl font-bold text-indigo-600">
+                <div className="text-2xl font-bold text-brand-500">
                   AED {formatPrice(insights?.price_trends?.current_avg || 0)}
                 </div>
               </div>
-              <div className="p-4 bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg">
+              <div className="p-4 bg-gradient-to-br from-teal-50 to-pink-50 rounded-lg">
                 <div className="text-sm text-gray-600 mb-1">Q1 2025 Prediction</div>
-                <div className="text-2xl font-bold text-purple-600">
+                <div className="text-2xl font-bold text-teal-600">
                   AED {formatPrice(insights?.price_trends?.quarter_prediction || 0)}
                 </div>
                 <div className="flex items-center text-xs text-green-600 mt-1">
@@ -102,7 +102,7 @@ const AIInsights = () => {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center">
-              <MapPin className="w-5 h-5 mr-2 text-indigo-500" />
+              <MapPin className="w-5 h-5 mr-2 text-brand-400" />
               Investment Hotspots
             </CardTitle>
           </CardHeader>
@@ -112,14 +112,14 @@ const AIInsights = () => {
                 <div key={idx} className="p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-semibold text-gray-900">{hotspot.area}</h3>
-                    <Badge className="bg-indigo-500 text-white">
+                    <Badge className="bg-brand-400 text-white">
                       {hotspot.score}/100
                     </Badge>
                   </div>
                   <p className="text-sm text-gray-600">{hotspot.reason}</p>
                   <div className="mt-2 h-2 bg-gray-200 rounded-full overflow-hidden">
                     <div 
-                      className="h-full bg-gradient-to-r from-indigo-500 to-purple-500"
+                      className="h-full bg-gradient-to-r from-brand-400 to-teal-500"
                       style={{ width: `${hotspot.score}%` }}
                     ></div>
                   </div>
@@ -133,7 +133,7 @@ const AIInsights = () => {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle className="flex items-center">
-              <DollarSign className="w-5 h-5 mr-2 text-indigo-500" />
+              <DollarSign className="w-5 h-5 mr-2 text-brand-400" />
               Investment Opportunities
             </CardTitle>
           </CardHeader>
@@ -163,7 +163,7 @@ const AIInsights = () => {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Sparkles className="w-5 h-5 mr-2 text-indigo-500" />
+              <Sparkles className="w-5 h-5 mr-2 text-brand-400" />
               AI Market Summary
             </CardTitle>
           </CardHeader>
@@ -173,7 +173,7 @@ const AIInsights = () => {
             </p>
             <div className="flex flex-wrap gap-2">
               {insights?.key_factors?.map((factor, idx) => (
-                <Badge key={idx} variant="outline" className="text-indigo-600 border-indigo-300">
+                <Badge key={idx} variant="outline" className="text-brand-500 border-indigo-300">
                   {factor}
                 </Badge>
               ))}

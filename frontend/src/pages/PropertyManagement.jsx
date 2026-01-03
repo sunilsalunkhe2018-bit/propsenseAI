@@ -146,7 +146,7 @@ const PropertyManagement = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600 mx-auto mb-2" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto mb-2" />
           <p className="text-gray-600">Loading property management...</p>
         </div>
       </div>
@@ -161,7 +161,7 @@ const PropertyManagement = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-                <Building2 className="w-7 h-7 text-indigo-600" />
+                <Building2 className="w-7 h-7 text-brand-500" />
                 Property Management
               </h1>
               <p className="text-gray-600 mt-1">Manage tenants, leases, and rental properties</p>
@@ -179,7 +179,7 @@ const PropertyManagement = () => {
               </Button>
               <Button
                 onClick={() => setShowLeaseGenerator(true)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="bg-brand-500 hover:bg-brand-600 text-white"
               >
                 <FileSignature className="w-4 h-4 mr-2" />
                 Create Lease
@@ -277,7 +277,7 @@ const PropertyManagement = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Clock className="w-5 h-5 text-indigo-600" />
+                    <Clock className="w-5 h-5 text-brand-500" />
                     Pending Leases
                   </CardTitle>
                 </CardHeader>
@@ -308,7 +308,7 @@ const PropertyManagement = () => {
               <Card>
                 <CardHeader>
                   <CardTitle className="text-lg flex items-center gap-2">
-                    <Bell className="w-5 h-5 text-indigo-600" />
+                    <Bell className="w-5 h-5 text-brand-500" />
                     Notifications
                     {notifications.length > 0 && (
                       <Badge className="bg-red-500 text-white">{notifications.length}</Badge>
@@ -322,7 +322,7 @@ const PropertyManagement = () => {
                     <div className="space-y-3">
                       {notifications.slice(0, 5).map(notif => (
                         <div key={notif.id} className="flex items-start gap-3 p-3 bg-gray-50 rounded-lg">
-                          <Bell className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />
+                          <Bell className="w-5 h-5 text-brand-500 flex-shrink-0 mt-0.5" />
                           <div>
                             <p className="font-medium text-gray-900">{notif.title}</p>
                             <p className="text-sm text-gray-500">{notif.message}</p>
@@ -393,8 +393,8 @@ const PropertyManagement = () => {
                           <tr key={tenant.id} className="border-b hover:bg-gray-50">
                             <td className="py-3 px-4">
                               <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
-                                  <span className="text-indigo-600 font-semibold">
+                                <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
+                                  <span className="text-brand-500 font-semibold">
                                     {tenant.first_name?.[0]}{tenant.last_name?.[0]}
                                   </span>
                                 </div>
@@ -487,8 +487,8 @@ const PropertyManagement = () => {
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center">
-                              <FileText className="w-6 h-6 text-indigo-600" />
+                            <div className="w-12 h-12 bg-brand-100 rounded-lg flex items-center justify-center">
+                              <FileText className="w-6 h-6 text-brand-500" />
                             </div>
                             <div>
                               <p className="font-semibold text-gray-900">
@@ -571,7 +571,7 @@ const PropertyManagement = () => {
                           <p className="text-sm text-gray-500">
                             {property.location?.area}, {property.location?.city}
                           </p>
-                          <p className="text-lg font-bold text-indigo-600 mt-2">
+                          <p className="text-lg font-bold text-brand-500 mt-2">
                             AED {(property.price || 0).toLocaleString()}/year
                           </p>
                           {property.current_lease ? (

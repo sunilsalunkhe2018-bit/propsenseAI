@@ -56,7 +56,7 @@ const AIRecommendations = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white py-12">
+      <div className="bg-gradient-to-r from-brand-400 to-teal-500 text-white py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
@@ -64,7 +64,7 @@ const AIRecommendations = () => {
             </div>
             <div>
               <h1 className="text-3xl font-bold">AI-Powered Recommendations</h1>
-              <p className="text-indigo-100 mt-1">Get personalized property suggestions based on your preferences</p>
+              <p className="text-brand-100 mt-1">Get personalized property suggestions based on your preferences</p>
             </div>
           </div>
           <Badge className="bg-white/20 text-white border-white/30">
@@ -86,7 +86,7 @@ const AIRecommendations = () => {
               {/* Budget */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700 flex items-center">
-                  <DollarSign className="w-4 h-4 mr-1 text-indigo-500" />
+                  <DollarSign className="w-4 h-4 mr-1 text-brand-400" />
                   Maximum Budget (AED) *
                 </label>
                 <Input
@@ -100,7 +100,7 @@ const AIRecommendations = () => {
               {/* Bedrooms */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700 flex items-center">
-                  <Home className="w-4 h-4 mr-1 text-indigo-500" />
+                  <Home className="w-4 h-4 mr-1 text-brand-400" />
                   Bedrooms
                 </label>
                 <Select 
@@ -154,7 +154,7 @@ const AIRecommendations = () => {
             <Button
               onClick={handleGetRecommendations}
               disabled={loading}
-              className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white h-12"
+              className="w-full bg-gradient-to-r from-brand-400 to-teal-500 hover:from-brand-500 hover:to-teal-600 text-white h-12"
             >
               {loading ? (
                 <>
@@ -176,10 +176,10 @@ const AIRecommendations = () => {
           <div className="space-y-6">
             {/* AI Insights */}
             {recommendations.insights && (
-              <Card className="bg-gradient-to-r from-indigo-50 to-purple-50 border-indigo-200">
+              <Card className="bg-gradient-to-r from-brand-50 to-teal-50 border-brand-100">
                 <CardContent className="p-6">
                   <div className="flex items-start gap-3">
-                    <Sparkles className="w-5 h-5 text-indigo-500 mt-1" />
+                    <Sparkles className="w-5 h-5 text-brand-400 mt-1" />
                     <div>
                       <h3 className="font-semibold text-gray-900 mb-1">AI Insights</h3>
                       <p className="text-gray-700">{recommendations.insights}</p>
@@ -198,20 +198,20 @@ const AIRecommendations = () => {
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {recommendations.recommendations?.map((rec, idx) => (
                   <div key={idx} className="relative">
-                    <Badge className="absolute top-4 left-4 z-10 bg-gradient-to-r from-indigo-500 to-purple-500 text-white">
+                    <Badge className="absolute top-4 left-4 z-10 bg-gradient-to-r from-brand-400 to-teal-500 text-white">
                       {rec.match_score}% Match
                     </Badge>
                     <PropertyCard property={rec.property} />
-                    <Card className="mt-2 border-indigo-200">
+                    <Card className="mt-2 border-brand-100">
                       <CardContent className="p-3">
                         <h4 className="text-sm font-semibold text-gray-900 mb-2 flex items-center">
-                          <CheckCircle className="w-4 h-4 mr-1 text-indigo-500" />
+                          <CheckCircle className="w-4 h-4 mr-1 text-brand-400" />
                           Why This Property?
                         </h4>
                         <ul className="space-y-1">
                           {rec.reasons?.map((reason, ridx) => (
                             <li key={ridx} className="text-xs text-gray-600 flex items-start">
-                              <span className="text-indigo-500 mr-1">•</span>
+                              <span className="text-brand-400 mr-1">•</span>
                               {reason.replace(/\\u2022/g, '•')}
                             </li>
                           ))}
