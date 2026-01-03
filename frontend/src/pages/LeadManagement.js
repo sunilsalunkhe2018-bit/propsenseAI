@@ -85,6 +85,7 @@ const LeadManagement = () => {
   };
 
   const fetchStats = async () => {
+    if (!userId) return;
     try {
       const response = await api.get(`/leads/dashboard/stats?agent_id=${userId}`);
       setStats(response.data);
