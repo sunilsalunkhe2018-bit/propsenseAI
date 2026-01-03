@@ -167,6 +167,17 @@ const Navbar = () => {
                         </Link>
                       )}
                       
+                      {canListProperty() && (
+                        <Link
+                          to="/lead-management"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          <Target className="w-4 h-4 inline mr-2" />
+                          AI Lead Scoring
+                        </Link>
+                      )}
+                      
                       {isAdmin() && (
                         <Link
                           to="/admin"
