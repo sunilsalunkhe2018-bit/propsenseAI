@@ -10,8 +10,7 @@ const Footer = () => {
           {/* Company Info */}
           <div className="col-span-1">
             <div className="flex items-center space-x-2 mb-4">
-              <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg"></div>
-              <span className="text-xl font-bold text-white">PropSense AI</span>
+              <img src="/logo.png" alt="PropSense AI" className="h-10 w-auto" />
             </div>
             <p className="text-sm text-gray-400 mb-4">
               UAE's leading AI-powered property platform. Find your dream home with intelligent insights.
