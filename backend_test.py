@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for PropertySense AI - Property Management Feature
-Tests the Property Management Phase 1: Tenant Management + Digital Leases functionality
+Backend API Testing for PropertySense AI - Market Insights API
+Tests the Market Insights API endpoint with different scenarios
 """
 
 import requests
