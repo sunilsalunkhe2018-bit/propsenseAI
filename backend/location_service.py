@@ -225,7 +225,8 @@ DEFAULT_LOCATION_DATA = {
 }
 
 # Sample DLD Transaction Data (simulated from Dubai Pulse structure)
-SAMPLE_DLD_TRANSACTIONS = [
+# Sales Data
+SAMPLE_DLD_SALES_DATA = [
     {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "2", "avg_price_sqft": 2150, "avg_price": 2500000, "transactions": 245, "trend": "+5.2%"},
     {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "1", "avg_price_sqft": 2300, "avg_price": 1400000, "transactions": 312, "trend": "+4.8%"},
     {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "3", "avg_price_sqft": 2050, "avg_price": 4200000, "transactions": 156, "trend": "+6.1%"},
@@ -241,6 +242,37 @@ SAMPLE_DLD_TRANSACTIONS = [
     {"area": "Arabian Ranches", "property_type": "Villa", "rooms": "4", "avg_price_sqft": 1100, "avg_price": 4500000, "transactions": 89, "trend": "+6.8%"},
     {"area": "Arabian Ranches", "property_type": "Villa", "rooms": "5", "avg_price_sqft": 1050, "avg_price": 5800000, "transactions": 56, "trend": "+7.2%"},
 ]
+
+# Rental Data (Annual rent in AED)
+SAMPLE_DLD_RENTAL_DATA = [
+    {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "Studio", "avg_rent": 55000, "avg_rent_sqft": 140, "contracts": 189, "trend": "+8.5%"},
+    {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "1", "avg_rent": 85000, "avg_rent_sqft": 130, "contracts": 312, "trend": "+7.2%"},
+    {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "2", "avg_rent": 130000, "avg_rent_sqft": 115, "contracts": 245, "trend": "+6.8%"},
+    {"area": "Downtown Dubai", "property_type": "Apartment", "rooms": "3", "avg_rent": 195000, "avg_rent_sqft": 100, "contracts": 134, "trend": "+5.9%"},
+    {"area": "Dubai Marina", "property_type": "Apartment", "rooms": "Studio", "avg_rent": 42000, "avg_rent_sqft": 125, "contracts": 278, "trend": "+9.2%"},
+    {"area": "Dubai Marina", "property_type": "Apartment", "rooms": "1", "avg_rent": 65000, "avg_rent_sqft": 110, "contracts": 456, "trend": "+8.1%"},
+    {"area": "Dubai Marina", "property_type": "Apartment", "rooms": "2", "avg_rent": 95000, "avg_rent_sqft": 95, "contracts": 389, "trend": "+7.5%"},
+    {"area": "Dubai Marina", "property_type": "Apartment", "rooms": "3", "avg_rent": 145000, "avg_rent_sqft": 85, "contracts": 156, "trend": "+6.2%"},
+    {"area": "Palm Jumeirah", "property_type": "Apartment", "rooms": "1", "avg_rent": 95000, "avg_rent_sqft": 145, "contracts": 123, "trend": "+10.5%"},
+    {"area": "Palm Jumeirah", "property_type": "Apartment", "rooms": "2", "avg_rent": 165000, "avg_rent_sqft": 135, "contracts": 145, "trend": "+9.8%"},
+    {"area": "Palm Jumeirah", "property_type": "Apartment", "rooms": "3", "avg_rent": 245000, "avg_rent_sqft": 125, "contracts": 89, "trend": "+8.7%"},
+    {"area": "Palm Jumeirah", "property_type": "Villa", "rooms": "4", "avg_rent": 450000, "avg_rent_sqft": 95, "contracts": 45, "trend": "+11.2%"},
+    {"area": "Palm Jumeirah", "property_type": "Villa", "rooms": "5", "avg_rent": 650000, "avg_rent_sqft": 90, "contracts": 34, "trend": "+12.5%"},
+    {"area": "Business Bay", "property_type": "Apartment", "rooms": "Studio", "avg_rent": 38000, "avg_rent_sqft": 115, "contracts": 312, "trend": "+7.8%"},
+    {"area": "Business Bay", "property_type": "Apartment", "rooms": "1", "avg_rent": 58000, "avg_rent_sqft": 100, "contracts": 512, "trend": "+6.9%"},
+    {"area": "Business Bay", "property_type": "Apartment", "rooms": "2", "avg_rent": 88000, "avg_rent_sqft": 90, "contracts": 423, "trend": "+6.1%"},
+    {"area": "Business Bay", "property_type": "Apartment", "rooms": "3", "avg_rent": 125000, "avg_rent_sqft": 80, "contracts": 178, "trend": "+5.5%"},
+    {"area": "JBR", "property_type": "Apartment", "rooms": "Studio", "avg_rent": 48000, "avg_rent_sqft": 135, "contracts": 198, "trend": "+9.5%"},
+    {"area": "JBR", "property_type": "Apartment", "rooms": "1", "avg_rent": 75000, "avg_rent_sqft": 120, "contracts": 267, "trend": "+8.8%"},
+    {"area": "JBR", "property_type": "Apartment", "rooms": "2", "avg_rent": 115000, "avg_rent_sqft": 105, "contracts": 198, "trend": "+7.9%"},
+    {"area": "JBR", "property_type": "Apartment", "rooms": "3", "avg_rent": 165000, "avg_rent_sqft": 95, "contracts": 112, "trend": "+6.8%"},
+    {"area": "Arabian Ranches", "property_type": "Villa", "rooms": "3", "avg_rent": 180000, "avg_rent_sqft": 65, "contracts": 78, "trend": "+8.2%"},
+    {"area": "Arabian Ranches", "property_type": "Villa", "rooms": "4", "avg_rent": 240000, "avg_rent_sqft": 60, "contracts": 89, "trend": "+9.1%"},
+    {"area": "Arabian Ranches", "property_type": "Villa", "rooms": "5", "avg_rent": 320000, "avg_rent_sqft": 55, "contracts": 56, "trend": "+10.3%"},
+]
+
+# Keep backward compatibility
+SAMPLE_DLD_TRANSACTIONS = SAMPLE_DLD_SALES_DATA
 
 
 def get_location_insights(area: str) -> dict:
