@@ -92,7 +92,8 @@ const PropertyDetail = () => {
         getMarketInsights(
           propertyData.location.area, 
           propertyData.property_type || 'Apartment',
-          propertyData.bedrooms || 2
+          propertyData.bedrooms || 2,
+          propertyData.type || 'sale'  // Pass transaction type (sale/rent)
         )
       ]);
       setLocationData(locationRes.data);
