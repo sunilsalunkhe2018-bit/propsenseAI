@@ -297,13 +297,27 @@ def get_market_insights(area: str, property_type: str = "Apartment", bedrooms: i
     """Get market insights and comparable properties for sales or rentals"""
     rooms_str = str(bedrooms) if bedrooms > 0 else "Studio"
     
+    # Area name normalization/aliases
+    area_aliases = {
+        "jumeirah beach residence": "JBR",
+        "jumeirah beach": "JBR",
+        "jbr": "JBR",
+        "downtown": "Downtown Dubai",
+        "marina": "Dubai Marina",
+        "palm": "Palm Jumeirah",
+        "ranches": "Arabian Ranches"
+    }
+    
+    # Normalize area name
+    normalized_area = area_aliases.get(area.lower(), area)
+    
     # Select the appropriate dataset based on transaction type
     is_rental = transaction_type.lower() == "rent"
     data_source = SAMPLE_DLD_RENTAL_DATA if is_rental else SAMPLE_DLD_SALES_DATA
     
     # Find matching transactions
     same_area = [t for t in data_source 
-                 if area.lower() in t["area"].lower() 
+                 if normalized_area.lower() in t["area"].lower() 
                  and t["property_type"].lower() == property_type.lower()]
     
     exact_match = [t for t in same_area if t["rooms"] == rooms_str]
@@ -318,7 +332,7 @@ def get_market_insights(area: str, property_type: str = "Apartment", bedrooms: i
         "Arabian Ranches": ["Dubai Hills", "Motor City", "Sports City"]
     }
     
-    comparable_areas = nearby_areas.get(area, ["Downtown Dubai", "Dubai Marina", "Business Bay"])
+    comparable_areas = nearby_areas.get(normalized_area, ["Downtown Dubai", "Dubai Marina", "Business Bay"])
     
     comparables = []
     for comp_area in comparable_areas:
