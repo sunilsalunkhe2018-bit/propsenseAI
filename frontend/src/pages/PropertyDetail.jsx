@@ -600,7 +600,9 @@ const PropertyDetail = () => {
                   {property.type === 'rent' ? 'Rental Market Insights' : 'Property Sales Insights'}
                 </CardTitle>
                 <p className="text-sm text-gray-600">
-                  Market data powered by Dubai Land Department (DLD) transactions
+                  {property.type === 'rent' 
+                    ? 'Rental market data powered by Dubai Land Department (DLD) contracts'
+                    : 'Market data powered by Dubai Land Department (DLD) transactions'}
                 </p>
               </CardHeader>
               <CardContent>
@@ -613,28 +615,56 @@ const PropertyDetail = () => {
                     {/* Current Area Stats */}
                     {marketData.insights.current_area && (
                       <div className="p-4 bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg border border-indigo-100">
-                        <h4 className="font-semibold text-gray-900 mb-3">
-                          {property.location?.area} - {marketData.property_type} ({marketData.bedrooms} BR)
+                        <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                          {property.location?.area} - {marketData.property_type}
+                          <Badge variant="outline" className="text-indigo-600 border-indigo-300">
+                            <Bed className="w-3 h-3 mr-1" />
+                            {marketData.bedrooms === 0 ? 'Studio' : `${marketData.bedrooms} BR`}
+                          </Badge>
                         </h4>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                          {/* Bedrooms */}
                           <div>
-                            <div className="text-sm text-gray-500">Avg. Price</div>
+                            <div className="text-sm text-gray-500">Bedrooms</div>
+                            <div className="text-lg font-bold text-indigo-600 flex items-center gap-1">
+                              <Bed className="w-4 h-4" />
+                              {marketData.insights.current_area.rooms === 'Studio' ? 'Studio' : marketData.insights.current_area.rooms}
+                            </div>
+                          </div>
+                          {/* Price/Rent */}
+                          <div>
+                            <div className="text-sm text-gray-500">
+                              {property.type === 'rent' ? 'Avg. Annual Rent' : 'Avg. Price'}
+                            </div>
                             <div className="text-lg font-bold text-indigo-600">
-                              AED {formatPrice(marketData.insights.current_area.avg_price)}
+                              AED {formatPrice(property.type === 'rent' 
+                                ? marketData.insights.current_area.avg_rent 
+                                : marketData.insights.current_area.avg_price)}
                             </div>
                           </div>
+                          {/* Price/Rent per sq ft */}
                           <div>
-                            <div className="text-sm text-gray-500">Price/sq ft</div>
+                            <div className="text-sm text-gray-500">
+                              {property.type === 'rent' ? 'Rent/sq ft' : 'Price/sq ft'}
+                            </div>
                             <div className="text-lg font-bold text-gray-900">
-                              AED {formatPrice(marketData.insights.current_area.avg_price_sqft)}
+                              AED {formatPrice(property.type === 'rent'
+                                ? marketData.insights.current_area.avg_rent_sqft
+                                : marketData.insights.current_area.avg_price_sqft)}
                             </div>
                           </div>
+                          {/* Transactions/Contracts */}
                           <div>
-                            <div className="text-sm text-gray-500">Transactions</div>
+                            <div className="text-sm text-gray-500">
+                              {property.type === 'rent' ? 'Contracts' : 'Transactions'}
+                            </div>
                             <div className="text-lg font-bold text-gray-900">
-                              {marketData.insights.current_area.transactions}
+                              {property.type === 'rent'
+                                ? marketData.insights.current_area.contracts
+                                : marketData.insights.current_area.transactions}
                             </div>
                           </div>
+                          {/* Trend */}
                           <div>
                             <div className="text-sm text-gray-500">Trend</div>
                             <div className={`text-lg font-bold flex items-center gap-1 ${
@@ -663,9 +693,16 @@ const PropertyDetail = () => {
                             <thead>
                               <tr className="border-b border-gray-200">
                                 <th className="text-left py-3 px-2 font-semibold text-gray-700">Area</th>
-                                <th className="text-right py-3 px-2 font-semibold text-gray-700">Avg. Price</th>
-                                <th className="text-right py-3 px-2 font-semibold text-gray-700">Price/sq ft</th>
-                                <th className="text-right py-3 px-2 font-semibold text-gray-700">Transactions</th>
+                                <th className="text-center py-3 px-2 font-semibold text-gray-700">Bedrooms</th>
+                                <th className="text-right py-3 px-2 font-semibold text-gray-700">
+                                  {property.type === 'rent' ? 'Avg. Rent/yr' : 'Avg. Price'}
+                                </th>
+                                <th className="text-right py-3 px-2 font-semibold text-gray-700">
+                                  {property.type === 'rent' ? 'Rent/sq ft' : 'Price/sq ft'}
+                                </th>
+                                <th className="text-right py-3 px-2 font-semibold text-gray-700">
+                                  {property.type === 'rent' ? 'Contracts' : 'Transactions'}
+                                </th>
                                 <th className="text-right py-3 px-2 font-semibold text-gray-700">Trend</th>
                               </tr>
                             </thead>
@@ -675,14 +712,23 @@ const PropertyDetail = () => {
                                   <td className="py-3 px-2 font-medium text-indigo-700">
                                     {marketData.insights.current_area.area} (Current)
                                   </td>
+                                  <td className="text-center py-3 px-2 text-indigo-600">
+                                    {marketData.insights.current_area.rooms === 'Studio' ? 'Studio' : marketData.insights.current_area.rooms}
+                                  </td>
                                   <td className="text-right py-3 px-2 font-medium text-indigo-700">
-                                    AED {formatPrice(marketData.insights.current_area.avg_price)}
+                                    AED {formatPrice(property.type === 'rent'
+                                      ? marketData.insights.current_area.avg_rent
+                                      : marketData.insights.current_area.avg_price)}
                                   </td>
                                   <td className="text-right py-3 px-2 text-indigo-600">
-                                    {formatPrice(marketData.insights.current_area.avg_price_sqft)}
+                                    {formatPrice(property.type === 'rent'
+                                      ? marketData.insights.current_area.avg_rent_sqft
+                                      : marketData.insights.current_area.avg_price_sqft)}
                                   </td>
                                   <td className="text-right py-3 px-2 text-indigo-600">
-                                    {marketData.insights.current_area.transactions}
+                                    {property.type === 'rent'
+                                      ? marketData.insights.current_area.contracts
+                                      : marketData.insights.current_area.transactions}
                                   </td>
                                   <td className={`text-right py-3 px-2 font-medium ${
                                     marketData.insights.current_area.trend?.startsWith('+')
@@ -696,14 +742,17 @@ const PropertyDetail = () => {
                               {marketData.insights.comparables.map((comp, idx) => (
                                 <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
                                   <td className="py-3 px-2 font-medium text-gray-900">{comp.area}</td>
+                                  <td className="text-center py-3 px-2 text-gray-600">
+                                    {comp.rooms === 'Studio' ? 'Studio' : comp.rooms}
+                                  </td>
                                   <td className="text-right py-3 px-2 text-gray-700">
-                                    AED {formatPrice(comp.avg_price)}
+                                    AED {formatPrice(property.type === 'rent' ? comp.avg_rent : comp.avg_price)}
                                   </td>
                                   <td className="text-right py-3 px-2 text-gray-600">
-                                    {formatPrice(comp.avg_price_sqft)}
+                                    {formatPrice(property.type === 'rent' ? comp.avg_rent_sqft : comp.avg_price_sqft)}
                                   </td>
                                   <td className="text-right py-3 px-2 text-gray-600">
-                                    {comp.transactions}
+                                    {property.type === 'rent' ? comp.contracts : comp.transactions}
                                   </td>
                                   <td className={`text-right py-3 px-2 font-medium ${
                                     comp.trend?.startsWith('+') ? 'text-green-600' : 'text-red-600'
