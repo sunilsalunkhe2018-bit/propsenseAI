@@ -48,8 +48,14 @@ api_router.include_router(social_routes)
 # Include tenant/property management routes
 api_router.include_router(tenant_routes)
 
+# Include lead management routes
+api_router.include_router(lead_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
+
+# Include external Lead Scoring API (separate prefix, not under /api)
+app.include_router(lead_api_routes)
 
 # Serve static files (uploaded images)
 uploads_dir = Path("/app/backend/uploads")
