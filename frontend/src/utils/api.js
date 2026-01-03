@@ -77,9 +77,9 @@ export const getLocationInsights = (area) => {
 };
 
 // Market Insights (DLD Data)
-export const getMarketInsights = (area, propertyType = 'Apartment', bedrooms = 2) => {
+export const getMarketInsights = (area, propertyType = 'Apartment', bedrooms = 2, transactionType = 'sale') => {
   return api.get(`/market-insights/${encodeURIComponent(area)}`, {
-    params: { property_type: propertyType, bedrooms }
+    params: { property_type: propertyType, bedrooms, transaction_type: transactionType }
   });
 };
 
