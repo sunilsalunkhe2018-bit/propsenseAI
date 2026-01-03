@@ -226,7 +226,7 @@ const ChatWidget = () => {
           "fixed z-[9999] w-14 h-14 rounded-full shadow-xl flex items-center justify-center transition-all duration-300 hover:scale-110",
           isOpen 
             ? "bg-gray-700 hover:bg-gray-600" 
-            : "bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700"
+            : "bg-gradient-to-r from-brand-500 to-teal-500 hover:from-brand-600 hover:to-teal-600"
         )}
         style={{ position: 'fixed', bottom: '80px', right: '24px' }}
       >
@@ -241,14 +241,14 @@ const ChatWidget = () => {
       {isOpen && (
         <div className="fixed z-[9998] w-[380px] h-[550px] bg-white rounded-2xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden animate-in slide-in-from-bottom-5 duration-300" style={{ bottom: '150px', right: '24px' }}>
           {/* Header */}
-          <div className="bg-gradient-to-r from-indigo-500 to-indigo-600 px-4 py-3 flex items-center justify-between">
+          <div className="bg-gradient-to-r from-brand-500 to-teal-500 px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
               </div>
               <div>
                 <h3 className="text-white font-semibold text-sm">PropSense AI</h3>
-                <p className="text-indigo-100 text-xs">Your real estate assistant</p>
+                <p className="text-teal-100 text-xs">Your real estate assistant</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
