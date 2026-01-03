@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for PropertySense AI - Market Insights API
-Tests the Market Insights API endpoint with different scenarios
+Backend API Testing for PropertySense AI - AI Lead Scoring System
+Tests the AI Lead Scoring API endpoints with comprehensive scenarios
 """
 
 import requests
@@ -21,8 +21,10 @@ load_dotenv(ROOT_DIR / 'frontend' / '.env')
 # Get backend URL from environment
 BACKEND_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://realestate-socials.preview.emergentagent.com')
 API_BASE = f"{BACKEND_URL}/api"
+EXTERNAL_API_BASE = f"{BACKEND_URL}/api/v1/lead-scoring"
 
 print(f"Testing backend at: {API_BASE}")
+print(f"Testing external API at: {EXTERNAL_API_BASE}")
 
 # Test credentials as specified in the review request
 TEST_CREDENTIALS = {
