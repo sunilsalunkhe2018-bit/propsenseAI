@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for PropertySense AI - Social Publishing Feature
-Tests the Social Publishing AI Caption Generation and Publishing functionality
+Backend API Testing for PropertySense AI - Property Management Feature
+Tests the Property Management Phase 1: Tenant Management + Digital Leases functionality
 """
 
 import requests
 import json
 import uuid
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, date
 import os
 from pathlib import Path
+import base64
 
 # Load environment variables
 from dotenv import load_dotenv
