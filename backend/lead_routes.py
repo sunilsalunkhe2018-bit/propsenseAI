@@ -258,7 +258,7 @@ async def score_lead(lead_id: str):
                     property_details.get('property_type', 'Apartment'),
                     property_details.get('bedrooms', 2)
                 )
-            except:
+            except Exception:
                 pass
         
         # Score the lead
