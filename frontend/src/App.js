@@ -22,6 +22,7 @@ import Register from "./pages/Register";
 import AuthCallback from "./pages/AuthCallback";
 import AdminDashboard from "./pages/AdminDashboard";
 import PropertyManagement from "./pages/PropertyManagement";
+import LeadManagement from "./pages/LeadManagement";
 import { Toaster } from "./components/ui/toaster";
 
 // Router wrapper to handle OAuth callback
