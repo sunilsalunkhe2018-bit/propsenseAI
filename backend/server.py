@@ -11,6 +11,7 @@ from chat_routes import router as chat_routes
 from auth_routes import router as auth_routes
 from admin_routes import router as admin_routes
 from social_routes import router as social_routes
+from tenant_routes import router as tenant_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
@@ -41,6 +42,9 @@ api_router.include_router(admin_routes)
 
 # Include social publishing routes
 api_router.include_router(social_routes)
+
+# Include tenant/property management routes
+api_router.include_router(tenant_routes)
 
 # Include the router in the main app
 app.include_router(api_router)
