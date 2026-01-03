@@ -310,10 +310,10 @@ class LeadScoringService:
         if buyer.get('pre_approved'):
             score += 40
         
-        # Budget alignment
-        price = property_details.get('price', 0)
-        budget_max = buyer.get('budget_max', 0)
-        if budget_max:
+        # Budget alignment - handle None values
+        price = property_details.get('price') or 0
+        budget_max = buyer.get('budget_max') or 0
+        if budget_max and price:
             if price <= budget_max * 0.8:  # Well within budget
                 score += 20
             elif price <= budget_max:
@@ -322,7 +322,7 @@ class LeadScoringService:
                 score += 5
         
         # Investment timeline (financial readiness indicator)
-        timeline = buyer.get('investment_timeline', '')
+        timeline = buyer.get('investment_timeline') or ''
         if timeline == 'immediate':
             score += 10
         elif timeline == '1-3 months':
