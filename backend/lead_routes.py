@@ -56,6 +56,7 @@ async def create_lead(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("")
 @router.get("/")
 async def get_leads(
     agent_id: str = Query(..., description="Agent/Seller ID"),
