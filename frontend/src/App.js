@@ -21,6 +21,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AuthCallback from "./pages/AuthCallback";
 import AdminDashboard from "./pages/AdminDashboard";
+import PropertyManagement from "./pages/PropertyManagement";
 import { Toaster } from "./components/ui/toaster";
 
 // Router wrapper to handle OAuth callback
@@ -82,6 +83,13 @@ function AppRouter() {
         <Route path="/list-property" element={
           <ProtectedRoute roles={['seller', 'agent', 'admin']}>
             <ListProperty />
+          </ProtectedRoute>
+        } />
+        
+        {/* Property Management - requires seller/agent/admin role */}
+        <Route path="/property-management" element={
+          <ProtectedRoute roles={['seller', 'agent', 'admin']}>
+            <PropertyManagement />
           </ProtectedRoute>
         } />
         
