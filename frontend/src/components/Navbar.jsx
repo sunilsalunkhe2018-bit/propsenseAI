@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield } from 'lucide-react';
+import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2 } from 'lucide-react';
 import { Button } from './ui/button';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../context/LanguageContext';
@@ -158,6 +158,17 @@ const Navbar = () => {
                         <Heart className="w-4 h-4 inline mr-2" />
                         {t('nav.myFavorites')}
                       </Link>
+                      
+                      {canListProperty() && (
+                        <Link
+                          to="/property-management"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                        >
+                          <Building2 className="w-4 h-4 inline mr-2" />
+                          Property Management
+                        </Link>
+                      )}
                       
                       {isAdmin() && (
                         <Link
