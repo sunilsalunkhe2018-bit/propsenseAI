@@ -94,6 +94,13 @@ function AppRouter() {
           </ProtectedRoute>
         } />
         
+        {/* Lead Management - requires seller/agent/admin role */}
+        <Route path="/lead-management" element={
+          <ProtectedRoute roles={['seller', 'agent', 'admin']}>
+            <LeadManagement />
+          </ProtectedRoute>
+        } />
+        
         {/* Admin Dashboard - requires admin role */}
         <Route path="/admin" element={
           <ProtectedRoute roles={['admin']}>
