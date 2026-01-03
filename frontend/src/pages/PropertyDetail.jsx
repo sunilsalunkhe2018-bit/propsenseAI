@@ -693,7 +693,6 @@ const PropertyDetail = () => {
                             <thead>
                               <tr className="border-b border-gray-200">
                                 <th className="text-left py-3 px-2 font-semibold text-gray-700">Area</th>
-                                <th className="text-center py-3 px-2 font-semibold text-gray-700">Bedrooms</th>
                                 <th className="text-right py-3 px-2 font-semibold text-gray-700">
                                   {property.type === 'rent' ? 'Avg. Rent/yr' : 'Avg. Price'}
                                 </th>
@@ -711,9 +710,6 @@ const PropertyDetail = () => {
                                 <tr className="border-b border-gray-100 bg-indigo-50">
                                   <td className="py-3 px-2 font-medium text-indigo-700">
                                     {marketData.insights.current_area.area} (Current)
-                                  </td>
-                                  <td className="text-center py-3 px-2 text-indigo-600">
-                                    {marketData.insights.current_area.rooms === 'Studio' ? 'Studio' : marketData.insights.current_area.rooms}
                                   </td>
                                   <td className="text-right py-3 px-2 font-medium text-indigo-700">
                                     AED {formatPrice(property.type === 'rent'
@@ -742,9 +738,6 @@ const PropertyDetail = () => {
                               {marketData.insights.comparables.map((comp, idx) => (
                                 <tr key={idx} className="border-b border-gray-100 hover:bg-gray-50">
                                   <td className="py-3 px-2 font-medium text-gray-900">{comp.area}</td>
-                                  <td className="text-center py-3 px-2 text-gray-600">
-                                    {comp.rooms === 'Studio' ? 'Studio' : comp.rooms}
-                                  </td>
                                   <td className="text-right py-3 px-2 text-gray-700">
                                     AED {formatPrice(property.type === 'rent' ? comp.avg_rent : comp.avg_price)}
                                   </td>
