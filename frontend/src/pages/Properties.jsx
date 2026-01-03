@@ -135,7 +135,7 @@ const Properties = () => {
             <p className="text-gray-600 mb-6">
               Try adjusting your search filters
             </p>
-            <Button className="bg-indigo-500 hover:bg-indigo-500 text-white">
+            <Button className="bg-brand-400 hover:bg-brand-400 text-white">
               Clear Filters
             </Button>
           </div>

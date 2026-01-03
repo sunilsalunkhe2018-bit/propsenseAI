@@ -282,7 +282,7 @@ const AddLeadModal = ({ isOpen, onClose, onSuccess, agentId }) => {
             <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="bg-indigo-600 hover:bg-indigo-700">
+            <Button type="submit" disabled={loading} className="bg-brand-500 hover:bg-brand-600">
               {loading ? (
                 <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Adding...</>
               ) : (

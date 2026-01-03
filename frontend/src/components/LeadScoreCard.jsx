@@ -84,9 +84,9 @@ const LeadScoreCard = ({ score, compact = false }) => {
 
         {/* AI Insights */}
         {score.ai_insights && (
-          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-lg p-4 border border-indigo-100">
-            <h4 className="text-sm font-semibold text-indigo-900 mb-2">AI Insights</h4>
-            <p className="text-sm text-indigo-800">{score.ai_insights}</p>
+          <div className="bg-gradient-to-r from-brand-50 to-purple-50 rounded-lg p-4 border border-brand-100">
+            <h4 className="text-sm font-semibold text-brand-800 mb-2">AI Insights</h4>
+            <p className="text-sm text-brand-700">{score.ai_insights}</p>
           </div>
         )}
       </CardContent>
