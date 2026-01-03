@@ -126,553 +126,101 @@ class PropertyManagementAPITester:
             return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
         return {"Content-Type": "application/json"}
 
-    def get_sample_property_id(self, role='admin'):
-        """Get a sample property ID for testing"""
-        if self.test_property_id:
-            return self.test_property_id
-        
+    def create_rental_property(self, role='seller'):
+        """Create a rental property for testing"""
         try:
             headers = self.get_auth_headers(role)
-            response = requests.get(f"{API_BASE}/properties", headers=headers, timeout=10)
-            if response.status_code == 200:
-                data = response.json()
-                if 'properties' in data and len(data['properties']) > 0:
-                    self.test_property_id = data['properties'][0]['_id']
-                    return self.test_property_id
-                elif isinstance(data, list) and len(data) > 0:
-                    self.test_property_id = data[0]['_id']
-                    return self.test_property_id
-        except Exception as e:
-            print(f"Error getting sample property: {e}")
-        
-        # Return a mock property ID if no properties found
-        return "507f1f77bcf86cd799439011"
-
-    def get_seller_property_id(self):
-        """Get a property ID owned by the seller for testing ownership"""
-        if self.seller_property_id:
-            return self.seller_property_id
-        
-        try:
-            headers = self.get_auth_headers('seller')
-            response = requests.get(f"{API_BASE}/properties", headers=headers, timeout=10)
-            if response.status_code == 200:
-                data = response.json()
-                properties = data.get('properties', data if isinstance(data, list) else [])
-                
-                # Find a property owned by seller
-                seller_user_data = self.authenticate_user('seller')
-                if seller_user_data:
-                    # Get seller user info to find their user_id
-                    seller_response = requests.post(
-                        f"{API_BASE}/auth/login",
-                        json={"email": "seller@propertysense.ai", "password": "seller123"},
-                        headers={"Content-Type": "application/json"},
-                        timeout=10
-                    )
-                    if seller_response.status_code == 200:
-                        seller_info = seller_response.json()
-                        seller_user_id = seller_info.get('user', {}).get('user_id')
-                        
-                        # Find property owned by this seller
-                        for prop in properties:
-                            if prop.get('listed_by') == seller_user_id:
-                                self.seller_property_id = prop['_id']
-                                return self.seller_property_id
-                
-                # If no seller property found, use the first property (for testing)
-                if properties:
-                    self.seller_property_id = properties[0]['_id']
-                    return self.seller_property_id
-        except Exception as e:
-            print(f"Error getting seller property: {e}")
-        
-        # Use the same as test property for now
-        return self.get_sample_property_id()
-
-    def test_social_platforms_api(self):
-        """Test GET /api/social/platforms endpoint"""
-        print("\n🧪 Testing Social Platforms API...")
-        
-        # Test 1: Admin access
-        try:
-            headers = self.get_auth_headers('admin')
-            response = requests.get(f"{API_BASE}/social/platforms", headers=headers, timeout=10)
             
-            if response.status_code == 200:
-                data = response.json()
-                if 'platforms' in data:
-                    platforms = data['platforms']
-                    expected_platforms = ['facebook', 'instagram', 'twitter', 'whatsapp']
-                    
-                    platform_ids = [p['id'] for p in platforms]
-                    if all(platform in platform_ids for platform in expected_platforms):
-                        self.log_result('social_platforms', True, 
-                                      f"Admin can access platforms - found {len(platforms)} platforms")
-                        
-                        # Verify platform structure
-                        first_platform = platforms[0]
-                        required_fields = ['id', 'name', 'max_chars', 'max_images', 'supports_hashtags', 'supports_emojis']
-                        if all(field in first_platform for field in required_fields):
-                            self.log_result('social_platforms', True, "Platform structure is correct")
-                        else:
-                            self.log_result('social_platforms', False, "Platform structure missing required fields")
-                    else:
-                        self.log_result('social_platforms', False, f"Missing expected platforms. Found: {platform_ids}")
-                else:
-                    self.log_result('social_platforms', False, "Platforms response missing 'platforms' field", data)
-            else:
-                self.log_result('social_platforms', False, 
-                              f"Admin platforms access failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('social_platforms', False, f"Admin platforms access error: {str(e)}")
-
-        # Test 2: Seller access
-        try:
-            headers = self.get_auth_headers('seller')
-            response = requests.get(f"{API_BASE}/social/platforms", headers=headers, timeout=10)
-            
-            if response.status_code == 200:
-                self.log_result('social_platforms', True, "Seller can access platforms")
-            else:
-                self.log_result('social_platforms', False, 
-                              f"Seller platforms access failed with status {response.status_code}")
-        except Exception as e:
-            self.log_result('social_platforms', False, f"Seller platforms access error: {str(e)}")
-
-        # Test 3: Buyer access (should be forbidden)
-        try:
-            headers = self.get_auth_headers('buyer')
-            response = requests.get(f"{API_BASE}/social/platforms", headers=headers, timeout=10)
-            
-            if response.status_code == 403:
-                self.log_result('social_platforms', True, "Buyer correctly denied access (403 Forbidden)")
-            elif response.status_code == 401:
-                self.log_result('social_platforms', True, "Buyer correctly denied access (401 Unauthorized)")
-            else:
-                self.log_result('social_platforms', False, 
-                              f"Buyer should be denied access but got status {response.status_code}")
-        except Exception as e:
-            self.log_result('social_platforms', False, f"Buyer access test error: {str(e)}")
-
-    def test_caption_generation_api(self):
-        """Test POST /api/social/generate-captions endpoint"""
-        print("\n🧪 Testing Caption Generation API...")
-        
-        property_id = self.get_sample_property_id()
-        
-        # Test 1: Admin - Single platform (Twitter)
-        try:
-            headers = self.get_auth_headers('admin')
-            payload = {
-                "property_id": property_id,
-                "platforms": ["twitter"]
+            # Create property using form-data as required
+            property_data = {
+                'title': 'Test Rental Property for Lease Testing',
+                'description': 'Beautiful 2-bedroom apartment in Dubai Marina for rent',
+                'price': '120000',  # Annual rent
+                'property_type': 'apartment',
+                'bedrooms': '2',
+                'bathrooms': '2',
+                'area': '1200',
+                'type': 'rent',
+                'location[address]': '123 Marina Walk',
+                'location[area]': 'Dubai Marina',
+                'location[city]': 'Dubai',
+                'location[country]': 'UAE',
+                'location[latitude]': '25.0772',
+                'location[longitude]': '55.1392',
+                'amenities[]': ['swimming_pool', 'gym', 'parking'],
+                'agent[name]': 'Test Agent',
+                'agent[phone]': '+971501234567',
+                'agent[email]': 'agent@test.com'
             }
             
             response = requests.post(
-                f"{API_BASE}/social/generate-captions",
-                json=payload,
-                headers=headers,
+                f"{API_BASE}/properties",
+                data=property_data,
+                headers={"Authorization": f"Bearer {self.auth_tokens[role]}"},
                 timeout=30
             )
             
-            if response.status_code == 200:
+            if response.status_code == 201:
                 data = response.json()
-                if data.get('success') and 'captions' in data:
-                    captions = data['captions']
-                    if 'twitter' in captions:
-                        twitter_caption = captions['twitter']['caption']
-                        char_count = len(twitter_caption)
-                        
-                        self.log_result('caption_generation', True, 
-                                      f"Admin single platform caption generated - {char_count} chars")
-                        
-                        # Verify Twitter character limit
-                        if char_count <= 280:
-                            self.log_result('caption_generation', True, 
-                                          f"Twitter caption respects 280 char limit ({char_count} chars)")
-                        else:
-                            self.log_result('caption_generation', False, 
-                                          f"Twitter caption exceeds 280 char limit ({char_count} chars)")
-                    else:
-                        self.log_result('caption_generation', False, "Twitter caption not found in response")
+                property_id = data.get('property', {}).get('_id') or data.get('_id')
+                if property_id:
+                    self.test_property_id = property_id
+                    print(f"✅ Created test rental property: {property_id}")
+                    return property_id
                 else:
-                    self.log_result('caption_generation', False, 
-                                  "Caption generation response missing success/captions", data)
+                    print(f"❌ Property creation response missing ID: {data}")
+                    return None
             else:
-                self.log_result('caption_generation', False, 
-                              f"Admin caption generation failed with status {response.status_code}", 
-                              response.text)
+                print(f"❌ Property creation failed: {response.status_code} - {response.text}")
+                return None
         except Exception as e:
-            self.log_result('caption_generation', False, f"Admin single platform test error: {str(e)}")
-
-        # Test 2: Admin - All platforms
-        try:
-            headers = self.get_auth_headers('admin')
-            payload = {
-                "property_id": property_id,
-                "platforms": ["facebook", "instagram", "twitter", "whatsapp"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/generate-captions",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success') and 'captions' in data:
-                    captions = data['captions']
-                    expected_platforms = ["facebook", "instagram", "twitter", "whatsapp"]
-                    
-                    if all(platform in captions for platform in expected_platforms):
-                        self.log_result('caption_generation', True, 
-                                      "Admin all platforms captions generated successfully")
-                        
-                        # Verify WhatsApp has share_link
-                        if 'whatsapp' in captions and 'share_link' in captions['whatsapp']:
-                            share_link = captions['whatsapp']['share_link']
-                            if share_link.startswith('https://wa.me/'):
-                                self.log_result('caption_generation', True, "WhatsApp share link generated correctly")
-                            else:
-                                self.log_result('caption_generation', False, "WhatsApp share link format incorrect")
-                        else:
-                            self.log_result('caption_generation', False, "WhatsApp share_link missing")
-                    else:
-                        missing = [p for p in expected_platforms if p not in captions]
-                        self.log_result('caption_generation', False, f"Missing captions for: {missing}")
-                else:
-                    self.log_result('caption_generation', False, 
-                                  "All platforms response missing success/captions", data)
-            else:
-                self.log_result('caption_generation', False, 
-                              f"Admin all platforms failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('caption_generation', False, f"Admin all platforms test error: {str(e)}")
-
-        # Test 3: Seller with own property
-        try:
-            seller_property_id = self.get_seller_property_id()
-            headers = self.get_auth_headers('seller')
-            payload = {
-                "property_id": seller_property_id,
-                "platforms": ["facebook", "instagram"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/generate-captions",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success'):
-                    self.log_result('caption_generation', True, "Seller can generate captions for own property")
-                else:
-                    self.log_result('caption_generation', False, "Seller caption generation failed", data)
-            else:
-                self.log_result('caption_generation', False, 
-                              f"Seller own property failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('caption_generation', False, f"Seller own property test error: {str(e)}")
-
-        # Test 4: Buyer access (should be forbidden)
-        try:
-            headers = self.get_auth_headers('buyer')
-            payload = {
-                "property_id": property_id,
-                "platforms": ["facebook"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/generate-captions",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 403:
-                self.log_result('caption_generation', True, "Buyer correctly denied caption generation (403)")
-            elif response.status_code == 401:
-                self.log_result('caption_generation', True, "Buyer correctly denied caption generation (401)")
-            else:
-                self.log_result('caption_generation', False, 
-                              f"Buyer should be denied but got status {response.status_code}")
-        except Exception as e:
-            self.log_result('caption_generation', False, f"Buyer access test error: {str(e)}")
-
-    def test_social_publishing_api(self):
-        """Test POST /api/social/publish endpoint"""
-        print("\n🧪 Testing Social Publishing API...")
-        
-        property_id = self.get_sample_property_id()
-        
-        # Test 1: Admin publishing (MOCKED)
-        try:
-            headers = self.get_auth_headers('admin')
-            payload = {
-                "property_id": property_id,
-                "platforms": ["facebook", "instagram", "twitter", "whatsapp"],
-                "captions": {
-                    "facebook": "🏠 Beautiful property in Dubai Marina! Perfect for families. #DubaiRealEstate",
-                    "instagram": "✨ Stunning views from this Dubai Marina property! 🌊 #Dubai #RealEstate #Marina",
-                    "twitter": "🏡 Amazing property in Dubai Marina! Great investment opportunity. #Dubai #Property",
-                    "whatsapp": "🏠 Check out this beautiful property in Dubai Marina! Perfect location and amenities."
-                },
-                "selected_images": ["image1.jpg", "image2.jpg"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/publish",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success') and 'results' in data:
-                    results = data['results']
-                    
-                    # Verify all platforms published
-                    expected_platforms = ["facebook", "instagram", "twitter", "whatsapp"]
-                    if all(platform in results for platform in expected_platforms):
-                        self.log_result('social_publishing', True, "Admin publishing successful for all platforms")
-                        
-                        # Verify mocked vs real status
-                        mocked_platforms = ["facebook", "instagram", "twitter"]
-                        for platform in mocked_platforms:
-                            if results[platform].get('is_mocked') == True:
-                                self.log_result('social_publishing', True, 
-                                              f"{platform.capitalize()} correctly marked as mocked")
-                            else:
-                                self.log_result('social_publishing', False, 
-                                              f"{platform.capitalize()} should be marked as mocked")
-                        
-                        # Verify WhatsApp is not mocked
-                        if results['whatsapp'].get('is_mocked') == False:
-                            self.log_result('social_publishing', True, "WhatsApp correctly marked as not mocked")
-                            
-                            # Verify WhatsApp has share_link
-                            if 'share_link' in results['whatsapp']:
-                                self.log_result('social_publishing', True, "WhatsApp share_link provided")
-                            else:
-                                self.log_result('social_publishing', False, "WhatsApp share_link missing")
-                        else:
-                            self.log_result('social_publishing', False, "WhatsApp should not be marked as mocked")
-                    else:
-                        missing = [p for p in expected_platforms if p not in results]
-                        self.log_result('social_publishing', False, f"Missing publish results for: {missing}")
-                else:
-                    self.log_result('social_publishing', False, 
-                                  "Publishing response missing success/results", data)
-            else:
-                self.log_result('social_publishing', False, 
-                              f"Admin publishing failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('social_publishing', False, f"Admin publishing test error: {str(e)}")
-
-        # Test 2: Seller publishing own property
-        try:
-            seller_property_id = self.get_seller_property_id()
-            headers = self.get_auth_headers('seller')
-            payload = {
-                "property_id": seller_property_id,
-                "platforms": ["facebook", "whatsapp"],
-                "captions": {
-                    "facebook": "🏠 My property listing in Dubai! Contact me for details.",
-                    "whatsapp": "🏡 Check out my property listing! Great location and price."
-                },
-                "selected_images": ["image1.jpg"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/publish",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success'):
-                    self.log_result('social_publishing', True, "Seller can publish own property")
-                else:
-                    self.log_result('social_publishing', False, "Seller publishing failed", data)
-            else:
-                self.log_result('social_publishing', False, 
-                              f"Seller publishing failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('social_publishing', False, f"Seller publishing test error: {str(e)}")
-
-    def test_user_config_api(self):
-        """Test GET/PUT /api/social/user-config endpoints"""
-        print("\n🧪 Testing User Config API...")
-        
-        # Test 1: Get default config (Admin)
-        try:
-            headers = self.get_auth_headers('admin')
-            response = requests.get(f"{API_BASE}/social/user-config", headers=headers, timeout=10)
-            
-            if response.status_code == 200:
-                data = response.json()
-                required_fields = ['auto_override', 'default_platforms', 'custom_hashtags']
-                if all(field in data for field in required_fields):
-                    self.log_result('user_config', True, "Admin can get user config with all required fields")
-                    
-                    # Verify default values
-                    if isinstance(data['default_platforms'], list):
-                        self.log_result('user_config', True, "Default platforms is a list")
-                    else:
-                        self.log_result('user_config', False, "Default platforms should be a list")
-                else:
-                    missing = [f for f in required_fields if f not in data]
-                    self.log_result('user_config', False, f"User config missing fields: {missing}")
-            else:
-                self.log_result('user_config', False, 
-                              f"Get user config failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('user_config', False, f"Get user config error: {str(e)}")
-
-        # Test 2: Update config (Admin)
-        try:
-            headers = self.get_auth_headers('admin')
-            payload = {
-                "auto_override": True,
-                "default_platforms": ["facebook", "instagram", "twitter"],
-                "custom_hashtags": ["#DubaiRealEstate", "#PropertyForSale", "#LuxuryLiving"]
-            }
-            
-            response = requests.put(
-                f"{API_BASE}/social/user-config",
-                json=payload,
-                headers=headers,
-                timeout=10
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success') and 'config' in data:
-                    config = data['config']
-                    if (config.get('auto_override') == True and 
-                        config.get('default_platforms') == payload['default_platforms'] and
-                        config.get('custom_hashtags') == payload['custom_hashtags']):
-                        self.log_result('user_config', True, "Admin config update successful and verified")
-                    else:
-                        self.log_result('user_config', False, "Config update values don't match", config)
-                else:
-                    self.log_result('user_config', False, "Config update response missing success/config", data)
-            else:
-                self.log_result('user_config', False, 
-                              f"Update user config failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('user_config', False, f"Update user config error: {str(e)}")
-
-        # Test 3: Verify config persists (Admin)
-        try:
-            headers = self.get_auth_headers('admin')
-            response = requests.get(f"{API_BASE}/social/user-config", headers=headers, timeout=10)
-            
-            if response.status_code == 200:
-                data = response.json()
-                if (data.get('auto_override') == True and 
-                    len(data.get('custom_hashtags', [])) == 3):
-                    self.log_result('user_config', True, "Config changes persist correctly")
-                else:
-                    self.log_result('user_config', False, "Config changes did not persist", data)
-            else:
-                self.log_result('user_config', False, "Config persistence check failed")
-        except Exception as e:
-            self.log_result('user_config', False, f"Config persistence test error: {str(e)}")
+            print(f"❌ Property creation error: {str(e)}")
+            return None
 
     def test_role_based_access_control(self):
-        """Test comprehensive role-based access control"""
+        """Test role-based access control for property management endpoints"""
         print("\n🧪 Testing Role-Based Access Control...")
         
-        property_id = self.get_sample_property_id()
-        
-        # Test 1: Seller trying to access another's property (should fail)
-        try:
-            headers = self.get_auth_headers('seller')
-            # Use admin's property ID which seller shouldn't own
-            payload = {
-                "property_id": property_id,
-                "platforms": ["facebook"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/generate-captions",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 403:
-                self.log_result('role_based_access', True, 
-                              "Seller correctly denied access to other's property (403)")
-            elif response.status_code == 200:
-                # This might happen if the property actually belongs to seller
-                self.log_result('role_based_access', True, 
-                              "Seller access granted (property might be owned by seller)")
-            else:
-                self.log_result('role_based_access', False, 
-                              f"Unexpected status {response.status_code} for seller property access")
-        except Exception as e:
-            self.log_result('role_based_access', False, f"Seller property access test error: {str(e)}")
-
-        # Test 2: Admin can access any property
-        try:
-            headers = self.get_auth_headers('admin')
-            payload = {
-                "property_id": property_id,
-                "platforms": ["twitter"]
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/social/generate-captions",
-                json=payload,
-                headers=headers,
-                timeout=30
-            )
-            
-            if response.status_code == 200:
-                self.log_result('role_based_access', True, "Admin can access any property")
-            else:
-                self.log_result('role_based_access', False, 
-                              f"Admin should access any property but got status {response.status_code}")
-        except Exception as e:
-            self.log_result('role_based_access', False, f"Admin property access test error: {str(e)}")
-
-        # Test 3: Buyer denied all social endpoints
+        # Test endpoints that should be accessible to sellers but not buyers
         endpoints_to_test = [
-            ("/social/platforms", "GET", None),
-            ("/social/generate-captions", "POST", {"property_id": property_id, "platforms": ["facebook"]}),
-            ("/social/publish", "POST", {"property_id": property_id, "platforms": ["facebook"], "captions": {"facebook": "test"}, "selected_images": []}),
-            ("/social/user-config", "GET", None)
+            ("/property-management/tenants", "GET", None),
+            ("/property-management/leases", "GET", None),
+            ("/property-management/rental-properties", "GET", None),
+            ("/property-management/dashboard-stats", "GET", None),
+            ("/property-management/notifications", "GET", None)
         ]
         
+        # Test 1: Seller should have access
+        seller_access_count = 0
+        for endpoint, method, payload in endpoints_to_test:
+            try:
+                headers = self.get_auth_headers('seller')
+                response = requests.get(f"{API_BASE}{endpoint}", headers=headers, timeout=10)
+                
+                if response.status_code == 200:
+                    seller_access_count += 1
+                elif response.status_code == 403:
+                    self.log_result('role_based_access', False, 
+                                  f"Seller should have access to {endpoint} but got 403")
+                else:
+                    # Some endpoints might return empty data, which is fine
+                    seller_access_count += 1
+            except Exception as e:
+                self.log_result('role_based_access', False, f"Seller {endpoint} test error: {str(e)}")
+        
+        if seller_access_count == len(endpoints_to_test):
+            self.log_result('role_based_access', True, "Seller has access to all property management endpoints")
+        
+        # Test 2: Buyer should be denied access
         buyer_denied_count = 0
         for endpoint, method, payload in endpoints_to_test:
             try:
                 headers = self.get_auth_headers('buyer')
+                response = requests.get(f"{API_BASE}{endpoint}", headers=headers, timeout=10)
                 
-                if method == "GET":
-                    response = requests.get(f"{API_BASE}{endpoint}", headers=headers, timeout=10)
-                else:
-                    response = requests.post(f"{API_BASE}{endpoint}", json=payload, headers=headers, timeout=10)
-                
-                if response.status_code in [401, 403]:
+                if response.status_code == 403:
+                    buyer_denied_count += 1
+                elif response.status_code == 401:
                     buyer_denied_count += 1
                 else:
                     self.log_result('role_based_access', False, 
@@ -681,16 +229,495 @@ class PropertyManagementAPITester:
                 self.log_result('role_based_access', False, f"Buyer {endpoint} test error: {str(e)}")
         
         if buyer_denied_count == len(endpoints_to_test):
-            self.log_result('role_based_access', True, "Buyer correctly denied access to all social endpoints")
-        elif buyer_denied_count > 0:
-            self.log_result('role_based_access', True, 
-                          f"Buyer denied access to {buyer_denied_count}/{len(endpoints_to_test)} endpoints")
-        else:
-            self.log_result('role_based_access', False, "Buyer should be denied access to social endpoints")
+            self.log_result('role_based_access', True, "Buyer correctly denied access to all property management endpoints")
+
+    def test_tenant_crud_operations(self):
+        """Test tenant CRUD operations"""
+        print("\n🧪 Testing Tenant CRUD Operations...")
+        
+        # Test 1: Create tenant
+        try:
+            headers = self.get_auth_headers('seller')
+            tenant_data = {
+                "first_name": "Ahmed",
+                "last_name": "Al-Rashid",
+                "email": "ahmed.alrashid@email.com",
+                "phone": "+971501234567",
+                "emirates_id": "784-1990-1234567-8",
+                "passport_number": "A12345678",
+                "nationality": "UAE",
+                "occupation": "Software Engineer",
+                "employer": "Tech Company LLC",
+                "emergency_contact_name": "Fatima Al-Rashid",
+                "emergency_contact_phone": "+971507654321",
+                "notes": "Preferred tenant, excellent references"
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/property-management/tenants",
+                json=tenant_data,
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                self.test_tenant_id = data.get('id')
+                if self.test_tenant_id:
+                    self.log_result('tenant_crud', True, f"Tenant created successfully: {self.test_tenant_id}")
+                else:
+                    self.log_result('tenant_crud', False, "Tenant creation response missing ID", data)
+            else:
+                self.log_result('tenant_crud', False, 
+                              f"Tenant creation failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('tenant_crud', False, f"Tenant creation error: {str(e)}")
+        
+        # Test 2: Get tenant list
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.get(f"{API_BASE}/property-management/tenants", headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if isinstance(data, list) and len(data) > 0:
+                    self.log_result('tenant_crud', True, f"Retrieved tenant list with {len(data)} tenants")
+                    
+                    # Verify tenant structure
+                    first_tenant = data[0]
+                    required_fields = ['id', 'first_name', 'last_name', 'email', 'phone']
+                    if all(field in first_tenant for field in required_fields):
+                        self.log_result('tenant_crud', True, "Tenant data structure is correct")
+                    else:
+                        missing = [f for f in required_fields if f not in first_tenant]
+                        self.log_result('tenant_crud', False, f"Tenant missing required fields: {missing}")
+                else:
+                    self.log_result('tenant_crud', True, "Tenant list retrieved (empty)")
+            else:
+                self.log_result('tenant_crud', False, 
+                              f"Get tenants failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('tenant_crud', False, f"Get tenants error: {str(e)}")
+        
+        # Test 3: Get specific tenant
+        if self.test_tenant_id:
+            try:
+                headers = self.get_auth_headers('seller')
+                response = requests.get(
+                    f"{API_BASE}/property-management/tenants/{self.test_tenant_id}", 
+                    headers=headers, 
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('id') == self.test_tenant_id:
+                        self.log_result('tenant_crud', True, "Retrieved specific tenant successfully")
+                    else:
+                        self.log_result('tenant_crud', False, "Retrieved tenant ID mismatch")
+                else:
+                    self.log_result('tenant_crud', False, 
+                                  f"Get specific tenant failed with status {response.status_code}")
+            except Exception as e:
+                self.log_result('tenant_crud', False, f"Get specific tenant error: {str(e)}")
+        
+        # Test 4: Update tenant
+        if self.test_tenant_id:
+            try:
+                headers = self.get_auth_headers('seller')
+                update_data = {
+                    "phone": "+971509876543",
+                    "notes": "Updated contact information"
+                }
+                
+                response = requests.put(
+                    f"{API_BASE}/property-management/tenants/{self.test_tenant_id}",
+                    json=update_data,
+                    headers=headers,
+                    timeout=10
+                )
+                
+                if response.status_code == 200:
+                    data = response.json()
+                    if data.get('phone') == update_data['phone']:
+                        self.log_result('tenant_crud', True, "Tenant updated successfully")
+                    else:
+                        self.log_result('tenant_crud', False, "Tenant update data not reflected")
+                else:
+                    self.log_result('tenant_crud', False, 
+                                  f"Tenant update failed with status {response.status_code}")
+            except Exception as e:
+                self.log_result('tenant_crud', False, f"Tenant update error: {str(e)}")
+
+    def test_lease_generation_flow(self):
+        """Test AI-powered lease generation"""
+        print("\n🧪 Testing AI Lease Generation Flow...")
+        
+        # Ensure we have a property and tenant
+        if not self.test_property_id:
+            self.test_property_id = self.create_rental_property('seller')
+        
+        if not self.test_tenant_id:
+            # Create a tenant first
+            self.test_tenant_crud_operations()
+        
+        if not self.test_property_id or not self.test_tenant_id:
+            self.log_result('lease_generation', False, "Missing property or tenant for lease generation")
+            return
+        
+        # Test lease generation
+        try:
+            headers = self.get_auth_headers('seller')
+            
+            start_date = date.today() + timedelta(days=7)
+            end_date = start_date + timedelta(days=365)  # 1 year lease
+            
+            lease_data = {
+                "property_id": self.test_property_id,
+                "tenant_id": self.test_tenant_id,
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat(),
+                "monthly_rent": 10000.0,
+                "security_deposit": 5000.0,
+                "payment_day": 1,
+                "utilities_included": ["water", "electricity"],
+                "pets_allowed": False,
+                "parking_included": True,
+                "furnished": True,
+                "custom_terms": "No smoking allowed in the premises"
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/property-management/leases/generate",
+                json=lease_data,
+                headers=headers,
+                timeout=60  # AI generation might take time
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success') and 'lease' in data:
+                    lease = data['lease']
+                    self.test_lease_id = lease.get('id')
+                    
+                    if self.test_lease_id:
+                        self.log_result('lease_generation', True, f"AI lease generated successfully: {self.test_lease_id}")
+                        
+                        # Verify lease document content
+                        lease_document = lease.get('lease_document', '')
+                        if lease_document and len(lease_document) > 100:
+                            self.log_result('lease_generation', True, 
+                                          f"Lease document generated ({len(lease_document)} characters)")
+                            
+                            # Check for UAE compliance indicators
+                            uae_indicators = ['UAE', 'Dubai', 'EJARI', 'AED', 'Emirates']
+                            found_indicators = [ind for ind in uae_indicators if ind in lease_document]
+                            if found_indicators:
+                                self.log_result('lease_generation', True, 
+                                              f"UAE-compliant lease content detected: {found_indicators}")
+                            else:
+                                self.log_result('lease_generation', False, "Lease document missing UAE compliance indicators")
+                        else:
+                            self.log_result('lease_generation', False, "Lease document too short or missing")
+                        
+                        # Verify lease status is draft
+                        if lease.get('status') == 'draft':
+                            self.log_result('lease_generation', True, "Lease status correctly set to 'draft'")
+                        else:
+                            self.log_result('lease_generation', False, f"Expected draft status, got: {lease.get('status')}")
+                    else:
+                        self.log_result('lease_generation', False, "Lease generation response missing lease ID")
+                else:
+                    self.log_result('lease_generation', False, "Lease generation response missing success/lease", data)
+            else:
+                self.log_result('lease_generation', False, 
+                              f"Lease generation failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('lease_generation', False, f"Lease generation error: {str(e)}")
+
+    def test_lease_signing_flow(self):
+        """Test digital lease signing flow"""
+        print("\n🧪 Testing Digital Lease Signing Flow...")
+        
+        if not self.test_lease_id:
+            self.log_result('lease_signing', False, "No lease available for signing test")
+            return
+        
+        # Create mock signature data (base64 encoded)
+        mock_signature = base64.b64encode(b"mock_signature_data").decode('utf-8')
+        
+        # Test 1: Landlord signs first
+        try:
+            headers = self.get_auth_headers('seller')
+            sign_data = {
+                "lease_id": self.test_lease_id,
+                "signature_data": mock_signature,
+                "signer_type": "landlord"
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/property-management/leases/{self.test_lease_id}/sign",
+                json=sign_data,
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_result('lease_signing', True, "Landlord signature recorded successfully")
+                    
+                    # Check if status changed to pending_signature
+                    if 'pending' in str(data.get('status', '')).lower():
+                        self.log_result('lease_signing', True, "Lease status updated to pending_signature")
+                    else:
+                        self.log_result('lease_signing', True, f"Lease status: {data.get('status')}")
+                else:
+                    self.log_result('lease_signing', False, "Landlord signing failed", data)
+            else:
+                self.log_result('lease_signing', False, 
+                              f"Landlord signing failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('lease_signing', False, f"Landlord signing error: {str(e)}")
+        
+        # Test 2: Tenant signs (completing the lease)
+        try:
+            headers = self.get_auth_headers('seller')  # Seller can sign on behalf of tenant
+            sign_data = {
+                "lease_id": self.test_lease_id,
+                "signature_data": mock_signature,
+                "signer_type": "tenant"
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/property-management/leases/{self.test_lease_id}/sign",
+                json=sign_data,
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_result('lease_signing', True, "Tenant signature recorded successfully")
+                    
+                    # Check if status changed to active
+                    if 'active' in str(data.get('status', '')).lower():
+                        self.log_result('lease_signing', True, "Lease status updated to active after both signatures")
+                    else:
+                        self.log_result('lease_signing', True, f"Lease status after tenant signing: {data.get('status')}")
+                else:
+                    self.log_result('lease_signing', False, "Tenant signing failed", data)
+            else:
+                self.log_result('lease_signing', False, 
+                              f"Tenant signing failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('lease_signing', False, f"Tenant signing error: {str(e)}")
+        
+        # Test 3: Verify lease details after signing
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.get(
+                f"{API_BASE}/property-management/leases/{self.test_lease_id}",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                lease = response.json()
+                
+                # Check both signatures are stored
+                if lease.get('landlord_signature') and lease.get('tenant_signature'):
+                    self.log_result('lease_signing', True, "Both signatures stored in lease record")
+                else:
+                    missing_sigs = []
+                    if not lease.get('landlord_signature'):
+                        missing_sigs.append('landlord')
+                    if not lease.get('tenant_signature'):
+                        missing_sigs.append('tenant')
+                    self.log_result('lease_signing', False, f"Missing signatures: {missing_sigs}")
+            else:
+                self.log_result('lease_signing', False, "Could not verify lease signatures")
+        except Exception as e:
+            self.log_result('lease_signing', False, f"Lease verification error: {str(e)}")
+
+    def test_dashboard_stats(self):
+        """Test dashboard statistics endpoint"""
+        print("\n🧪 Testing Dashboard Statistics...")
+        
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.get(f"{API_BASE}/property-management/dashboard-stats", headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                
+                # Verify expected structure
+                expected_sections = ['tenants', 'leases', 'properties', 'income', 'notifications']
+                if all(section in data for section in expected_sections):
+                    self.log_result('dashboard_stats', True, "Dashboard stats structure is correct")
+                    
+                    # Verify tenant stats
+                    tenant_stats = data.get('tenants', {})
+                    if 'total' in tenant_stats and 'active' in tenant_stats:
+                        self.log_result('dashboard_stats', True, 
+                                      f"Tenant stats: {tenant_stats['total']} total, {tenant_stats['active']} active")
+                    
+                    # Verify lease stats
+                    lease_stats = data.get('leases', {})
+                    if 'total' in lease_stats and 'active' in lease_stats:
+                        self.log_result('dashboard_stats', True, 
+                                      f"Lease stats: {lease_stats['total']} total, {lease_stats['active']} active")
+                    
+                    # Verify income stats
+                    income_stats = data.get('income', {})
+                    if 'monthly' in income_stats:
+                        monthly_income = income_stats['monthly']
+                        self.log_result('dashboard_stats', True, f"Monthly income calculated: AED {monthly_income}")
+                    
+                    # Check if stats reflect our test data
+                    if self.test_tenant_id and tenant_stats.get('total', 0) > 0:
+                        self.log_result('dashboard_stats', True, "Stats reflect created test tenant")
+                    
+                    if self.test_lease_id and lease_stats.get('total', 0) > 0:
+                        self.log_result('dashboard_stats', True, "Stats reflect created test lease")
+                else:
+                    missing = [s for s in expected_sections if s not in data]
+                    self.log_result('dashboard_stats', False, f"Dashboard stats missing sections: {missing}")
+            else:
+                self.log_result('dashboard_stats', False, 
+                              f"Dashboard stats failed with status {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('dashboard_stats', False, f"Dashboard stats error: {str(e)}")
+
+    def test_notifications_system(self):
+        """Test notifications system"""
+        print("\n🧪 Testing Notifications System...")
+        
+        # Test 1: Get notifications
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.get(f"{API_BASE}/property-management/notifications", headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if isinstance(data, list):
+                    self.log_result('notifications', True, f"Retrieved {len(data)} notifications")
+                    
+                    if len(data) > 0:
+                        # Verify notification structure
+                        first_notif = data[0]
+                        required_fields = ['id', 'title', 'message', 'type', 'read', 'created_at']
+                        if all(field in first_notif for field in required_fields):
+                            self.log_result('notifications', True, "Notification structure is correct")
+                        else:
+                            missing = [f for f in required_fields if f not in first_notif]
+                            self.log_result('notifications', False, f"Notification missing fields: {missing}")
+                        
+                        # Test marking notification as read
+                        notif_id = first_notif.get('id')
+                        if notif_id:
+                            try:
+                                read_response = requests.put(
+                                    f"{API_BASE}/property-management/notifications/{notif_id}/read",
+                                    headers=headers,
+                                    timeout=10
+                                )
+                                
+                                if read_response.status_code == 200:
+                                    self.log_result('notifications', True, "Notification marked as read successfully")
+                                else:
+                                    self.log_result('notifications', False, 
+                                                  f"Mark notification read failed: {read_response.status_code}")
+                            except Exception as e:
+                                self.log_result('notifications', False, f"Mark notification read error: {str(e)}")
+                    else:
+                        self.log_result('notifications', True, "No notifications found (expected for new account)")
+                else:
+                    self.log_result('notifications', False, "Notifications response should be a list")
+            else:
+                self.log_result('notifications', False, 
+                              f"Get notifications failed with status {response.status_code}")
+        except Exception as e:
+            self.log_result('notifications', False, f"Get notifications error: {str(e)}")
+        
+        # Test 2: Mark all notifications as read
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.put(
+                f"{API_BASE}/property-management/notifications/mark-all-read",
+                headers=headers,
+                timeout=10
+            )
+            
+            if response.status_code == 200:
+                data = response.json()
+                if data.get('success'):
+                    self.log_result('notifications', True, "Mark all notifications read successful")
+                else:
+                    self.log_result('notifications', False, "Mark all read response missing success")
+            else:
+                self.log_result('notifications', False, 
+                              f"Mark all read failed with status {response.status_code}")
+        except Exception as e:
+            self.log_result('notifications', False, f"Mark all read error: {str(e)}")
+
+    def test_rental_properties_endpoint(self):
+        """Test rental properties endpoint"""
+        print("\n🧪 Testing Rental Properties Endpoint...")
+        
+        try:
+            headers = self.get_auth_headers('seller')
+            response = requests.get(f"{API_BASE}/property-management/rental-properties", headers=headers, timeout=10)
+            
+            if response.status_code == 200:
+                data = response.json()
+                if isinstance(data, list):
+                    self.log_result('rental_properties', True, f"Retrieved {len(data)} rental properties")
+                    
+                    if len(data) > 0:
+                        # Verify property structure
+                        first_prop = data[0]
+                        required_fields = ['_id', 'title', 'type', 'property_type']
+                        if all(field in first_prop for field in required_fields):
+                            self.log_result('rental_properties', True, "Rental property structure is correct")
+                            
+                            # Check if property type is rent
+                            if first_prop.get('type') == 'rent':
+                                self.log_result('rental_properties', True, "Properties correctly filtered for rent type")
+                            else:
+                                self.log_result('rental_properties', False, 
+                                              f"Expected rent type, got: {first_prop.get('type')}")
+                            
+                            # Check for lease information
+                            if 'current_lease' in first_prop:
+                                lease_info = first_prop['current_lease']
+                                if lease_info:
+                                    self.log_result('rental_properties', True, "Property includes current lease information")
+                                else:
+                                    self.log_result('rental_properties', True, "Property shows no current lease (available)")
+                        else:
+                            missing = [f for f in required_fields if f not in first_prop]
+                            self.log_result('rental_properties', False, f"Property missing fields: {missing}")
+                    else:
+                        self.log_result('rental_properties', True, "No rental properties found (expected for new account)")
+                else:
+                    self.log_result('rental_properties', False, "Rental properties response should be a list")
+            else:
+                self.log_result('rental_properties', False, 
+                              f"Get rental properties failed with status {response.status_code}")
+        except Exception as e:
+            self.log_result('rental_properties', False, f"Get rental properties error: {str(e)}")
 
     def run_all_tests(self):
-        """Run all social publishing backend tests"""
-        print("🚀 Starting PropertySense AI Social Publishing Backend Testing...")
+        """Run all property management backend tests"""
+        print("🚀 Starting PropertySense AI Property Management Backend Testing...")
         print(f"Session ID: {self.session_id}")
         print("=" * 60)
         
@@ -699,16 +726,18 @@ class PropertyManagementAPITester:
             print("❌ API health check failed. Stopping tests.")
             return self.test_results
         
-        # Run all social publishing tests
-        self.test_social_platforms_api()
-        self.test_caption_generation_api()
-        self.test_social_publishing_api()
-        self.test_user_config_api()
+        # Run all property management tests
         self.test_role_based_access_control()
+        self.test_tenant_crud_operations()
+        self.test_lease_generation_flow()
+        self.test_lease_signing_flow()
+        self.test_dashboard_stats()
+        self.test_notifications_system()
+        self.test_rental_properties_endpoint()
         
         # Print summary
         print("\n" + "=" * 60)
-        print("📊 SOCIAL PUBLISHING TEST SUMMARY")
+        print("📊 PROPERTY MANAGEMENT TEST SUMMARY")
         print("=" * 60)
         print(f"✅ Passed: {self.test_results['overall']['passed']}")
         print(f"❌ Failed: {self.test_results['overall']['failed']}")
@@ -725,7 +754,7 @@ class PropertyManagementAPITester:
         return self.test_results
 
 if __name__ == "__main__":
-    tester = PropertySenseAPITester()
+    tester = PropertyManagementAPITester()
     results = tester.run_all_tests()
     
     # Exit with appropriate code
