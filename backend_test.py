@@ -33,17 +33,22 @@ TEST_CREDENTIALS = {
     'buyer': {'email': 'buyer@propertysense.ai', 'password': 'buyer123'}
 }
 
-class MarketInsightsAPITester:
+class AILeadScoringTester:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
         self.auth_tokens = {}  # Store auth tokens for different users
+        self.test_lead_id = None
+        self.test_property_id = None
+        self.seller_user_id = None
         self.test_results = {
             'health_check': {'status': 'pending', 'details': []},
             'authentication': {'status': 'pending', 'details': []},
-            'jbr_rental_insights': {'status': 'pending', 'details': []},
-            'business_bay_sale_insights': {'status': 'pending', 'details': []},
-            'downtown_default_transaction': {'status': 'pending', 'details': []},
-            'comparables_validation': {'status': 'pending', 'details': []},
+            'create_lead': {'status': 'pending', 'details': []},
+            'get_leads': {'status': 'pending', 'details': []},
+            'add_communication': {'status': 'pending', 'details': []},
+            'score_lead': {'status': 'pending', 'details': []},
+            'dashboard_stats': {'status': 'pending', 'details': []},
+            'external_health_check': {'status': 'pending', 'details': []},
             'overall': {'passed': 0, 'failed': 0, 'errors': []}
         }
         
