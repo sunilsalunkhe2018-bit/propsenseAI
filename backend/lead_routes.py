@@ -64,7 +64,7 @@ async def get_leads(
     limit: int = Query(50, le=100),
     skip: int = 0
 ):
-    """Get all leads for an agent"""
+    """Get all leads for an agent with their latest scores"""
     try:
         query = {"agent_id": agent_id}
         if status:
@@ -72,6 +72,16 @@ async def get_leads(
         
         leads = await db.leads.find(query, {"_id": 0}).sort("created_at", -1).skip(skip).limit(limit).to_list(limit)
         total = await db.leads.count_documents(query)
+        
+        # Fetch latest score for each lead
+        for lead in leads:
+            score = await db.lead_scores.find_one(
+                {"lead_id": lead["id"]},
+                {"_id": 0},
+                sort=[("scored_at", -1)]
+            )
+            if score:
+                lead["score"] = score
         
         return {
             "leads": leads,
