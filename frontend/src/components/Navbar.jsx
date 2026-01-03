@@ -204,7 +204,7 @@ const Navbar = () => {
                 
                 {canListProperty() && (
                   <Link to="/list-property">
-                    <Button className="bg-gradient-to-r from-brand-300 to-brand-400 hover:from-brand-600 hover:to-brand-500 text-white shadow-lg">
+                    <Button className="bg-gradient-to-r from-brand-500 to-teal-500 hover:from-brand-600 hover:to-teal-600 text-white shadow-lg">
                       {t('nav.listProperty')}
                     </Button>
                   </Link>
