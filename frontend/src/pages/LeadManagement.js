@@ -54,16 +54,19 @@ const LeadManagement = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [scoringLead, setScoringLead] = useState(null);
 
+  // Get user ID (could be user_id or id depending on auth method)
+  const userId = user?.user_id || user?.id;
+
   useEffect(() => {
-    if (user?.id) {
+    if (userId) {
       fetchLeads();
       fetchStats();
     }
-  }, [user]);
+  }, [userId]);
 
   const fetchLeads = async () => {
     try {
-      const response = await api.get(`/leads?agent_id=${user.id}`);
+      const response = await api.get(`/leads?agent_id=${userId}`);
       setLeads(response.data.leads || []);
     } catch (error) {
       console.error('Error fetching leads:', error);
