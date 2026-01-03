@@ -479,7 +479,7 @@ const PropertyManagement = () => {
                     {leases.map(lease => (
                       <div
                         key={lease.id}
-                        className="border rounded-lg p-4 hover:border-indigo-300 transition-colors cursor-pointer"
+                        className="border rounded-lg p-4 hover:border-brand-300 transition-colors cursor-pointer"
                         onClick={() => {
                           setSelectedLease(lease);
                           setShowLeaseViewer(true);

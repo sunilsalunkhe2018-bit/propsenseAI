@@ -173,7 +173,7 @@ const AIInsights = () => {
             </p>
             <div className="flex flex-wrap gap-2">
               {insights?.key_factors?.map((factor, idx) => (
-                <Badge key={idx} variant="outline" className="text-brand-500 border-indigo-300">
+                <Badge key={idx} variant="outline" className="text-brand-500 border-brand-300">
                   {factor}
                 </Badge>
               ))}

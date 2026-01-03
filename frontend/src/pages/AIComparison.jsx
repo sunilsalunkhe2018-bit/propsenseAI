@@ -122,7 +122,7 @@ const AIComparison = () => {
                     className={`relative border-2 rounded-lg overflow-hidden cursor-pointer transition-all ${
                       selectedIds.includes(prop._id)
                         ? 'border-brand-400 shadow-lg'
-                        : 'border-gray-200 hover:border-indigo-300'
+                        : 'border-gray-200 hover:border-brand-300'
                     }`}
                     onClick={() => toggleSelection(prop._id)}
                   >
