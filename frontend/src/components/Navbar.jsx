@@ -134,6 +134,82 @@ const Navbar = () => {
                   </Button>
                 </Link>
                 
+                {/* Lead Notifications - Only for Agents/Sellers */}
+                {canListProperty() && (
+                  <div className="relative">
+                    <button
+                      onClick={() => setNotificationMenuOpen(!notificationMenuOpen)}
+                      className="relative p-2 text-gray-700 hover:text-brand-500 hover:bg-gray-100 rounded-lg transition-colors"
+                    >
+                      <Bell className="w-5 h-5" />
+                      {notifications.new_leads_count > 0 && (
+                        <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                          {notifications.new_leads_count > 9 ? '9+' : notifications.new_leads_count}
+                        </span>
+                      )}
+                    </button>
+                    
+                    {notificationMenuOpen && (
+                      <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-xl border border-gray-200 py-2 z-50">
+                        <div className="px-4 py-2 border-b border-gray-100 flex items-center justify-between">
+                          <span className="font-semibold text-gray-900">Lead Notifications</span>
+                          {notifications.new_leads_count > 0 && (
+                            <span className="px-2 py-0.5 text-xs rounded-full bg-red-100 text-red-600 font-medium">
+                              {notifications.new_leads_count} new
+                            </span>
+                          )}
+                        </div>
+                        
+                        {notifications.recent_leads?.length > 0 ? (
+                          <div className="max-h-64 overflow-y-auto">
+                            {notifications.recent_leads.map((lead) => (
+                              <Link
+                                key={lead.id}
+                                to="/lead-management"
+                                onClick={() => setNotificationMenuOpen(false)}
+                                className="block px-4 py-3 hover:bg-gray-50 border-b border-gray-50 last:border-0"
+                              >
+                                <div className="flex items-center gap-3">
+                                  <div className="w-9 h-9 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <span className="text-brand-600 font-medium text-sm">
+                                      {lead.buyer?.name?.[0] || 'L'}
+                                    </span>
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <p className="text-sm font-medium text-gray-900 truncate">
+                                      {lead.buyer?.name || 'New Lead'}
+                                    </p>
+                                    <p className="text-xs text-gray-500 truncate">
+                                      {lead.property_title || 'Property inquiry'}
+                                    </p>
+                                  </div>
+                                  {lead.status === 'new' && (
+                                    <span className="w-2 h-2 bg-red-500 rounded-full flex-shrink-0"></span>
+                                  )}
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="px-4 py-6 text-center text-gray-500 text-sm">
+                            No leads yet
+                          </div>
+                        )}
+                        
+                        <div className="px-4 py-2 border-t border-gray-100">
+                          <Link 
+                            to="/lead-management"
+                            onClick={() => setNotificationMenuOpen(false)}
+                            className="block text-center text-sm text-brand-500 hover:text-brand-600 font-medium"
+                          >
+                            View All Leads →
+                          </Link>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                
                 {/* User Menu */}
                 <div className="relative">
                   <button
