@@ -431,7 +431,7 @@ async def contact_agent(request: ContactRequest):
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "last_contact_at": datetime.now(timezone.utc).isoformat(),
         "property_title": property_data.get("title"),
-        "property_image": property_data.get("images", [None])[0],
+        "property_image": property_data.get("images", [])[0] if property_data.get("images") else None,
         "property_price": property_data.get("price"),
         "property_location": property_data.get("location", {}).get("area")
     }
@@ -527,7 +527,7 @@ async def express_interest(
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "last_contact_at": None,
         "property_title": property_data.get("title"),
-        "property_image": property_data.get("images", [None])[0],
+        "property_image": property_data.get("images", [])[0] if property_data.get("images") else None,
         "property_price": property_data.get("price"),
         "property_location": property_data.get("location", {}).get("area")
     }
