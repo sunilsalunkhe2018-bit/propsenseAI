@@ -43,20 +43,31 @@ export const AuthProvider = ({ children }) => {
   }, [checkAuth]);
 
   // Register with email/password
-  const register = async (userData) => {
+  const register = async (userData, isFormData = false) => {
     setError(null);
     try {
-      // Support both old format (name, email, password, role) and new format (object)
-      const payload = typeof userData === 'object' && userData.email 
-        ? userData 
-        : { name: arguments[0], email: arguments[1], password: arguments[2], role: arguments[3] || 'buyer' };
+      let response;
       
-      const response = await fetch(`${API_URL}/api/auth/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify(payload),
-      });
+      if (isFormData && userData instanceof FormData) {
+        // Handle FormData (for agent registration with logo)
+        response = await fetch(`${API_URL}/api/auth/register-agent`, {
+          method: 'POST',
+          credentials: 'include',
+          body: userData,
+        });
+      } else {
+        // Support both old format (name, email, password, role) and new format (object)
+        const payload = typeof userData === 'object' && userData.email 
+          ? userData 
+          : { name: arguments[0], email: arguments[1], password: arguments[2], role: arguments[3] || 'buyer' };
+        
+        response = await fetch(`${API_URL}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(payload),
+        });
+      }
 
       const text = await response.text();
       const data = text ? JSON.parse(text) : {};
