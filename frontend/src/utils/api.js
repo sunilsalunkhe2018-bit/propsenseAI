@@ -84,4 +84,14 @@ export const getMarketInsights = (area, propertyType = 'Apartment', bedrooms = 2
   });
 };
 
+// Express Interest in a Property
+export const expressInterest = (propertyId) => {
+  return api.post(`/express-interest?property_id=${propertyId}`);
+};
+
+// Lead Notifications
+export const getLeadNotifications = () => {
+  return api.get('/leads/notifications');
+};
+
 export default api;
