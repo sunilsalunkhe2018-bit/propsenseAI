@@ -464,6 +464,14 @@ const Navbar = () => {
           onClick={() => setUserMenuOpen(false)}
         />
       )}
+      
+      {/* Click outside to close notification menu */}
+      {notificationMenuOpen && (
+        <div 
+          className="fixed inset-0 z-40" 
+          onClick={() => setNotificationMenuOpen(false)}
+        />
+      )}
     </nav>
   );
 };
