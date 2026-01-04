@@ -205,6 +205,129 @@ const Register = () => {
               </div>
             </div>
 
+            {/* Agent-specific fields */}
+            {role === 'agent' && (
+              <div className="space-y-4 pt-4 border-t border-gray-200">
+                <div className="flex items-center gap-2 text-brand-600">
+                  <Building2 className="w-5 h-5" />
+                  <h3 className="font-semibold">Agency Details</h3>
+                </div>
+                
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Agency/Firm Name *</label>
+                  <div className="relative">
+                    <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      type="text"
+                      placeholder="ABC Real Estate LLC"
+                      value={agencyDetails.agency_name}
+                      onChange={(e) => setAgencyDetails({...agencyDetails, agency_name: e.target.value})}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">RERA License Number</label>
+                  <div className="relative">
+                    <FileText className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      type="text"
+                      placeholder="BRN-12345"
+                      value={agencyDetails.agency_license}
+                      onChange={(e) => setAgencyDetails({...agencyDetails, agency_license: e.target.value})}
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Registered Address *</label>
+                  <div className="relative">
+                    <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      type="text"
+                      placeholder="Office 123, Business Bay, Dubai"
+                      value={agencyDetails.registered_address}
+                      onChange={(e) => setAgencyDetails({...agencyDetails, registered_address: e.target.value})}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">City</label>
+                    <Input
+                      type="text"
+                      value={agencyDetails.city}
+                      onChange={(e) => setAgencyDetails({...agencyDetails, city: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-gray-700">Country</label>
+                    <Input
+                      type="text"
+                      value={agencyDetails.country}
+                      onChange={(e) => setAgencyDetails({...agencyDetails, country: e.target.value})}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 text-brand-600 pt-4">
+                  <Phone className="w-5 h-5" />
+                  <h3 className="font-semibold">Billing Contact (Internal)</h3>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Contact Name *</label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      type="text"
+                      placeholder="Jane Smith"
+                      value={billingContact.name}
+                      onChange={(e) => setBillingContact({...billingContact, name: e.target.value})}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Billing Email *</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      type="email"
+                      placeholder="billing@agency.com"
+                      value={billingContact.email}
+                      onChange={(e) => setBillingContact({...billingContact, email: e.target.value})}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Billing Phone *</label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                    <Input
+                      type="tel"
+                      placeholder="+971 50 123 4567"
+                      value={billingContact.phone}
+                      onChange={(e) => setBillingContact({...billingContact, phone: e.target.value})}
+                      className="pl-10"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
             <Button
               type="submit"
               className="w-full bg-brand-500 hover:bg-brand-600"
