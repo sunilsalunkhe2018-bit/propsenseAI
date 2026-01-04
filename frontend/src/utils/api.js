@@ -24,6 +24,7 @@ export const createProperty = (formData) => {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
+    withCredentials: true, // Explicitly include cookies for authentication
   });
 };
 
