@@ -22,9 +22,27 @@ class UserBase(BaseModel):
     picture: Optional[str] = None
 
 
+# Agent-specific details
+class AgencyDetails(BaseModel):
+    agency_name: str
+    agency_license: Optional[str] = None  # RERA license number
+    registered_address: str
+    city: str = "Dubai"
+    country: str = "UAE"
+
+
+class BillingContact(BaseModel):
+    name: str
+    email: EmailStr
+    phone: str
+
+
 class UserCreate(UserBase):
     password: str
     role: UserRole = UserRole.BUYER
+    # Agent-specific fields (optional, required only for agent role)
+    agency_details: Optional[AgencyDetails] = None
+    billing_contact: Optional[BillingContact] = None
 
 
 class UserLogin(BaseModel):
