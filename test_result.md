@@ -378,7 +378,6 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Property Listing Flow - Virtual Tour Step"
     - "Tenant Management API"
     - "AI Lease Generation Service"
     - "Digital Lease Signing API"
@@ -386,8 +385,7 @@ test_plan:
     - "Tenant Form Component"
     - "AI Lease Generator Component"
     - "Lease Viewer with Signature Canvas"
-  stuck_tasks:
-    - "Property Listing Flow - Virtual Tour Step"
+  stuck_tasks: []
   test_all: false
   test_priority: "high_first"
 
