@@ -31,5 +31,10 @@ export const getImageUrl = (imagePath) => {
   if (!imagePath) return '';
   if (imagePath.startsWith('http')) return imagePath;
   const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8001';
+  // Ensure path starts with /api/uploads for proper routing
+  // Handle legacy paths that start with /uploads (without /api)
+  if (imagePath.startsWith('/uploads/') && !imagePath.startsWith('/api/uploads/')) {
+    imagePath = '/api' + imagePath;
+  }
   return `${backendUrl}${imagePath}`;
 };
