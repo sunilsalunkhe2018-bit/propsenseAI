@@ -280,7 +280,7 @@ const Navbar = () => {
             
             <div className="space-y-2">
               <div className={`flex items-center gap-2 py-2 text-sm font-medium text-gray-700 ${isRTL ? 'flex-row-reverse' : ''}`}>
-                <Sparkles className="w-4 h-4" />
+                <Wrench className="w-4 h-4" />
                 {t('nav.aiFeatures')}
               </div>
               <div className={`${isRTL ? 'pr-6' : 'pl-6'} space-y-2`}>
