@@ -19,7 +19,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / 'frontend' / '.env')
 
 # Get backend URL from environment
-BACKEND_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://realtor-assist-9.preview.emergentagent.com')
+BACKEND_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://realestate-toolkit-1.preview.emergentagent.com')
 API_BASE = f"{BACKEND_URL}/api"
 EXTERNAL_API_BASE = f"{BACKEND_URL}/api/v1/lead-scoring"
 
