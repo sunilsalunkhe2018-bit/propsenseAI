@@ -53,9 +53,33 @@ const Register = () => {
       return;
     }
 
+    // Validate agent-specific fields
+    if (role === 'agent') {
+      if (!agencyDetails.agency_name || !agencyDetails.registered_address) {
+        setError('Please fill in all required agency details');
+        return;
+      }
+      if (!billingContact.name || !billingContact.email || !billingContact.phone) {
+        setError('Please fill in all billing contact details');
+        return;
+      }
+    }
+
     setIsLoading(true);
 
-    const result = await register(name, email, password, role);
+    // Prepare registration data
+    const registrationData = {
+      name,
+      email,
+      password,
+      role,
+      ...(role === 'agent' && {
+        agency_details: agencyDetails,
+        billing_contact: billingContact
+      })
+    };
+
+    const result = await register(registrationData);
     
     if (result.success) {
       navigate('/');
