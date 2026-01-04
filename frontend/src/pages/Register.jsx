@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, Loader2, Building2, Users, Briefcase } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, Loader2, Building2, Users, Briefcase, MapPin, Phone, FileText } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '../components/ui/card';
@@ -15,6 +15,20 @@ const Register = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  
+  // Agent-specific fields
+  const [agencyDetails, setAgencyDetails] = useState({
+    agency_name: '',
+    agency_license: '',
+    registered_address: '',
+    city: 'Dubai',
+    country: 'UAE'
+  });
+  const [billingContact, setBillingContact] = useState({
+    name: '',
+    email: '',
+    phone: ''
+  });
   
   const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
