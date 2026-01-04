@@ -60,10 +60,10 @@ const Navbar = () => {
               {t('nav.commercial')}
             </Link>
             
-            {/* AI Features Dropdown */}
+            {/* Toolkit Dropdown */}
             <div className="relative group">
               <button className={`text-sm font-medium text-gray-700 transition-colors hover:text-brand-500 flex items-center gap-1`}>
-                <Sparkles className="w-4 h-4" />
+                <Wrench className="w-4 h-4" />
                 {t('nav.aiFeatures')}
                 <ChevronDown className="w-3 h-3" />
               </button>
