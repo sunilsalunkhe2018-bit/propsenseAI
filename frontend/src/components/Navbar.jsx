@@ -19,22 +19,22 @@ const Navbar = () => {
 
   // Fetch lead notifications for agents/sellers
   useEffect(() => {
+    const fetchNotifications = async () => {
+      try {
+        const response = await getLeadNotifications();
+        setNotifications(response.data);
+      } catch (error) {
+        console.error('Error fetching notifications:', error);
+      }
+    };
+    
     if (isAuthenticated && canListProperty()) {
       fetchNotifications();
       // Poll every 60 seconds
       const interval = setInterval(fetchNotifications, 60000);
       return () => clearInterval(interval);
     }
-  }, [isAuthenticated, user]);
-
-  const fetchNotifications = async () => {
-    try {
-      const response = await getLeadNotifications();
-      setNotifications(response.data);
-    } catch (error) {
-      console.error('Error fetching notifications:', error);
-    }
-  };
+  }, [isAuthenticated, canListProperty]);
 
   const isActive = (path) => location.pathname === path;
 
