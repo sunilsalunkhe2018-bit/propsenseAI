@@ -1,8 +1,8 @@
 import React from "react";
 import "@/App.css";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
 import { LanguageProvider } from "./context/LanguageContext";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider, useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import ChatWidget from "./components/ChatWidget";
@@ -21,9 +21,31 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AuthCallback from "./pages/AuthCallback";
 import AdminDashboard from "./pages/AdminDashboard";
+import AgentDashboard from "./pages/AgentDashboard";
 import PropertyManagement from "./pages/PropertyManagement";
 import LeadManagement from "./pages/LeadManagement";
 import { Toaster } from "./components/ui/toaster";
+
+// Home page wrapper that redirects agents to their dashboard
+function HomeWithRedirect() {
+  const { user, loading } = useAuth();
+  
+  if (loading) {
+    return <Home />;
+  }
+  
+  // Redirect agents and sellers to their dashboard
+  if (user && (user.role === 'agent' || user.role === 'seller')) {
+    return <Navigate to="/agent-dashboard" replace />;
+  }
+  
+  // Redirect admins to admin dashboard
+  if (user && user.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
+  
+  return <Home />;
+}
 
 // Router wrapper to handle OAuth callback
 function AppRouter() {
