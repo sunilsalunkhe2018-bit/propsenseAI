@@ -3,13 +3,16 @@ Authentication Routes for PropertySense AI
 Handles JWT auth, Google OAuth, and session management
 """
 
-from fastapi import APIRouter, HTTPException, Response, Request, Depends
+from fastapi import APIRouter, HTTPException, Response, Request, Depends, UploadFile, File, Form
 from datetime import datetime, timezone, timedelta
 from typing import Optional
 import uuid
 import hashlib
 import secrets
 import httpx
+import shutil
+from pathlib import Path
+import json
 
 from database import db
 from auth_models import (
@@ -22,6 +25,10 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 # Constants
 SESSION_EXPIRY_DAYS = 7
 EMERGENT_AUTH_URL = "https://demobackend.emergentagent.com/auth/v1/env/oauth/session-data"
+
+# Create uploads directory for agency logos
+LOGO_UPLOAD_DIR = Path("/app/backend/uploads/logos")
+LOGO_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def hash_password(password: str) -> str:
