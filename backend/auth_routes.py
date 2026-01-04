@@ -187,6 +187,114 @@ async def register(user_data: UserCreate, response: Response):
     )
 
 
+@router.post("/register-agent", response_model=TokenResponse)
+async def register_agent(
+    response: Response,
+    name: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(...),
+    role: str = Form(...),
+    agency_details: str = Form(...),
+    billing_contact: str = Form(...),
+    company_logo: Optional[UploadFile] = File(None)
+):
+    """Register a new agent with company logo upload"""
+    # Check if email exists
+    existing = await db.users.find_one({"email": email})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Validate role
+    if role != "agent":
+        raise HTTPException(status_code=400, detail="This endpoint is only for agent registration")
+    
+    # Parse JSON fields
+    try:
+        agency_details_dict = json.loads(agency_details)
+        billing_contact_dict = json.loads(billing_contact)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=400, detail="Invalid JSON format for agency details or billing contact")
+    
+    # Validate required fields
+    if not agency_details_dict.get("agency_name") or not agency_details_dict.get("registered_address"):
+        raise HTTPException(status_code=400, detail="Agency name and registered address are required")
+    if not billing_contact_dict.get("name") or not billing_contact_dict.get("email") or not billing_contact_dict.get("phone"):
+        raise HTTPException(status_code=400, detail="Billing contact name, email, and phone are required")
+    
+    # Handle logo upload
+    logo_url = None
+    if company_logo and company_logo.filename:
+        # Validate file type
+        if not company_logo.content_type.startswith("image/"):
+            raise HTTPException(status_code=400, detail="Company logo must be an image file")
+        
+        # Generate unique filename
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        file_ext = company_logo.filename.split(".")[-1] if "." in company_logo.filename else "png"
+        filename = f"{timestamp}_{uuid.uuid4().hex[:8]}.{file_ext}"
+        file_path = LOGO_UPLOAD_DIR / filename
+        
+        # Save file
+        with file_path.open("wb") as buffer:
+            shutil.copyfileobj(company_logo.file, buffer)
+        
+        logo_url = f"/api/uploads/logos/{filename}"
+    
+    # Create user
+    user_id = f"user_{uuid.uuid4().hex[:12]}"
+    now = datetime.now(timezone.utc)
+    
+    user_doc = {
+        "user_id": user_id,
+        "email": email,
+        "name": name,
+        "picture": None,
+        "role": role,
+        "hashed_password": hash_password(password),
+        "auth_provider": "local",
+        "is_active": True,
+        "created_at": now.isoformat(),
+        "agency_details": {
+            **agency_details_dict,
+            "company_logo": logo_url
+        },
+        "billing_contact": billing_contact_dict
+    }
+    
+    await db.users.insert_one(user_doc)
+    
+    # Create session
+    session_token = generate_session_token()
+    expires_at = now + timedelta(days=SESSION_EXPIRY_DAYS)
+    
+    await db.user_sessions.insert_one({
+        "user_id": user_id,
+        "session_token": session_token,
+        "expires_at": expires_at.isoformat(),
+        "created_at": now.isoformat()
+    })
+    
+    # Set cookie
+    response.set_cookie(
+        key="session_token",
+        value=session_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        path="/",
+        max_age=SESSION_EXPIRY_DAYS * 24 * 60 * 60
+    )
+    
+    # Remove sensitive data
+    if "_id" in user_doc:
+        del user_doc["_id"]
+    
+    return TokenResponse(
+        access_token=session_token,
+        user=UserResponse(**user_doc)
+    )
+
+
 @router.post("/login", response_model=TokenResponse)
 async def login(credentials: UserLogin, response: Response):
     """Login with email/password"""
