@@ -202,11 +202,11 @@ async def create_property(
             image_urls.append(f"/api/uploads/properties/{filename}")
     
     # Determine initial status based on role
-    # Admin and Agent listings are auto-approved (agents are verified professionals)
-    # Seller listings need admin approval
-    auto_approve_roles = [UserRole.ADMIN.value, UserRole.AGENT.value]
+    # Admin, Agent, and Seller listings are auto-approved
+    # Only buyer role (if allowed to list) would need approval
+    auto_approve_roles = [UserRole.ADMIN.value, UserRole.AGENT.value, UserRole.SELLER.value]
     initial_status = "approved" if user["role"] in auto_approve_roles else "pending"
-    is_verified = user["role"] in auto_approve_roles
+    is_verified = user["role"] in [UserRole.ADMIN.value, UserRole.AGENT.value]
     
     # Create property document
     property_doc = {
