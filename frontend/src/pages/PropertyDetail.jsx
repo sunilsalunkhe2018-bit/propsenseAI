@@ -384,6 +384,29 @@ const PropertyDetail = () => {
                 <p className="text-sm text-gray-600">Explore what&apos;s nearby in {property.location?.area}</p>
               </CardHeader>
               <CardContent>
+                {/* Location Map */}
+                <div className="mb-6">
+                  <div className="rounded-lg overflow-hidden border border-gray-200 h-64">
+                    <iframe
+                      title="Property Location"
+                      width="100%"
+                      height="100%"
+                      style={{ border: 0 }}
+                      loading="lazy"
+                      allowFullScreen
+                      referrerPolicy="no-referrer-when-downgrade"
+                      src={`https://www.google.com/maps/embed/v1/place?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&q=${encodeURIComponent(
+                        `${property.location?.address || ''} ${property.location?.area}, ${property.location?.city}, UAE`
+                      )}&zoom=15`}
+                    />
+                  </div>
+                  <div className="mt-3 flex items-center gap-2 text-sm text-gray-600">
+                    <MapPin className="w-4 h-4 text-brand-500" />
+                    {property.location?.address && `${property.location.address}, `}
+                    {property.location?.area}, {property.location?.city}
+                  </div>
+                </div>
+
                 {loadingInsights ? (
                   <div className="flex items-center justify-center py-12">
                     <Loader2 className="w-8 h-8 animate-spin text-brand-500" />
