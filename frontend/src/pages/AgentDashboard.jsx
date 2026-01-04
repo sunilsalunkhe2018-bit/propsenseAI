@@ -432,32 +432,87 @@ const AgentDashboard = () => {
                 {recentLeads.length > 0 ? (
                   <div className="space-y-3">
                     {recentLeads.slice(0, 5).map((lead) => (
-                      <div key={lead.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
-                        <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
-                          <span className="text-brand-600 font-medium">
-                            {lead.buyer?.name?.[0] || 'L'}
-                          </span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 truncate">
-                            {lead.buyer?.name || 'Unknown Lead'}
-                          </p>
-                          <p className="text-xs text-gray-500">
-                            Budget: AED {formatPrice(lead.buyer?.budget_max || 0)}
-                          </p>
+                      <Link 
+                        key={lead.id} 
+                        to="/lead-management"
+                        className="block p-3 rounded-lg hover:bg-gray-50 border border-gray-100 transition-colors"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-brand-600 font-medium">
+                              {lead.buyer?.name?.[0] || 'L'}
+                            </span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2">
+                              <p className="font-medium text-gray-900 truncate">
+                                {lead.buyer?.name || 'Unknown Lead'}
+                              </p>
+                              {lead.status === 'new' && (
+                                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-100 text-red-600 rounded">
+                                  NEW
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-gray-500 truncate">
+                              {lead.property_title || 'General inquiry'}
+                            </p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <span className={`px-1.5 py-0.5 text-[10px] rounded ${
+                                lead.source === 'property_inquiry' ? 'bg-blue-100 text-blue-600' :
+                                lead.source === 'quick_interest' ? 'bg-green-100 text-green-600' :
+                                'bg-gray-100 text-gray-600'
+                              }`}>
+                                {lead.source === 'property_inquiry' ? 'Inquiry' :
+                                 lead.source === 'quick_interest' ? 'Interested' :
+                                 lead.source?.replace('_', ' ') || 'Manual'}
+                              </span>
+                              {lead.buyer?.budget_max && (
+                                <span className="text-xs text-gray-500">
+                                  Budget: AED {formatPrice(lead.buyer.budget_max)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          {/* Quick Actions */}
+                          <div className="flex flex-col gap-1">
+                            {lead.buyer?.phone && (
+                              <a 
+                                href={`tel:${lead.buyer.phone}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="p-1.5 hover:bg-brand-100 rounded-full transition-colors"
+                                title="Call"
+                              >
+                                <Phone className="w-3.5 h-3.5 text-brand-500" />
+                              </a>
+                            )}
+                            {lead.buyer?.email && (
+                              <a 
+                                href={`mailto:${lead.buyer.email}`}
+                                onClick={(e) => e.stopPropagation()}
+                                className="p-1.5 hover:bg-brand-100 rounded-full transition-colors"
+                                title="Email"
+                              >
+                                <Mail className="w-3.5 h-3.5 text-brand-500" />
+                              </a>
+                            )}
+                          </div>
                         </div>
                         {lead.score && (
-                          <div className={`px-2 py-1 rounded-full text-xs font-medium ${getLeadScoreColor(lead.score.score)}`}>
-                            {lead.score.score}
+                          <div className={`mt-2 px-2 py-1 rounded text-xs font-medium inline-block ${getLeadScoreColor(lead.score.score || lead.score.total_score)}`}>
+                            Score: {lead.score.score || lead.score.total_score}
                           </div>
                         )}
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 ) : (
                   <div className="text-center py-4">
                     <Users className="w-8 h-8 text-gray-300 mx-auto mb-2" />
                     <p className="text-sm text-gray-500">No leads yet</p>
+                    <p className="text-xs text-gray-400 mt-1">
+                      Leads are auto-created when buyers express interest
+                    </p>
                   </div>
                 )}
               </CardContent>
