@@ -91,19 +91,31 @@ const Register = () => {
 
     setIsLoading(true);
 
-    // Prepare registration data
-    const registrationData = {
-      name,
-      email,
-      password,
-      role,
-      ...(role === 'agent' && {
-        agency_details: agencyDetails,
-        billing_contact: billingContact
-      })
-    };
-
-    const result = await register(registrationData);
+    // Prepare registration data - use FormData if agent with logo
+    let result;
+    if (role === 'agent' && companyLogo) {
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('email', email);
+      formData.append('password', password);
+      formData.append('role', role);
+      formData.append('agency_details', JSON.stringify(agencyDetails));
+      formData.append('billing_contact', JSON.stringify(billingContact));
+      formData.append('company_logo', companyLogo);
+      result = await register(formData, true); // true = isFormData
+    } else {
+      const registrationData = {
+        name,
+        email,
+        password,
+        role,
+        ...(role === 'agent' && {
+          agency_details: agencyDetails,
+          billing_contact: billingContact
+        })
+      };
+      result = await register(registrationData);
+    }
     
     if (result.success) {
       navigate('/');
