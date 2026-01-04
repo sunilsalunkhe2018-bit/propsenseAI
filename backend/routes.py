@@ -384,9 +384,10 @@ async def property_valuation(request: ValuationRequest):
 
 @router.post("/contact")
 async def contact_agent(request: ContactRequest):
-    """Send contact request to property agent"""
-    # In a real app, this would send an email to the agent
-    # For now, just return success
+    """Send contact request to property agent and auto-create lead"""
+    from uuid import uuid4
+    from datetime import timezone
+    from database import db
     
     if not ObjectId.is_valid(request.property_id):
         raise HTTPException(status_code=400, detail="Invalid property ID")
@@ -395,11 +396,177 @@ async def contact_agent(request: ContactRequest):
     if not property_data:
         raise HTTPException(status_code=404, detail="Property not found")
     
-    # Here you would send email to property_data["agent"]["email"]
+    # Get the agent/owner ID from the property
+    agent_id = property_data.get("owner_id") or property_data.get("agent_id")
+    
+    # Auto-create a lead for this inquiry
+    lead_id = str(uuid4())
+    lead_data = {
+        "id": lead_id,
+        "agent_id": agent_id,
+        "property_id": request.property_id,
+        "buyer": {
+            "name": request.name,
+            "email": request.email,
+            "phone": request.phone,
+        },
+        "source": "property_inquiry",
+        "status": "new",
+        "communications": [{
+            "id": str(uuid4()),
+            "lead_id": lead_id,
+            "type": "message",
+            "direction": "inbound",
+            "subject": "Property Inquiry",
+            "content": request.message or f"Interested in: {property_data.get('title', 'Property')}",
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }],
+        "engagements": [{
+            "property_id": request.property_id,
+            "engagement_type": "inquiry",
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }],
+        "notes": f"Auto-generated from property inquiry for: {property_data.get('title', 'Property')}",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "last_contact_at": datetime.now(timezone.utc).isoformat(),
+        "property_title": property_data.get("title"),
+        "property_image": property_data.get("images", [None])[0],
+        "property_price": property_data.get("price"),
+        "property_location": property_data.get("location", {}).get("area")
+    }
+    
+    # Only create lead if agent_id exists
+    if agent_id:
+        await db.leads.insert_one(lead_data)
     
     return {
         "message": "Contact request sent successfully",
-        "agent_email": property_data["agent"]["email"]
+        "agent_email": property_data["agent"]["email"],
+        "lead_created": agent_id is not None,
+        "lead_id": lead_id if agent_id else None
+    }
+
+
+@router.post("/express-interest")
+async def express_interest(
+    property_id: str,
+    request: Request
+):
+    """Quick express interest in a property - auto-creates lead"""
+    from uuid import uuid4
+    from datetime import timezone
+    from database import db
+    
+    if not ObjectId.is_valid(property_id):
+        raise HTTPException(status_code=400, detail="Invalid property ID")
+    
+    # Get current user
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Please login to express interest")
+    
+    property_data = await properties_collection.find_one({"_id": ObjectId(property_id)})
+    if not property_data:
+        raise HTTPException(status_code=404, detail="Property not found")
+    
+    # Get the agent/owner ID from the property
+    agent_id = property_data.get("owner_id") or property_data.get("agent_id")
+    
+    if not agent_id:
+        raise HTTPException(status_code=400, detail="Property has no assigned agent")
+    
+    # Check if lead already exists for this user + property combo
+    existing_lead = await db.leads.find_one({
+        "buyer.email": user.get("email"),
+        "property_id": property_id
+    })
+    
+    if existing_lead:
+        # Update engagement
+        await db.leads.update_one(
+            {"id": existing_lead["id"]},
+            {
+                "$push": {
+                    "engagements": {
+                        "property_id": property_id,
+                        "engagement_type": "save",
+                        "timestamp": datetime.now(timezone.utc).isoformat()
+                    }
+                },
+                "$set": {"updated_at": datetime.now(timezone.utc).isoformat()}
+            }
+        )
+        return {
+            "message": "Interest recorded",
+            "lead_id": existing_lead["id"],
+            "is_new": False
+        }
+    
+    # Create new lead
+    lead_id = str(uuid4())
+    lead_data = {
+        "id": lead_id,
+        "agent_id": agent_id,
+        "property_id": property_id,
+        "buyer": {
+            "name": user.get("name", ""),
+            "email": user.get("email", ""),
+            "phone": user.get("phone", ""),
+        },
+        "source": "quick_interest",
+        "status": "new",
+        "communications": [],
+        "engagements": [{
+            "property_id": property_id,
+            "engagement_type": "save",
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        }],
+        "notes": f"Expressed interest in: {property_data.get('title', 'Property')}",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat(),
+        "last_contact_at": None,
+        "property_title": property_data.get("title"),
+        "property_image": property_data.get("images", [None])[0],
+        "property_price": property_data.get("price"),
+        "property_location": property_data.get("location", {}).get("area")
+    }
+    
+    await db.leads.insert_one(lead_data)
+    
+    return {
+        "message": "Interest expressed successfully! The agent will contact you.",
+        "lead_id": lead_id,
+        "is_new": True
+    }
+
+
+@router.get("/leads/notifications")
+async def get_lead_notifications(request: Request):
+    """Get lead notifications for current user (agent/seller)"""
+    from database import db
+    
+    user = await get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    user_id = user.get("user_id") or user.get("id")
+    
+    # Get count of new leads (not contacted yet)
+    new_leads_count = await db.leads.count_documents({
+        "agent_id": user_id,
+        "status": "new"
+    })
+    
+    # Get recent leads (last 5)
+    recent_leads = await db.leads.find(
+        {"agent_id": user_id},
+        {"_id": 0, "id": 1, "buyer": 1, "source": 1, "status": 1, "property_title": 1, "created_at": 1}
+    ).sort("created_at", -1).limit(5).to_list(5)
+    
+    return {
+        "new_leads_count": new_leads_count,
+        "recent_leads": recent_leads
     }
 
 
