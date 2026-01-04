@@ -209,13 +209,13 @@ async def create_property(
     property_doc = {
         "title": title,
         "description": description,
-        "price": price,
+        "price": price_int,
         "currency": "AED",
         "type": type,
         "property_type": property_type,
-        "bedrooms": bedrooms,
-        "bathrooms": bathrooms,
-        "area": area,
+        "bedrooms": bedrooms_int,
+        "bathrooms": bathrooms_int,
+        "area": area_int,
         "location": {
             "city": city,
             "area": area_location,
@@ -228,7 +228,7 @@ async def create_property(
             "phone": agent_phone,
             "email": agent_email
         },
-        "featured": featured,
+        "featured": featured_bool,
         "verified": user["role"] == UserRole.ADMIN.value,
         "status": initial_status,
         "listed_by": user["user_id"],
