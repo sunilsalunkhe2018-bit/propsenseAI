@@ -186,8 +186,8 @@ async def create_property(
             with file_path.open("wb") as buffer:
                 shutil.copyfileobj(image.file, buffer)
             
-            # Store relative URL
-            image_urls.append(f"/uploads/properties/{filename}")
+            # Store relative URL with /api prefix for Kubernetes ingress routing
+            image_urls.append(f"/api/uploads/properties/{filename}")
     
     # Determine initial status based on role
     # Admin listings are auto-approved, others need approval

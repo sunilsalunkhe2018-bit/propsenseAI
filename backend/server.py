@@ -57,10 +57,10 @@ app.include_router(api_router)
 # Include external Lead Scoring API (separate prefix, not under /api)
 app.include_router(lead_api_routes)
 
-# Serve static files (uploaded images)
+# Serve static files (uploaded images) - use /api/uploads for Kubernetes ingress routing
 uploads_dir = Path("/app/backend/uploads")
 uploads_dir.mkdir(parents=True, exist_ok=True)
-app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
+app.mount("/api/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
 # CORS middleware
 # When credentials are included, we cannot use wildcard origin
