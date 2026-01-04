@@ -300,10 +300,10 @@ const AgentDashboard = () => {
                   <CardTitle>My Listings</CardTitle>
                   <CardDescription>Your recent property listings</CardDescription>
                 </div>
-                <Link to="/property-management">
+                <Link to="/list-property">
                   <Button variant="outline" size="sm">
-                    View All
-                    <ArrowRight className="w-4 h-4 ml-2" />
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add New
                   </Button>
                 </Link>
               </CardHeader>
@@ -311,17 +311,19 @@ const AgentDashboard = () => {
                 {recentProperties.length > 0 ? (
                   <div className="space-y-4">
                     {recentProperties.map((property) => (
-                      <Link 
+                      <div 
                         key={property._id} 
-                        to={`/property/${property._id}`}
-                        className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                        className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-100"
                       >
-                        <img
-                          src={getImageUrl(property.images?.[0])}
-                          alt={property.title}
-                          className="w-20 h-16 object-cover rounded-lg"
-                        />
-                        <div className="flex-1 min-w-0">
+                        <Link to={`/property/${property._id}`} className="flex-shrink-0">
+                          <img
+                            src={getImageUrl(property.images?.[0]) || '/placeholder-property.jpg'}
+                            alt={property.title}
+                            className="w-20 h-16 object-cover rounded-lg"
+                            onError={(e) => { e.target.src = 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=100'; }}
+                          />
+                        </Link>
+                        <Link to={`/property/${property._id}`} className="flex-1 min-w-0">
                           <h4 className="font-medium text-gray-900 truncate">{property.title}</h4>
                           <div className="flex items-center gap-2 text-sm text-gray-500">
                             <MapPin className="w-3 h-3" />
@@ -331,7 +333,7 @@ const AgentDashboard = () => {
                             AED {formatPrice(property.price)}
                             {property.type === 'rent' && <span className="text-gray-400 font-normal">/yr</span>}
                           </p>
-                        </div>
+                        </Link>
                         <div className="flex flex-col items-end gap-2">
                           <Badge className={getStatusColor(property.status)}>
                             {property.status || 'Active'}
@@ -340,7 +342,59 @@ const AgentDashboard = () => {
                             {property.type === 'sale' ? 'For Sale' : 'For Rent'}
                           </Badge>
                         </div>
-                      </Link>
+                        {/* Status Actions */}
+                        <div className="relative">
+                          <button 
+                            onClick={(e) => {
+                              e.preventDefault();
+                              setStatusMenuOpen(statusMenuOpen === property._id ? null : property._id);
+                            }}
+                            className="p-2 hover:bg-gray-100 rounded-full"
+                          >
+                            <MoreVertical className="w-4 h-4 text-gray-500" />
+                          </button>
+                          {statusMenuOpen === property._id && (
+                            <div className="absolute right-0 top-10 bg-white border rounded-lg shadow-lg z-10 py-1 w-40">
+                              {property.status !== 'approved' && (
+                                <button
+                                  onClick={() => updatePropertyStatus(property._id, 'approved')}
+                                  className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                                >
+                                  <CheckCircle className="w-4 h-4 text-green-500" />
+                                  Set Active
+                                </button>
+                              )}
+                              {property.type === 'sale' && property.status !== 'sold' && (
+                                <button
+                                  onClick={() => updatePropertyStatus(property._id, 'sold')}
+                                  className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                                >
+                                  <Check className="w-4 h-4 text-blue-500" />
+                                  Mark as Sold
+                                </button>
+                              )}
+                              {property.type === 'rent' && property.status !== 'rented' && (
+                                <button
+                                  onClick={() => updatePropertyStatus(property._id, 'rented')}
+                                  className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                                >
+                                  <Check className="w-4 h-4 text-purple-500" />
+                                  Mark as Rented
+                                </button>
+                              )}
+                              {property.status !== 'inactive' && (
+                                <button
+                                  onClick={() => updatePropertyStatus(property._id, 'inactive')}
+                                  className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+                                >
+                                  <X className="w-4 h-4 text-gray-500" />
+                                  Set Inactive
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 ) : (
