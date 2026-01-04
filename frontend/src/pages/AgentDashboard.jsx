@@ -21,13 +21,17 @@ import {
   MapPin,
   BarChart3,
   PieChart,
-  Activity
+  Activity,
+  MoreVertical,
+  Check,
+  X
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { useAuth } from '../context/AuthContext';
 import { getImageUrl, formatPrice } from '../utils/helpers';
+import { toast } from '../hooks/use-toast';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
