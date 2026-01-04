@@ -228,6 +228,18 @@ backend:
         agent: "testing"
         comment: "✅ TESTED: POST /api/chat/appointment endpoint working correctly. Successfully schedules appointments with valid property_id, name, phone, date, time. Properly validates required fields and rejects invalid property IDs. Returns appointment details with agent contact information."
 
+  - task: "Property Listing Flow - Virtual Tour Step"
+    implemented: true
+    working: false
+    file: "frontend/src/pages/ListProperty.jsx"
+    stuck_count: 1
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: false
+        agent: "testing"
+        comment: "❌ CRITICAL: Property listing flow fails at Step 4 (Virtual Tour). Backend logs show '422 Unprocessable Entity' errors when submitting property via POST /api/properties. User reports 'field required' error when trying to skip virtual tour or publish with virtual tour. Frontend form validation appears complete but backend validation is rejecting submissions. Authentication session persistence issues also prevent access to /list-property (redirects to login). This blocks core property listing functionality."
+
 frontend:
   - task: "Property Management Dashboard Page"
     implemented: true
