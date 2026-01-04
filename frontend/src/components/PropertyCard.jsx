@@ -1,13 +1,20 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Heart, Bed, Bath, Maximize, MapPin, CheckCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, Bed, Bath, Maximize, MapPin, CheckCircle, Hand, Loader2 } from 'lucide-react';
 import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
+import { Button } from './ui/button';
 import { toast } from '../hooks/use-toast';
 import { getImageUrl, formatPrice } from '../utils/helpers';
+import { useAuth } from '../context/AuthContext';
+import api from '../utils/api';
 
 const PropertyCard = ({ property }) => {
   const [isFavorite, setIsFavorite] = useState(false);
+  const [isInterested, setIsInterested] = useState(false);
+  const [loadingInterest, setLoadingInterest] = useState(false);
+  const { user, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
 
   const handleFavorite = (e) => {
     e.preventDefault();
@@ -17,6 +24,42 @@ const PropertyCard = ({ property }) => {
       title: isFavorite ? 'Removed from favorites' : 'Added to favorites',
       description: property.title,
     });
+  };
+
+  const handleExpressInterest = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    if (!isAuthenticated) {
+      toast({
+        title: 'Please sign in',
+        description: 'You need to be logged in to express interest',
+        variant: 'destructive'
+      });
+      navigate('/login');
+      return;
+    }
+    
+    setLoadingInterest(true);
+    try {
+      const response = await api.post(`/express-interest?property_id=${property._id}`);
+      setIsInterested(true);
+      toast({
+        title: response.data.is_new ? 'Interest Expressed!' : 'Already Interested',
+        description: response.data.is_new 
+          ? 'The agent will contact you soon.' 
+          : 'Your interest was recorded earlier.',
+      });
+    } catch (error) {
+      console.error('Error expressing interest:', error);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to express interest',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoadingInterest(false);
+    }
   };
 
   return (
