@@ -158,6 +158,17 @@ const Navbar = () => {
                       
                       {canListProperty() && (
                         <Link
+                          to="/agent-dashboard"
+                          onClick={() => setUserMenuOpen(false)}
+                          className="block px-4 py-2 text-sm text-brand-600 hover:bg-brand-50 font-medium"
+                        >
+                          <BarChart3 className="w-4 h-4 inline mr-2" />
+                          My Dashboard
+                        </Link>
+                      )}
+                      
+                      {canListProperty() && (
+                        <Link
                           to="/property-management"
                           onClick={() => setUserMenuOpen(false)}
                           className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
