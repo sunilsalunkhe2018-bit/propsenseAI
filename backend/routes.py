@@ -396,8 +396,8 @@ async def contact_agent(request: ContactRequest):
     if not property_data:
         raise HTTPException(status_code=404, detail="Property not found")
     
-    # Get the agent/owner ID from the property
-    agent_id = property_data.get("owner_id") or property_data.get("agent_id")
+    # Get the agent/owner ID from the property - check multiple possible field names
+    agent_id = property_data.get("owner_id") or property_data.get("agent_id") or property_data.get("listed_by")
     
     # Auto-create a lead for this inquiry
     lead_id = str(uuid4())
