@@ -14,6 +14,7 @@ from social_routes import router as social_routes
 from tenant_routes import router as tenant_routes
 from lead_routes import router as lead_routes
 from lead_api_routes import router as lead_api_routes
+from agent_routes import router as agent_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
