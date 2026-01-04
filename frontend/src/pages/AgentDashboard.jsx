@@ -1,0 +1,454 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Building2,
+  Home,
+  Users,
+  TrendingUp,
+  DollarSign,
+  Eye,
+  MessageSquare,
+  Calendar,
+  Plus,
+  ArrowRight,
+  Target,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  Briefcase,
+  Phone,
+  Mail,
+  MapPin,
+  BarChart3,
+  PieChart,
+  Activity
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
+import { Button } from '../components/ui/button';
+import { Badge } from '../components/ui/badge';
+import { useAuth } from '../context/AuthContext';
+import { getImageUrl, formatPrice } from '../utils/helpers';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
+const AgentDashboard = () => {
+  const { user } = useAuth();
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [recentProperties, setRecentProperties] = useState([]);
+  const [recentLeads, setRecentLeads] = useState([]);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/agent/dashboard`, {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setDashboardData(data);
+        setRecentProperties(data.recent_properties || []);
+        setRecentLeads(data.recent_leads || []);
+      }
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const stats = dashboardData?.stats || {
+    total_properties: 0,
+    for_sale: 0,
+    for_rent: 0,
+    sold: 0,
+    rented: 0,
+    pending_approval: 0,
+    total_leads: 0,
+    new_leads: 0,
+    total_views: 0,
+    total_inquiries: 0,
+    this_month_revenue: 0
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'approved': return 'bg-green-100 text-green-700';
+      case 'pending': return 'bg-yellow-100 text-yellow-700';
+      case 'sold': return 'bg-blue-100 text-blue-700';
+      case 'rented': return 'bg-purple-100 text-purple-700';
+      default: return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const getLeadScoreColor = (score) => {
+    if (score >= 80) return 'text-green-600 bg-green-50';
+    if (score >= 60) return 'text-yellow-600 bg-yellow-50';
+    return 'text-red-600 bg-red-50';
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-brand-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+          <p className="text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <div className="bg-gradient-to-r from-brand-600 to-brand-400 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              {user?.agency_details?.company_logo ? (
+                <img 
+                  src={getImageUrl(user.agency_details.company_logo)} 
+                  alt="Agency Logo" 
+                  className="w-16 h-16 rounded-lg object-contain bg-white p-1"
+                />
+              ) : (
+                <div className="w-16 h-16 bg-white/20 rounded-lg flex items-center justify-center">
+                  <Briefcase className="w-8 h-8" />
+                </div>
+              )}
+              <div>
+                <h1 className="text-2xl font-bold">
+                  Welcome back, {user?.name}!
+                </h1>
+                <p className="text-brand-100">
+                  {user?.agency_details?.agency_name || 'Agent Dashboard'}
+                </p>
+              </div>
+            </div>
+            <Link to="/list-property">
+              <Button className="bg-white text-brand-600 hover:bg-brand-50">
+                <Plus className="w-4 h-4 mr-2" />
+                Add New Listing
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
+          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <Building2 className="w-8 h-8 opacity-80" />
+                <span className="text-3xl font-bold">{stats.total_properties}</span>
+              </div>
+              <p className="text-sm text-blue-100 mt-2">Total Listings</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-emerald-500 to-emerald-600 text-white">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <Home className="w-8 h-8 opacity-80" />
+                <span className="text-3xl font-bold">{stats.for_sale}</span>
+              </div>
+              <p className="text-sm text-emerald-100 mt-2">For Sale</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <Building2 className="w-8 h-8 opacity-80" />
+                <span className="text-3xl font-bold">{stats.for_rent}</span>
+              </div>
+              <p className="text-sm text-purple-100 mt-2">For Rent</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-teal-500 to-teal-600 text-white">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <CheckCircle className="w-8 h-8 opacity-80" />
+                <span className="text-3xl font-bold">{stats.sold}</span>
+              </div>
+              <p className="text-sm text-teal-100 mt-2">Sold</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <Users className="w-8 h-8 opacity-80" />
+                <span className="text-3xl font-bold">{stats.total_leads}</span>
+              </div>
+              <p className="text-sm text-orange-100 mt-2">Total Leads</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-pink-500 to-pink-600 text-white">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between">
+                <Eye className="w-8 h-8 opacity-80" />
+                <span className="text-3xl font-bold">{stats.total_views}</span>
+              </div>
+              <p className="text-sm text-pink-100 mt-2">Total Views</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Secondary Stats Row */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <Clock className="w-6 h-6 text-yellow-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{stats.pending_approval}</p>
+                <p className="text-sm text-gray-500">Pending Approval</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                <Target className="w-6 h-6 text-green-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{stats.new_leads}</p>
+                <p className="text-sm text-gray-500">New Leads</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                <MessageSquare className="w-6 h-6 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{stats.total_inquiries}</p>
+                <p className="text-sm text-gray-500">Inquiries</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-4 flex items-center gap-4">
+              <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                <Building2 className="w-6 h-6 text-purple-600" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-gray-900">{stats.rented}</p>
+                <p className="text-sm text-gray-500">Rented Out</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Recent Properties */}
+          <div className="lg:col-span-2">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle>My Listings</CardTitle>
+                  <CardDescription>Your recent property listings</CardDescription>
+                </div>
+                <Link to="/property-management">
+                  <Button variant="outline" size="sm">
+                    View All
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </CardHeader>
+              <CardContent>
+                {recentProperties.length > 0 ? (
+                  <div className="space-y-4">
+                    {recentProperties.map((property) => (
+                      <Link 
+                        key={property._id} 
+                        to={`/property/${property._id}`}
+                        className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-50 transition-colors"
+                      >
+                        <img
+                          src={getImageUrl(property.images?.[0])}
+                          alt={property.title}
+                          className="w-20 h-16 object-cover rounded-lg"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-gray-900 truncate">{property.title}</h4>
+                          <div className="flex items-center gap-2 text-sm text-gray-500">
+                            <MapPin className="w-3 h-3" />
+                            {property.location?.area}, {property.location?.city}
+                          </div>
+                          <p className="text-brand-600 font-semibold">
+                            AED {formatPrice(property.price)}
+                            {property.type === 'rent' && <span className="text-gray-400 font-normal">/yr</span>}
+                          </p>
+                        </div>
+                        <div className="flex flex-col items-end gap-2">
+                          <Badge className={getStatusColor(property.status)}>
+                            {property.status || 'Active'}
+                          </Badge>
+                          <Badge variant="outline">
+                            {property.type === 'sale' ? 'For Sale' : 'For Rent'}
+                          </Badge>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-gray-500 mb-4">No properties listed yet</p>
+                    <Link to="/list-property">
+                      <Button className="bg-brand-500 hover:bg-brand-600">
+                        <Plus className="w-4 h-4 mr-2" />
+                        Add Your First Listing
+                      </Button>
+                    </Link>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Recent Leads */}
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-lg">Recent Leads</CardTitle>
+                  <CardDescription>Latest buyer inquiries</CardDescription>
+                </div>
+                <Link to="/lead-management">
+                  <Button variant="ghost" size="sm">
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              </CardHeader>
+              <CardContent>
+                {recentLeads.length > 0 ? (
+                  <div className="space-y-3">
+                    {recentLeads.slice(0, 5).map((lead) => (
+                      <div key={lead.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
+                        <div className="w-10 h-10 bg-brand-100 rounded-full flex items-center justify-center">
+                          <span className="text-brand-600 font-medium">
+                            {lead.buyer?.name?.[0] || 'L'}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-gray-900 truncate">
+                            {lead.buyer?.name || 'Unknown Lead'}
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Budget: AED {formatPrice(lead.buyer?.budget_max || 0)}
+                          </p>
+                        </div>
+                        {lead.score && (
+                          <div className={`px-2 py-1 rounded-full text-xs font-medium ${getLeadScoreColor(lead.score.score)}`}>
+                            {lead.score.score}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-4">
+                    <Users className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                    <p className="text-sm text-gray-500">No leads yet</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Quick Actions */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Quick Actions</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Link to="/list-property" className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Plus className="w-4 h-4 mr-2" />
+                    Add New Property
+                  </Button>
+                </Link>
+                <Link to="/lead-management" className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Target className="w-4 h-4 mr-2" />
+                    Manage Leads
+                  </Button>
+                </Link>
+                <Link to="/property-management" className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    <Building2 className="w-4 h-4 mr-2" />
+                    Property Management
+                  </Button>
+                </Link>
+                <Link to="/ai-insights" className="block">
+                  <Button variant="outline" className="w-full justify-start">
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    Market Insights
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+
+            {/* Agency Info */}
+            {user?.agency_details && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Agency Info</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex items-start gap-3">
+                    <Building2 className="w-4 h-4 text-gray-400 mt-1" />
+                    <div>
+                      <p className="font-medium text-gray-900">{user.agency_details.agency_name}</p>
+                      {user.agency_details.agency_license && (
+                        <p className="text-xs text-gray-500">License: {user.agency_details.agency_license}</p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-gray-400 mt-1" />
+                    <p className="text-sm text-gray-600">
+                      {user.agency_details.registered_address}, {user.agency_details.city}
+                    </p>
+                  </div>
+                  {user.billing_contact && (
+                    <>
+                      <div className="border-t pt-3 mt-3">
+                        <p className="text-xs font-medium text-gray-500 mb-2">Billing Contact</p>
+                        <div className="flex items-center gap-2 text-sm">
+                          <Mail className="w-3 h-3 text-gray-400" />
+                          <span className="text-gray-600">{user.billing_contact.email}</span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm mt-1">
+                          <Phone className="w-3 h-3 text-gray-400" />
+                          <span className="text-gray-600">{user.billing_contact.phone}</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AgentDashboard;
