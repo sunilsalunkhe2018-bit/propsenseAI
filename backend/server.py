@@ -52,6 +52,9 @@ api_router.include_router(tenant_routes)
 # Include lead management routes
 api_router.include_router(lead_routes)
 
+# Include agent dashboard routes
+api_router.include_router(agent_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
 
