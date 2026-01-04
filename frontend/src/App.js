@@ -61,7 +61,7 @@ function AppRouter() {
       <Navbar />
       <Routes>
         {/* Public routes */}
-        <Route path="/" element={<Home />} />
+        <Route path="/" element={<HomeWithRedirect />} />
         <Route path="/properties" element={<Properties />} />
         <Route path="/property/:id" element={<PropertyDetail />} />
         <Route path="/login" element={<Login />} />
@@ -99,6 +99,13 @@ function AppRouter() {
         <Route path="/ai-comparison" element={
           <ProtectedRoute>
             <AIComparison />
+          </ProtectedRoute>
+        } />
+        
+        {/* Agent Dashboard - requires agent/seller role */}
+        <Route path="/agent-dashboard" element={
+          <ProtectedRoute roles={['seller', 'agent', 'admin']}>
+            <AgentDashboard />
           </ProtectedRoute>
         } />
         
