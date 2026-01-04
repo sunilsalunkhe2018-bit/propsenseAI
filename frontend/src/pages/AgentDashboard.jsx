@@ -41,6 +41,7 @@ const AgentDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [recentProperties, setRecentProperties] = useState([]);
   const [recentLeads, setRecentLeads] = useState([]);
+  const [statusMenuOpen, setStatusMenuOpen] = useState(null);
 
   useEffect(() => {
     fetchDashboardData();
@@ -62,6 +63,39 @@ const AgentDashboard = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const updatePropertyStatus = async (propertyId, newStatus) => {
+    try {
+      const response = await fetch(`${API_URL}/api/agent/properties/${propertyId}/status?status=${newStatus}`, {
+        method: 'PUT',
+        credentials: 'include'
+      });
+      
+      if (response.ok) {
+        toast({
+          title: 'Status Updated',
+          description: `Property status changed to ${newStatus}`,
+        });
+        // Refresh dashboard data
+        fetchDashboardData();
+      } else {
+        const error = await response.json();
+        toast({
+          title: 'Error',
+          description: error.detail || 'Failed to update status',
+          variant: 'destructive'
+        });
+      }
+    } catch (error) {
+      console.error('Error updating property status:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update property status',
+        variant: 'destructive'
+      });
+    }
+    setStatusMenuOpen(null);
   };
 
   const stats = dashboardData?.stats || {
