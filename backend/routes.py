@@ -135,12 +135,12 @@ async def create_property(
     request: Request,
     title: str = Form(...),
     description: str = Form(...),
-    price: int = Form(...),
+    price: str = Form(...),
     type: str = Form(...),
     property_type: str = Form(...),
-    bedrooms: int = Form(...),
-    bathrooms: int = Form(...),
-    area: int = Form(...),
+    bedrooms: str = Form(...),
+    bathrooms: str = Form(...),
+    area: str = Form(...),
     city: str = Form(...),
     area_location: str = Form(...),
     address: str = Form(""),
@@ -148,11 +148,23 @@ async def create_property(
     agent_name: str = Form(...),
     agent_phone: str = Form(...),
     agent_email: str = Form(...),
-    featured: bool = Form(False),
+    featured: str = Form("false"),
     images: List[UploadFile] = File([])
 ):
     """Create a new property with image upload (requires Seller/Agent/Admin role)"""
     import json
+    
+    # Parse numeric fields (accept strings from form data)
+    try:
+        price_int = int(price)
+        bedrooms_int = int(bedrooms)
+        bathrooms_int = int(bathrooms)
+        area_int = int(area)
+    except (ValueError, TypeError) as e:
+        raise HTTPException(status_code=422, detail=f"Invalid numeric field: {str(e)}")
+    
+    # Parse featured as boolean
+    featured_bool = featured.lower() in ('true', '1', 'yes')
     
     # Check authentication
     user = await get_current_user(request)
