@@ -470,8 +470,8 @@ async def express_interest(
     if not property_data:
         raise HTTPException(status_code=404, detail="Property not found")
     
-    # Get the agent/owner ID from the property
-    agent_id = property_data.get("owner_id") or property_data.get("agent_id")
+    # Get the agent/owner ID from the property - check multiple possible field names
+    agent_id = property_data.get("owner_id") or property_data.get("agent_id") or property_data.get("listed_by")
     
     if not agent_id:
         raise HTTPException(status_code=400, detail="Property has no assigned agent")
