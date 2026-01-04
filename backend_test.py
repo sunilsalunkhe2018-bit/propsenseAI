@@ -39,17 +39,15 @@ class LeadManagementTester:
         self.session_id = str(uuid.uuid4())
         self.auth_tokens = {}  # Store auth tokens for different users
         self.test_lead_id = None
-        self.test_property_id = None
+        self.test_property_id = TEST_PROPERTY_ID
         self.seller_user_id = None
         self.test_results = {
             'health_check': {'status': 'pending', 'details': []},
             'authentication': {'status': 'pending', 'details': []},
-            'create_lead': {'status': 'pending', 'details': []},
-            'get_leads': {'status': 'pending', 'details': []},
-            'add_communication': {'status': 'pending', 'details': []},
-            'score_lead': {'status': 'pending', 'details': []},
-            'dashboard_stats': {'status': 'pending', 'details': []},
-            'external_health_check': {'status': 'pending', 'details': []},
+            'express_interest_auth': {'status': 'pending', 'details': []},
+            'express_interest_unauth': {'status': 'pending', 'details': []},
+            'lead_notifications': {'status': 'pending', 'details': []},
+            'contact_agent': {'status': 'pending', 'details': []},
             'overall': {'passed': 0, 'failed': 0, 'errors': []}
         }
         
