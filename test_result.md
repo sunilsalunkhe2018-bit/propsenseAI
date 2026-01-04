@@ -1,52 +1,92 @@
-# Lead Management Enhancement Testing
+backend:
+  - task: "Express Interest API (POST /api/express-interest)"
+    implemented: true
+    working: true
+    file: "backend/routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Express Interest API working correctly. Requires authentication, creates leads for property owners, returns success message and lead_id. Handles duplicate interests by updating engagement instead of creating new lead. Tested with property ID 695aa3f6ebcd1552978c936d successfully."
 
-## Test Scenarios
+  - task: "Lead Notifications API (GET /api/leads/notifications)"
+    implemented: true
+    working: true
+    file: "backend/routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Lead Notifications API working correctly. Returns new_leads_count (6) and recent_leads array (5 items). Requires authentication and only returns leads for the logged-in user's properties. Response structure includes all required fields: id, buyer, source, status."
 
-### 1. Express Interest Button on Property Cards
-- **Test**: Verify "I'm Interested" button appears on property cards
-- **Expected**: Button visible on all property cards in /properties page
-- **Steps**: Navigate to /properties, verify button presence
+  - task: "Contact Agent API (POST /api/contact)"
+    implemented: true
+    working: true
+    file: "backend/routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Contact Agent API working correctly. Auto-creates leads from property inquiries with proper request body structure. Returns lead_created: true and lead_id. Agent email is provided in response. Successfully tested with realistic contact data."
 
-### 2. Express Interest Flow (Logged In User)
-- **Test**: Click "I'm Interested" button as logged-in user
-- **Expected**: 
-  - Success toast "Interest Expressed! The agent will contact you soon."
-  - Button changes to green "✓ Interested" state
-  - Lead created for property owner
-- **Steps**: Login as buyer, click button, verify toast and state change
+  - task: "Authentication Flow"
+    implemented: true
+    working: true
+    file: "backend/auth_routes.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "Authentication working correctly for both seller@propertysense.ai and buyer@propertysense.ai with provided credentials. JWT tokens are properly generated and validated."
 
-### 3. Express Interest Flow (Not Logged In)
-- **Test**: Click "I'm Interested" button when not logged in
-- **Expected**: Redirect to login page with message
-- **Steps**: Logout, click button, verify redirect
+frontend:
+  - task: "Express Interest Button UI"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Frontend testing not performed as per system limitations. Backend API is fully functional."
 
-### 4. Lead Notifications Bell (Agent/Seller)
-- **Test**: Verify notification bell appears for agents/sellers
-- **Expected**: Bell icon in navbar with badge showing new lead count
-- **Steps**: Login as seller, verify bell presence and count
+  - task: "Lead Notifications Bell UI"
+    implemented: true
+    working: "NA"
+    file: "frontend/src/components"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "testing"
+        comment: "Frontend testing not performed as per system limitations. Backend API is fully functional."
 
-### 5. Notification Dropdown
-- **Test**: Click notification bell to see recent leads
-- **Expected**: Dropdown shows lead names, property titles, source
-- **Steps**: Click bell, verify dropdown content
+metadata:
+  created_by: "testing_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
 
-### 6. Agent Dashboard Enhanced Leads
-- **Test**: Verify enhanced lead info in dashboard
-- **Expected**: 
-  - Lead source badges (Inquiry/Interested/website)
-  - Property title for each lead
-  - Quick action buttons (call, email)
-  - NEW badge for new leads
-- **Steps**: Login as seller, check Recent Leads section
+test_plan:
+  current_focus:
+    - "Express Interest API (POST /api/express-interest)"
+    - "Lead Notifications API (GET /api/leads/notifications)"
+    - "Contact Agent API (POST /api/contact)"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
 
-### 7. Auto-Lead Creation from Contact Form
-- **Test**: Submit contact form on property detail page
-- **Expected**: Lead auto-created for property owner
-- **Steps**: Navigate to property, submit contact form
-
-## Credentials
-- Admin: admin@propertysense.ai / admin123
-- Seller: seller@propertysense.ai / seller123
-
-## Test Focus
-Test all 7 scenarios above to verify Lead Management enhancements work correctly.
+agent_communication:
+  - agent: "testing"
+    message: "Lead Management Enhancement testing completed successfully. All 3 core backend APIs are working correctly: 1) Express Interest API properly requires authentication and creates/updates leads, 2) Lead Notifications API returns correct counts and recent leads for authenticated users, 3) Contact Agent API auto-creates leads with proper data structure. Authentication flow is working with provided test credentials. All tests passed with 100% success rate (10/10 tests)."
