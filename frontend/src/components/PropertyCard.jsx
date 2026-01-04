@@ -74,15 +74,42 @@ const PropertyCard = ({ property }) => {
           />
           
           {/* Favorite Button */}
+          <div className="absolute top-3 right-3 flex gap-2">
+            <button
+              onClick={handleFavorite}
+              className="p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition-colors"
+            >
+              <Heart
+                className={`w-5 h-5 ${
+                  isFavorite ? 'fill-red-500 text-red-500' : 'text-gray-600'
+                }`}
+              />
+            </button>
+          </div>
+
+          {/* I'm Interested Button */}
           <button
-            onClick={handleFavorite}
-            className="absolute top-3 right-3 p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition-colors"
+            onClick={handleExpressInterest}
+            disabled={loadingInterest || isInterested}
+            className={`absolute bottom-3 right-3 px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 text-sm font-medium transition-all ${
+              isInterested 
+                ? 'bg-green-500 text-white cursor-default'
+                : 'bg-white text-brand-600 hover:bg-brand-50 hover:scale-105'
+            }`}
           >
-            <Heart
-              className={`w-5 h-5 ${
-                isFavorite ? 'fill-red-500 text-red-500' : 'text-gray-600'
-              }`}
-            />
+            {loadingInterest ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : isInterested ? (
+              <>
+                <CheckCircle className="w-4 h-4" />
+                Interested
+              </>
+            ) : (
+              <>
+                <Hand className="w-4 h-4" />
+                I'm Interested
+              </>
+            )}
           </button>
 
           {/* Badges */}
