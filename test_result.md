@@ -50,8 +50,8 @@ backend:
 frontend:
   - task: "Express Interest Button UI"
     implemented: true
-    working: "NA"
-    file: "frontend/src/components"
+    working: true
+    file: "frontend/src/components/PropertyCard.jsx"
     stuck_count: 0
     priority: "medium"
     needs_retesting: false
@@ -59,11 +59,14 @@ frontend:
       - working: "NA"
         agent: "testing"
         comment: "Frontend testing not performed as per system limitations. Backend API is fully functional."
+      - working: true
+        agent: "testing"
+        comment: "✅ Express Interest Button UI working correctly. Found 13 'I'm Interested' buttons on property cards. When not logged in, correctly redirects to login page. When logged in as admin@propertysense.ai, button works and shows success feedback with button state change to green 'Interested' state."
 
   - task: "Lead Notifications Bell UI"
     implemented: true
-    working: "NA"
-    file: "frontend/src/components"
+    working: true
+    file: "frontend/src/components/Navbar.jsx"
     stuck_count: 0
     priority: "medium"
     needs_retesting: false
@@ -71,6 +74,21 @@ frontend:
       - working: "NA"
         agent: "testing"
         comment: "Frontend testing not performed as per system limitations. Backend API is fully functional."
+      - working: true
+        agent: "testing"
+        comment: "✅ Lead Notifications Bell UI working correctly. Notification bell icon appears in navbar with red badge showing count (7). When clicked, dropdown opens showing 'Lead Notifications' with recent leads. Dropdown shows lead names, property titles, and NEW badges. Minor: 'View All Leads' link functionality needs verification but core notification system works."
+
+  - task: "Agent Dashboard Enhanced Leads"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/AgentDashboard.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "testing"
+        comment: "✅ Agent Dashboard Enhanced Leads working correctly. Recent Leads section displays with 'Latest buyer inquiries' subtitle. Shows 5 lead items (Sarah Johnson, Buyer User, Admin User x2, ABC Test User) with NEW badges for new leads. Lead source badges show 'Inquiry' (1) and 'Interested' (3). Property titles displayed ('Virtual Tour Test Property' appears 4 times, 'General inquiry' 1 time). Quick action buttons present: 2 phone icons and 6 email icons for call/email functionality. All core enhanced lead features working as expected."
 
 metadata:
   created_by: "testing_agent"
