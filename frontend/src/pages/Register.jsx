@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Lock, Eye, EyeOff, Loader2, Building2, Users, Briefcase, MapPin, Phone, FileText } from 'lucide-react';
+import { User, Mail, Lock, Eye, EyeOff, Loader2, Building2, Users, Briefcase, MapPin, Phone, FileText, Upload, X, Image } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '../components/ui/card';
@@ -29,6 +29,8 @@ const Register = () => {
     email: '',
     phone: ''
   });
+  const [companyLogo, setCompanyLogo] = useState(null);
+  const [logoPreview, setLogoPreview] = useState(null);
   
   const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
@@ -38,6 +40,28 @@ const Register = () => {
     { id: 'seller', label: 'Seller', icon: Building2, description: 'List your properties for sale' },
     { id: 'agent', label: 'Agent', icon: Briefcase, description: 'Real estate professional' },
   ];
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        setError('Logo file size must be less than 2MB');
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        setError('Please upload an image file');
+        return;
+      }
+      setCompanyLogo(file);
+      setLogoPreview(URL.createObjectURL(file));
+      setError('');
+    }
+  };
+
+  const removeLogo = () => {
+    setCompanyLogo(null);
+    setLogoPreview(null);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
