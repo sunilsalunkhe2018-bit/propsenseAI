@@ -107,7 +107,7 @@ const PropertyCard = ({ property }) => {
             ) : (
               <>
                 <Hand className="w-4 h-4" />
-                I'm Interested
+                I&apos;m Interested
               </>
             )}
           </button>
