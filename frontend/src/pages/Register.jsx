@@ -248,6 +248,51 @@ const Register = () => {
                   <Building2 className="w-5 h-5" />
                   <h3 className="font-semibold">Agency Details</h3>
                 </div>
+
+                {/* Company Logo Upload */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">Company Logo</label>
+                  <div className="flex items-center gap-4">
+                    {logoPreview ? (
+                      <div className="relative">
+                        <img 
+                          src={logoPreview} 
+                          alt="Company Logo Preview" 
+                          className="w-20 h-20 object-contain border rounded-lg bg-gray-50"
+                        />
+                        <button
+                          type="button"
+                          onClick={removeLogo}
+                          className="absolute -top-2 -right-2 p-1 bg-red-500 text-white rounded-full hover:bg-red-600"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center bg-gray-50">
+                        <Image className="w-8 h-8 text-gray-400" />
+                      </div>
+                    )}
+                    <div className="flex-1">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoUpload}
+                        className="hidden"
+                        id="logo-upload"
+                      />
+                      <label htmlFor="logo-upload">
+                        <Button type="button" variant="outline" size="sm" className="cursor-pointer" asChild>
+                          <span>
+                            <Upload className="w-4 h-4 mr-2" />
+                            {logoPreview ? 'Change Logo' : 'Upload Logo'}
+                          </span>
+                        </Button>
+                      </label>
+                      <p className="text-xs text-gray-500 mt-1">PNG, JPG up to 2MB</p>
+                    </div>
+                  </div>
+                </div>
                 
                 <div className="space-y-2">
                   <label className="text-sm font-medium text-gray-700">Agency/Firm Name *</label>
