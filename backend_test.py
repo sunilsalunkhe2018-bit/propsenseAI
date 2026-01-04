@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Backend API Testing for PropertySense AI - AI Lead Scoring System
-Tests the AI Lead Scoring API endpoints with comprehensive scenarios
+Backend API Testing for PropertySense AI - Lead Management Enhancement
+Tests the Lead Management API endpoints with comprehensive scenarios
 """
 
 import requests
@@ -21,10 +21,8 @@ load_dotenv(ROOT_DIR / 'frontend' / '.env')
 # Get backend URL from environment
 BACKEND_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://realestate-toolkit-1.preview.emergentagent.com')
 API_BASE = f"{BACKEND_URL}/api"
-EXTERNAL_API_BASE = f"{BACKEND_URL}/api/v1/lead-scoring"
 
 print(f"Testing backend at: {API_BASE}")
-print(f"Testing external API at: {EXTERNAL_API_BASE}")
 
 # Test credentials as specified in the review request
 TEST_CREDENTIALS = {
@@ -33,7 +31,10 @@ TEST_CREDENTIALS = {
     'buyer': {'email': 'buyer@propertysense.ai', 'password': 'buyer123'}
 }
 
-class AILeadScoringTester:
+# Test property ID as specified in the review request
+TEST_PROPERTY_ID = "695aa3f6ebcd1552978c936d"
+
+class LeadManagementTester:
     def __init__(self):
         self.session_id = str(uuid.uuid4())
         self.auth_tokens = {}  # Store auth tokens for different users
