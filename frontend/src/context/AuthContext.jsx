@@ -43,14 +43,19 @@ export const AuthProvider = ({ children }) => {
   }, [checkAuth]);
 
   // Register with email/password
-  const register = async (name, email, password, role = 'buyer') => {
+  const register = async (userData) => {
     setError(null);
     try {
+      // Support both old format (name, email, password, role) and new format (object)
+      const payload = typeof userData === 'object' && userData.email 
+        ? userData 
+        : { name: arguments[0], email: arguments[1], password: arguments[2], role: arguments[3] || 'buyer' };
+      
       const response = await fetch(`${API_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ name, email, password, role }),
+        body: JSON.stringify(payload),
       });
 
       const text = await response.text();
