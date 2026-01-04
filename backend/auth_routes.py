@@ -117,6 +117,13 @@ async def register(user_data: UserCreate, response: Response):
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
+    # Validate agent-specific fields if role is agent
+    if user_data.role == UserRole.AGENT:
+        if not user_data.agency_details:
+            raise HTTPException(status_code=400, detail="Agency details are required for agent registration")
+        if not user_data.billing_contact:
+            raise HTTPException(status_code=400, detail="Billing contact is required for agent registration")
+    
     # Create user
     user_id = f"user_{uuid.uuid4().hex[:12]}"
     now = datetime.now(timezone.utc)
@@ -132,6 +139,12 @@ async def register(user_data: UserCreate, response: Response):
         "is_active": True,
         "created_at": now.isoformat()
     }
+    
+    # Add agent-specific fields if applicable
+    if user_data.role == UserRole.AGENT and user_data.agency_details:
+        user_doc["agency_details"] = user_data.agency_details.dict()
+        if user_data.billing_contact:
+            user_doc["billing_contact"] = user_data.billing_contact.dict()
     
     await db.users.insert_one(user_doc)
     
