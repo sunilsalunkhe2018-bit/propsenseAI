@@ -284,16 +284,20 @@ const Navbar = () => {
                 {t('nav.aiFeatures')}
               </div>
               <div className={`${isRTL ? 'pr-6' : 'pl-6'} space-y-2`}>
-                <Link to="/ai-recommendations" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/ai-recommendations" className={`block py-2 text-sm text-gray-600 hover:text-brand-500 flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                  <Sparkles className="w-3 h-3 text-brand-400" />
                   {t('nav.aiRecommendations')}
                 </Link>
-                <Link to="/ai-insights" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/ai-insights" className={`block py-2 text-sm text-gray-600 hover:text-brand-500 flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                  <Sparkles className="w-3 h-3 text-brand-400" />
                   {t('nav.marketInsights')}
                 </Link>
-                <Link to="/ai-comparison" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/ai-comparison" className={`block py-2 text-sm text-gray-600 hover:text-brand-500 flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                  <Sparkles className="w-3 h-3 text-brand-400" />
                   {t('nav.compareProperties')}
                 </Link>
-                <Link to="/valuation" className="block py-2 text-sm text-gray-600 hover:text-brand-500" onClick={() => setMobileMenuOpen(false)}>
+                <Link to="/valuation" className={`block py-2 text-sm text-gray-600 hover:text-brand-500 flex items-center gap-2 ${isRTL ? 'flex-row-reverse' : ''}`} onClick={() => setMobileMenuOpen(false)}>
+                  <Sparkles className="w-3 h-3 text-brand-400" />
                   {t('nav.aiValuation')}
                 </Link>
               </div>
