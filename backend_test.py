@@ -132,368 +132,181 @@ class LeadManagementTester:
             return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
         return {"Content-Type": "application/json"}
 
-    def create_test_property(self):
-        """Create a test property for lead testing"""
-        try:
-            headers = self.get_auth_headers('seller')
-            
-            # Create property using form-data as required
-            property_data = {
-                'title': 'Luxury Downtown Dubai Apartment',
-                'description': 'Beautiful 2-bedroom apartment in Downtown Dubai with Burj Khalifa views',
-                'price': '1800000',  # AED 1.8M
-                'property_type': 'apartment',
-                'bedrooms': '2',
-                'bathrooms': '2',
-                'area': '1200',
-                'type': 'sale',
-                'location[address]': '123 Downtown Boulevard',
-                'location[area]': 'Downtown Dubai',
-                'location[city]': 'Dubai',
-                'location[country]': 'UAE',
-                'location[latitude]': '25.1972',
-                'location[longitude]': '55.2744',
-                'amenities[]': ['swimming_pool', 'gym', 'parking', 'concierge'],
-                'agent[name]': 'Ahmed Al-Mansouri',
-                'agent[phone]': '+971501234567',
-                'agent[email]': 'ahmed@propertysense.ai'
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/properties",
-                data=property_data,
-                headers={"Authorization": f"Bearer {self.auth_tokens['seller']}"},
-                timeout=30
-            )
-            
-            if response.status_code == 201:
-                data = response.json()
-                property_id = data.get('property', {}).get('_id') or data.get('_id')
-                if property_id:
-                    self.test_property_id = property_id
-                    print(f"✅ Created test property: {property_id}")
-                    return property_id
-                else:
-                    print(f"❌ Property creation response missing ID: {data}")
-                    return None
-            else:
-                print(f"❌ Property creation failed: {response.status_code} - {response.text}")
-                return None
-        except Exception as e:
-            print(f"❌ Property creation error: {str(e)}")
-            return None
-
-    def test_create_lead(self):
-        """Test creating a lead"""
-        print("\n🧪 Testing Create Lead...")
-        
-        # Ensure we have a property and seller user ID
-        if not self.test_property_id:
-            self.test_property_id = self.create_test_property()
-        
-        if not self.seller_user_id:
-            # Try to get seller user ID from authentication
-            self.authenticate_user('seller')
-        
-        if not self.seller_user_id:
-            self.log_result('create_lead', False, "Missing seller user ID for lead creation")
-            return
+    def test_express_interest_authenticated(self):
+        """Test Express Interest API with authenticated user"""
+        print("\n🧪 Testing Express Interest API (Authenticated)...")
         
         try:
-            headers = self.get_auth_headers('seller')
-            
-            lead_data = {
-                "property_id": self.test_property_id or "test-property-123",
-                "buyer": {
-                    "name": "John Smith",
-                    "email": "john@example.com",
-                    "phone": "+971501234567",
-                    "budget_min": 1000000,
-                    "budget_max": 2500000,
-                    "pre_approved": True,
-                    "investment_timeline": "immediate",
-                    "buyer_type": "investor"
-                },
-                "source": "website",
-                "notes": "Interested in Downtown Dubai properties"
-            }
+            headers = self.get_auth_headers('buyer')
             
             response = requests.post(
-                f"{API_BASE}/leads?agent_id={self.seller_user_id}",
-                json=lead_data,
+                f"{API_BASE}/express-interest?property_id={self.test_property_id}",
                 headers=headers,
                 timeout=30
             )
             
             if response.status_code == 200:
                 data = response.json()
-                if data.get('success') and data.get('lead_id'):
+                if data.get('message') and data.get('lead_id'):
                     self.test_lead_id = data['lead_id']
-                    self.log_result('create_lead', True, f"Lead created successfully: {self.test_lead_id}")
-                else:
-                    self.log_result('create_lead', False, "Lead creation response missing success/lead_id", data)
-            else:
-                self.log_result('create_lead', False, 
-                              f"Lead creation failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('create_lead', False, f"Lead creation error: {str(e)}")
-
-    def test_get_leads(self):
-        """Test getting leads for agent"""
-        print("\n🧪 Testing Get Leads for Agent...")
-        
-        if not self.seller_user_id:
-            self.log_result('get_leads', False, "Missing seller user ID for get leads test")
-            return
-        
-        try:
-            headers = self.get_auth_headers('seller')
-            response = requests.get(
-                f"{API_BASE}/leads?agent_id={self.seller_user_id}",
-                headers=headers,
-                timeout=10
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if 'leads' in data:
-                    leads = data['leads']
-                    total = data.get('total', 0)
+                    self.log_result('express_interest_auth', True, 
+                                  f"Express interest successful: {data['message']}")
                     
-                    self.log_result('get_leads', True, f"Retrieved {len(leads)} leads (total: {total})")
-                    
-                    # Verify lead structure if we have leads
-                    if leads and len(leads) > 0:
-                        first_lead = leads[0]
-                        required_fields = ['id', 'agent_id', 'buyer', 'source', 'status']
-                        if all(field in first_lead for field in required_fields):
-                            self.log_result('get_leads', True, "Lead data structure is correct")
-                            
-                            # Check if our created lead is in the list
-                            if self.test_lead_id:
-                                lead_ids = [lead.get('id') for lead in leads]
-                                if self.test_lead_id in lead_ids:
-                                    self.log_result('get_leads', True, "Created lead found in leads list")
-                                else:
-                                    self.log_result('get_leads', False, "Created lead not found in leads list")
-                        else:
-                            missing = [f for f in required_fields if f not in first_lead]
-                            self.log_result('get_leads', False, f"Lead missing required fields: {missing}")
-                else:
-                    self.log_result('get_leads', False, "Response missing 'leads' field", data)
-            else:
-                self.log_result('get_leads', False, 
-                              f"Get leads failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('get_leads', False, f"Get leads error: {str(e)}")
-
-    def test_add_communication(self):
-        """Test adding communication to lead"""
-        print("\n🧪 Testing Add Communication to Lead...")
-        
-        if not self.test_lead_id:
-            self.log_result('add_communication', False, "No test lead available for communication test")
-            return
-        
-        try:
-            headers = self.get_auth_headers('seller')
-            
-            comm_data = {
-                "type": "call",
-                "direction": "outbound",
-                "content": "Initial call to discuss property requirements. Buyer is very interested.",
-                "sentiment": "positive"
-            }
-            
-            response = requests.post(
-                f"{API_BASE}/leads/{self.test_lead_id}/communications",
-                json=comm_data,
-                headers=headers,
-                timeout=10
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success') and data.get('communication_id'):
-                    self.log_result('add_communication', True, 
-                                  f"Communication added successfully: {data['communication_id']}")
-                else:
-                    self.log_result('add_communication', False, 
-                                  "Communication response missing success/communication_id", data)
-            else:
-                self.log_result('add_communication', False, 
-                              f"Add communication failed with status {response.status_code}", 
-                              response.text)
-        except Exception as e:
-            self.log_result('add_communication', False, f"Add communication error: {str(e)}")
-
-    def test_score_lead(self):
-        """Test AI-powered lead scoring"""
-        print("\n🧪 Testing AI Lead Scoring...")
-        
-        if not self.test_lead_id:
-            self.log_result('score_lead', False, "No test lead available for scoring test")
-            return
-        
-        try:
-            headers = self.get_auth_headers('seller')
-            
-            response = requests.post(
-                f"{API_BASE}/leads/{self.test_lead_id}/score",
-                headers=headers,
-                timeout=60  # AI scoring might take time
-            )
-            
-            if response.status_code == 200:
-                data = response.json()
-                if data.get('success') and 'score' in data:
-                    score = data['score']
-                    
-                    # Verify score structure
-                    required_fields = ['total_score', 'score_label', 'breakdown', 'ai_insights', 'next_steps', 'conversion_probability']
-                    if all(field in score for field in required_fields):
-                        self.log_result('score_lead', True, 
-                                      f"AI scoring successful - Score: {score['total_score']}/100 ({score['score_label']})")
-                        
-                        # Verify breakdown structure
-                        breakdown = score.get('breakdown', {})
-                        breakdown_fields = ['market_trend_score', 'buyer_profile_score', 'communication_score', 
-                                          'property_match_score', 'engagement_score', 'financial_readiness_score']
-                        if all(field in breakdown for field in breakdown_fields):
-                            self.log_result('score_lead', True, "Score breakdown structure is correct")
-                        else:
-                            missing = [f for f in breakdown_fields if f not in breakdown]
-                            self.log_result('score_lead', False, f"Score breakdown missing fields: {missing}")
-                        
-                        # Verify next steps
-                        next_steps = score.get('next_steps', [])
-                        if next_steps and len(next_steps) > 0:
-                            first_step = next_steps[0]
-                            step_fields = ['priority', 'action', 'reasoning', 'timing']
-                            if all(field in first_step for field in step_fields):
-                                self.log_result('score_lead', True, 
-                                              f"Next steps provided ({len(next_steps)} recommendations)")
-                            else:
-                                missing = [f for f in step_fields if f not in first_step]
-                                self.log_result('score_lead', False, f"Next step missing fields: {missing}")
-                        else:
-                            self.log_result('score_lead', False, "No next steps provided")
-                        
-                        # Verify AI insights
-                        ai_insights = score.get('ai_insights', '')
-                        if ai_insights and len(ai_insights) > 10:
-                            self.log_result('score_lead', True, "AI insights provided")
-                        else:
-                            self.log_result('score_lead', False, "AI insights missing or too short")
-                        
-                        # Verify conversion probability
-                        conv_prob = score.get('conversion_probability')
-                        if conv_prob is not None and 0 <= conv_prob <= 100:
-                            self.log_result('score_lead', True, f"Conversion probability: {conv_prob}%")
-                        else:
-                            self.log_result('score_lead', False, f"Invalid conversion probability: {conv_prob}")
+                    # Verify lead was created
+                    if data.get('is_new'):
+                        self.log_result('express_interest_auth', True, "New lead created successfully")
                     else:
-                        missing = [f for f in required_fields if f not in score]
-                        self.log_result('score_lead', False, f"Score missing required fields: {missing}")
+                        self.log_result('express_interest_auth', True, "Existing lead updated with new engagement")
                 else:
-                    self.log_result('score_lead', False, "Scoring response missing success/score", data)
+                    self.log_result('express_interest_auth', False, 
+                                  "Express interest response missing message/lead_id", data)
+            elif response.status_code == 401:
+                self.log_result('express_interest_auth', False, 
+                              "Authentication failed - check buyer credentials")
+            elif response.status_code == 404:
+                self.log_result('express_interest_auth', False, 
+                              f"Property not found: {self.test_property_id}")
             else:
-                self.log_result('score_lead', False, 
-                              f"Lead scoring failed with status {response.status_code}", 
+                self.log_result('express_interest_auth', False, 
+                              f"Express interest failed with status {response.status_code}", 
                               response.text)
         except Exception as e:
-            self.log_result('score_lead', False, f"Lead scoring error: {str(e)}")
+            self.log_result('express_interest_auth', False, f"Express interest error: {str(e)}")
 
-    def test_dashboard_stats(self):
-        """Test dashboard statistics"""
-        print("\n🧪 Testing Dashboard Stats...")
+    def test_express_interest_unauthenticated(self):
+        """Test Express Interest API without authentication"""
+        print("\n🧪 Testing Express Interest API (Unauthenticated)...")
         
-        if not self.seller_user_id:
-            self.log_result('dashboard_stats', False, "Missing seller user ID for dashboard stats test")
-            return
+        try:
+            response = requests.post(
+                f"{API_BASE}/express-interest?property_id={self.test_property_id}",
+                headers={"Content-Type": "application/json"},
+                timeout=30
+            )
+            
+            if response.status_code == 401:
+                data = response.json()
+                if "login" in data.get('detail', '').lower():
+                    self.log_result('express_interest_unauth', True, 
+                                  "Correctly requires authentication")
+                else:
+                    self.log_result('express_interest_unauth', True, 
+                                  f"Authentication required: {data.get('detail')}")
+            else:
+                self.log_result('express_interest_unauth', False, 
+                              f"Expected 401 but got {response.status_code}", 
+                              response.text)
+        except Exception as e:
+            self.log_result('express_interest_unauth', False, f"Unauthenticated test error: {str(e)}")
+
+    def test_lead_notifications(self):
+        """Test Lead Notifications API"""
+        print("\n🧪 Testing Lead Notifications API...")
         
         try:
             headers = self.get_auth_headers('seller')
+            
             response = requests.get(
-                f"{API_BASE}/leads/dashboard/stats?agent_id={self.seller_user_id}",
+                f"{API_BASE}/leads/notifications",
                 headers=headers,
-                timeout=10
+                timeout=30
             )
             
             if response.status_code == 200:
                 data = response.json()
                 
-                # Verify expected structure
-                expected_fields = ['total_leads', 'by_status', 'by_score', 'recent_leads', 'conversion_rate']
-                if all(field in data for field in expected_fields):
-                    self.log_result('dashboard_stats', True, "Dashboard stats structure is correct")
+                # Check required fields
+                if 'new_leads_count' in data and 'recent_leads' in data:
+                    new_count = data['new_leads_count']
+                    recent_leads = data['recent_leads']
                     
-                    # Verify specific sections
-                    total_leads = data.get('total_leads', 0)
-                    self.log_result('dashboard_stats', True, f"Total leads: {total_leads}")
+                    self.log_result('lead_notifications', True, 
+                                  f"Notifications retrieved: {new_count} new leads, {len(recent_leads)} recent")
                     
-                    by_status = data.get('by_status', {})
-                    if isinstance(by_status, dict):
-                        self.log_result('dashboard_stats', True, f"Status breakdown: {by_status}")
-                    
-                    by_score = data.get('by_score', {})
-                    if isinstance(by_score, dict) and all(k in by_score for k in ['hot', 'warm', 'cold']):
-                        self.log_result('dashboard_stats', True, 
-                                      f"Score breakdown: Hot={by_score['hot']}, Warm={by_score['warm']}, Cold={by_score['cold']}")
+                    # Verify recent leads structure
+                    if recent_leads and len(recent_leads) > 0:
+                        first_lead = recent_leads[0]
+                        required_fields = ['id', 'buyer', 'source', 'status']
+                        if all(field in first_lead for field in required_fields):
+                            self.log_result('lead_notifications', True, "Lead notification structure is correct")
+                        else:
+                            missing = [f for f in required_fields if f not in first_lead]
+                            self.log_result('lead_notifications', False, f"Lead notification missing fields: {missing}")
                     else:
-                        self.log_result('dashboard_stats', False, "Score breakdown missing hot/warm/cold categories")
-                    
-                    recent_leads = data.get('recent_leads', [])
-                    if isinstance(recent_leads, list):
-                        self.log_result('dashboard_stats', True, f"Recent leads: {len(recent_leads)} items")
-                    
-                    conversion_rate = data.get('conversion_rate')
-                    if conversion_rate is not None:
-                        self.log_result('dashboard_stats', True, f"Conversion rate: {conversion_rate}%")
+                        self.log_result('lead_notifications', True, "No recent leads found (expected for new system)")
                 else:
-                    missing = [f for f in expected_fields if f not in data]
-                    self.log_result('dashboard_stats', False, f"Dashboard stats missing fields: {missing}")
+                    self.log_result('lead_notifications', False, 
+                                  "Response missing required fields", data)
+            elif response.status_code == 401:
+                self.log_result('lead_notifications', False, 
+                              "Authentication failed - check seller credentials")
             else:
-                self.log_result('dashboard_stats', False, 
-                              f"Dashboard stats failed with status {response.status_code}", 
+                self.log_result('lead_notifications', False, 
+                              f"Lead notifications failed with status {response.status_code}", 
                               response.text)
         except Exception as e:
-            self.log_result('dashboard_stats', False, f"Dashboard stats error: {str(e)}")
+            self.log_result('lead_notifications', False, f"Lead notifications error: {str(e)}")
 
-    def test_external_health_check(self):
-        """Test external API health check"""
-        print("\n🧪 Testing External API Health Check...")
+    def test_contact_agent(self):
+        """Test Contact Agent API with auto-lead creation"""
+        print("\n🧪 Testing Contact Agent API...")
         
         try:
-            response = requests.get(f"{EXTERNAL_API_BASE}/health", timeout=10)
+            contact_data = {
+                "property_id": self.test_property_id,
+                "name": "Sarah Johnson",
+                "email": "sarah.johnson@example.com",
+                "phone": "+971501234567",
+                "message": "I'm interested in this property. Could you please provide more details about the amenities and viewing schedule?"
+            }
+            
+            response = requests.post(
+                f"{API_BASE}/contact",
+                json=contact_data,
+                headers={"Content-Type": "application/json"},
+                timeout=30
+            )
             
             if response.status_code == 200:
                 data = response.json()
-                if data.get('status') == 'healthy':
-                    self.log_result('external_health_check', True, 
-                                  f"External API healthy - Service: {data.get('service', 'Unknown')}")
-                    
-                    # Verify response structure
-                    expected_fields = ['status', 'service', 'version', 'timestamp']
-                    if all(field in data for field in expected_fields):
-                        self.log_result('external_health_check', True, "Health check response structure is correct")
+                
+                # Check required fields
+                required_fields = ['message', 'lead_created', 'lead_id']
+                if all(field in data for field in required_fields):
+                    if data['lead_created'] and data['lead_id']:
+                        self.log_result('contact_agent', True, 
+                                      f"Contact successful with auto-lead creation: {data['lead_id']}")
                     else:
-                        missing = [f for f in expected_fields if f not in data]
-                        self.log_result('external_health_check', False, f"Health check missing fields: {missing}")
+                        self.log_result('contact_agent', True, 
+                                      "Contact successful but no lead created (property may not have agent)")
+                    
+                    # Verify agent email is returned
+                    if 'agent_email' in data:
+                        self.log_result('contact_agent', True, 
+                                      f"Agent email provided: {data['agent_email']}")
+                    else:
+                        self.log_result('contact_agent', False, "Agent email not provided in response")
                 else:
-                    self.log_result('external_health_check', False, f"External API not healthy: {data.get('status')}")
+                    missing = [f for f in required_fields if f not in data]
+                    self.log_result('contact_agent', False, f"Contact response missing fields: {missing}")
+            elif response.status_code == 404:
+                self.log_result('contact_agent', False, 
+                              f"Property not found: {self.test_property_id}")
+            elif response.status_code == 400:
+                self.log_result('contact_agent', False, 
+                              "Invalid property ID format")
             else:
-                self.log_result('external_health_check', False, 
-                              f"External health check failed with status {response.status_code}")
+                self.log_result('contact_agent', False, 
+                              f"Contact agent failed with status {response.status_code}", 
+                              response.text)
         except Exception as e:
-            self.log_result('external_health_check', False, f"External health check error: {str(e)}")
+            self.log_result('contact_agent', False, f"Contact agent error: {str(e)}")
 
     def run_all_tests(self):
-        """Run all AI Lead Scoring backend tests"""
-        print("🚀 Starting PropertySense AI Lead Scoring Backend Testing...")
+        """Run all Lead Management backend tests"""
+        print("🚀 Starting PropertySense AI Lead Management Backend Testing...")
         print(f"Session ID: {self.session_id}")
+        print(f"Test Property ID: {self.test_property_id}")
         print("=" * 60)
         
         # Test API health first
@@ -501,19 +314,15 @@ class LeadManagementTester:
             print("❌ API health check failed. Stopping tests.")
             return self.test_results
         
-        # Test external API health
-        self.test_external_health_check()
-        
-        # Run all lead scoring tests
-        self.test_create_lead()
-        self.test_get_leads()
-        self.test_add_communication()
-        self.test_score_lead()
-        self.test_dashboard_stats()
+        # Run all lead management tests
+        self.test_express_interest_unauthenticated()
+        self.test_express_interest_authenticated()
+        self.test_lead_notifications()
+        self.test_contact_agent()
         
         # Print summary
         print("\n" + "=" * 60)
-        print("📊 AI LEAD SCORING TEST SUMMARY")
+        print("📊 LEAD MANAGEMENT TEST SUMMARY")
         print("=" * 60)
         print(f"✅ Passed: {self.test_results['overall']['passed']}")
         print(f"❌ Failed: {self.test_results['overall']['failed']}")
@@ -530,7 +339,7 @@ class LeadManagementTester:
         return self.test_results
 
 if __name__ == "__main__":
-    tester = AILeadScoringTester()
+    tester = LeadManagementTester()
     results = tester.run_all_tests()
     
     # Exit with appropriate code
