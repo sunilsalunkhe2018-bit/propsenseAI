@@ -1,18 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2, Target, Wrench, BarChart3 } from 'lucide-react';
+import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2, Target, Wrench, BarChart3, Bell } from 'lucide-react';
 import { Button } from './ui/button';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import { getLeadNotifications } from '../utils/api';
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
+  const [notifications, setNotifications] = useState({ new_leads_count: 0, recent_leads: [] });
   const location = useLocation();
   const navigate = useNavigate();
   const { t, isRTL } = useLanguage();
   const { user, isAuthenticated, logout, isAdmin, canListProperty } = useAuth();
+
+  // Fetch lead notifications for agents/sellers
+  useEffect(() => {
+    if (isAuthenticated && canListProperty()) {
+      fetchNotifications();
+      // Poll every 60 seconds
+      const interval = setInterval(fetchNotifications, 60000);
+      return () => clearInterval(interval);
+    }
+  }, [isAuthenticated, user]);
+
+  const fetchNotifications = async () => {
+    try {
+      const response = await getLeadNotifications();
+      setNotifications(response.data);
+    } catch (error) {
+      console.error('Error fetching notifications:', error);
+    }
+  };
 
   const isActive = (path) => location.pathname === path;
 
