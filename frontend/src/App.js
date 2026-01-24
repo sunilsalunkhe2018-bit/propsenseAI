@@ -71,6 +71,7 @@ function FormaRoutes() {
       <Route path="/forma/owner/login" element={<FormaOwnerAuth mode="login" />} />
       <Route path="/forma/owner/register" element={<FormaOwnerAuth mode="register" />} />
       <Route path="/forma/owner/dashboard" element={<FormaOwnerDashboard />} />
+      <Route path="/forma/sso-callback" element={<FormaSSOCallback />} />
     </Routes>
   );
 }
