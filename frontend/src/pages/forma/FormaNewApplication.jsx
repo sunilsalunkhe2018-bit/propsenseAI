@@ -254,6 +254,78 @@ export default function FormaNewApplication() {
       {/* Form Content */}
       <div className="max-w-4xl mx-auto px-6 py-8">
         <form onSubmit={handleSubmit}>
+          {/* Step 0: Payment */}
+          {step === 0 && (
+            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+                <CreditCard className="w-6 h-6 text-emerald-400" />
+                Application Fee
+              </h2>
+
+              <div className="text-center py-8">
+                <div className="inline-flex items-center justify-center w-20 h-20 bg-emerald-500/10 rounded-full mb-6">
+                  <CreditCard className="w-10 h-10 text-emerald-400" />
+                </div>
+                
+                <h3 className="text-2xl font-bold text-white mb-2">
+                  {pricing?.currency?.toUpperCase() || 'AED'} {pricing?.amount?.toFixed(2) || '50.00'}
+                </h3>
+                <p className="text-slate-400 mb-6">
+                  {pricing?.description || 'One-time fee for creating a Form A application'}
+                </p>
+
+                <div className="bg-slate-900/50 rounded-lg p-4 mb-6 text-left max-w-md mx-auto">
+                  <h4 className="text-white font-medium mb-3">What's included:</h4>
+                  <ul className="space-y-2 text-slate-400 text-sm">
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      Complete Form A application creation
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      NOC document generation
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      Owner portal access & e-signatures
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      WhatsApp notifications to owner
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-emerald-400" />
+                      DLD submission guidance
+                    </li>
+                  </ul>
+                </div>
+
+                <Button 
+                  type="button"
+                  onClick={handlePayment}
+                  className="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-6 text-lg"
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard className="w-5 h-5 mr-2" />
+                      Pay {pricing?.currency?.toUpperCase() || 'AED'} {pricing?.amount?.toFixed(2) || '50.00'}
+                    </>
+                  )}
+                </Button>
+
+                <p className="text-slate-500 text-xs mt-4">
+                  Secure payment powered by Stripe
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Step 1: Property Details */}
           {step === 1 && (
             <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 md:p-8">
