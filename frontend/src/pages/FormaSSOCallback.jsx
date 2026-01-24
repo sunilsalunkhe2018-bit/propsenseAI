@@ -37,6 +37,11 @@ export default function FormaSSOCallback() {
           localStorage.setItem('forma_token', data.access_token);
           localStorage.setItem('forma_user', JSON.stringify(data.user));
           localStorage.setItem('forma_role', data.role);
+          
+          // Store flag indicating user came from PropertySense
+          if (data.from_propertysense) {
+            localStorage.setItem('forma_from_propertysense', 'true');
+          }
 
           setStatus('success');
           
