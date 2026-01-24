@@ -1,0 +1,466 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { 
+  FileText, ArrowLeft, ArrowRight, Building, User, 
+  DollarSign, Calendar, Save, CheckCircle
+} from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Label } from '../../components/ui/label';
+import { createApplication } from '../../utils/formaApi';
+import { toast } from 'sonner';
+
+export default function FormaNewApplication() {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  
+  const [formData, setFormData] = useState({
+    // Property Details
+    title_deed_number: '',
+    title_deed_year: '',
+    property_type: 'Apartment',
+    property_number: '',
+    building_number: '',
+    building_name: '',
+    floor_number: '',
+    plot_number: '',
+    size_sqm: '',
+    is_freehold: true,
+    num_car_parks: 0,
+    // Owner Details
+    owner_full_name: '',
+    owner_email: '',
+    owner_phone: '',
+    owner_emirates_id: '',
+    owner_verification_type: 'emirates_id',
+    seller_type: 'owner'
+  });
+
+  useEffect(() => {
+    const token = localStorage.getItem('forma_token');
+    if (!token) {
+      navigate('/forma/login');
+    }
+  }, [navigate]);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const applicationData = {
+        property_details: {
+          title_deed_number: formData.title_deed_number,
+          title_deed_year: formData.title_deed_year,
+          property_type: formData.property_type,
+          property_number: formData.property_number,
+          building_number: formData.building_number,
+          building_name: formData.building_name,
+          floor_number: formData.floor_number,
+          plot_number: formData.plot_number,
+          size_sqm: parseFloat(formData.size_sqm) || null,
+          is_freehold: formData.is_freehold,
+          num_car_parks: parseInt(formData.num_car_parks) || 0,
+        },
+        owner_details: {
+          full_name: formData.owner_full_name,
+          email: formData.owner_email,
+          phone: formData.owner_phone,
+          emirates_id: formData.owner_emirates_id,
+          verification_type: formData.owner_verification_type,
+        },
+        seller_type: formData.seller_type
+      };
+
+      const result = await createApplication(applicationData);
+      toast.success('Application created successfully!');
+      navigate(`/forma/application/${result.application_id}`);
+    } catch (error) {
+      toast.error(error.message || 'Failed to create application');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const propertyTypes = ['Apartment', 'Villa', 'Townhouse', 'Penthouse', 'Office', 'Retail', 'Warehouse', 'Land'];
+
+  const steps = [
+    { num: 1, title: 'Property Details', icon: <Building className="w-5 h-5" /> },
+    { num: 2, title: 'Owner Information', icon: <User className="w-5 h-5" /> },
+    { num: 3, title: 'Review & Submit', icon: <CheckCircle className="w-5 h-5" /> },
+  ];
+
+  return (
+    <div className="min-h-screen bg-slate-900">
+      {/* Header */}
+      <header className="bg-slate-800 border-b border-slate-700">
+        <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Link to="/forma/dashboard" className="text-slate-400 hover:text-white">
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg flex items-center justify-center">
+                <FileText className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg font-semibold text-white">New Application</h1>
+                <p className="text-slate-400 text-sm">Create Form A application</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Progress Steps */}
+      <div className="bg-slate-800/50 border-b border-slate-700">
+        <div className="max-w-4xl mx-auto px-6 py-4">
+          <div className="flex items-center justify-between">
+            {steps.map((s, index) => (
+              <div key={s.num} className="flex items-center">
+                <div className={`flex items-center gap-3 ${step >= s.num ? 'text-emerald-400' : 'text-slate-500'}`}>
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center border-2 ${
+                    step >= s.num ? 'border-emerald-400 bg-emerald-400/10' : 'border-slate-600 bg-slate-800'
+                  }`}>
+                    {s.icon}
+                  </div>
+                  <span className="font-medium hidden sm:block">{s.title}</span>
+                </div>
+                {index < steps.length - 1 && (
+                  <div className={`w-16 md:w-32 h-0.5 mx-4 ${step > s.num ? 'bg-emerald-400' : 'bg-slate-700'}`} />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Form Content */}
+      <div className="max-w-4xl mx-auto px-6 py-8">
+        <form onSubmit={handleSubmit}>
+          {/* Step 1: Property Details */}
+          {step === 1 && (
+            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+                <Building className="w-6 h-6 text-emerald-400" />
+                Property Details
+              </h2>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="text-slate-300">Title Deed Number *</Label>
+                  <Input
+                    name="title_deed_number"
+                    value={formData.title_deed_number}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="Enter title deed number"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Title Deed Year *</Label>
+                  <Input
+                    name="title_deed_year"
+                    value={formData.title_deed_year}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="e.g., 2023"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Property Type *</Label>
+                  <select
+                    name="property_type"
+                    value={formData.property_type}
+                    onChange={handleChange}
+                    className="w-full mt-1 bg-slate-900/50 border border-slate-600 text-white rounded-lg px-4 py-2"
+                  >
+                    {propertyTypes.map(type => (
+                      <option key={type} value={type}>{type}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Building Name</Label>
+                  <Input
+                    name="building_name"
+                    value={formData.building_name}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="e.g., Burj Vista"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Property Number</Label>
+                  <Input
+                    name="property_number"
+                    value={formData.property_number}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="Unit/Property number"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Floor Number</Label>
+                  <Input
+                    name="floor_number"
+                    value={formData.floor_number}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="e.g., 15"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Size (Sq.M)</Label>
+                  <Input
+                    name="size_sqm"
+                    type="number"
+                    value={formData.size_sqm}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="e.g., 150"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Number of Car Parks</Label>
+                  <Input
+                    name="num_car_parks"
+                    type="number"
+                    value={formData.num_car_parks}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    min="0"
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Plot Number</Label>
+                  <Input
+                    name="plot_number"
+                    value={formData.plot_number}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="Plot number"
+                  />
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    id="is_freehold"
+                    name="is_freehold"
+                    checked={formData.is_freehold}
+                    onChange={handleChange}
+                    className="w-5 h-5 rounded border-slate-600 bg-slate-900/50 text-emerald-500"
+                  />
+                  <Label htmlFor="is_freehold" className="text-slate-300">Freehold Property</Label>
+                </div>
+              </div>
+
+              <div className="flex justify-end mt-8">
+                <Button 
+                  type="button" 
+                  onClick={() => setStep(2)}
+                  className="bg-emerald-500 hover:bg-emerald-600 text-white"
+                >
+                  Next: Owner Details
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2: Owner Details */}
+          {step === 2 && (
+            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+                <User className="w-6 h-6 text-emerald-400" />
+                Owner Information
+              </h2>
+
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <Label className="text-slate-300">Seller Type *</Label>
+                  <select
+                    name="seller_type"
+                    value={formData.seller_type}
+                    onChange={handleChange}
+                    className="w-full mt-1 bg-slate-900/50 border border-slate-600 text-white rounded-lg px-4 py-2"
+                  >
+                    <option value="owner">Individual Owner</option>
+                    <option value="company">Company</option>
+                  </select>
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Full Name *</Label>
+                  <Input
+                    name="owner_full_name"
+                    value={formData.owner_full_name}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="Owner's full name"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Email *</Label>
+                  <Input
+                    name="owner_email"
+                    type="email"
+                    value={formData.owner_email}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="owner@example.com"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Phone *</Label>
+                  <Input
+                    name="owner_phone"
+                    value={formData.owner_phone}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="+971 50 123 4567"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Verification Type</Label>
+                  <select
+                    name="owner_verification_type"
+                    value={formData.owner_verification_type}
+                    onChange={handleChange}
+                    className="w-full mt-1 bg-slate-900/50 border border-slate-600 text-white rounded-lg px-4 py-2"
+                  >
+                    <option value="emirates_id">Emirates ID</option>
+                    <option value="passport">Passport</option>
+                    <option value="date_of_birth">Date of Birth</option>
+                  </select>
+                </div>
+
+                <div>
+                  <Label className="text-slate-300">Emirates ID / Passport Number</Label>
+                  <Input
+                    name="owner_emirates_id"
+                    value={formData.owner_emirates_id}
+                    onChange={handleChange}
+                    className="mt-1 bg-slate-900/50 border-slate-600 text-white"
+                    placeholder="784-XXXX-XXXXXXX-X"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-between mt-8">
+                <Button 
+                  type="button" 
+                  variant="outline"
+                  onClick={() => setStep(1)}
+                  className="border-slate-600 text-slate-300"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back
+                </Button>
+                <Button 
+                  type="button" 
+                  onClick={() => setStep(3)}
+                  className="bg-emerald-500 hover:bg-emerald-600 text-white"
+                >
+                  Next: Review
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Step 3: Review & Submit */}
+          {step === 3 && (
+            <div className="bg-slate-800 border border-slate-700 rounded-xl p-6 md:p-8">
+              <h2 className="text-xl font-semibold text-white mb-6 flex items-center gap-3">
+                <CheckCircle className="w-6 h-6 text-emerald-400" />
+                Review & Submit
+              </h2>
+
+              <div className="space-y-6">
+                {/* Property Summary */}
+                <div className="bg-slate-900/50 rounded-lg p-4">
+                  <h3 className="text-white font-medium mb-3 flex items-center gap-2">
+                    <Building className="w-4 h-4 text-emerald-400" />
+                    Property Details
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-3 text-sm">
+                    <div><span className="text-slate-500">Title Deed:</span> <span className="text-slate-300">{formData.title_deed_number} ({formData.title_deed_year})</span></div>
+                    <div><span className="text-slate-500">Type:</span> <span className="text-slate-300">{formData.property_type}</span></div>
+                    <div><span className="text-slate-500">Building:</span> <span className="text-slate-300">{formData.building_name || 'N/A'}</span></div>
+                    <div><span className="text-slate-500">Unit:</span> <span className="text-slate-300">{formData.property_number || 'N/A'}</span></div>
+                    <div><span className="text-slate-500">Floor:</span> <span className="text-slate-300">{formData.floor_number || 'N/A'}</span></div>
+                    <div><span className="text-slate-500">Size:</span> <span className="text-slate-300">{formData.size_sqm ? `${formData.size_sqm} sqm` : 'N/A'}</span></div>
+                    <div><span className="text-slate-500">Freehold:</span> <span className="text-slate-300">{formData.is_freehold ? 'Yes' : 'No'}</span></div>
+                    <div><span className="text-slate-500">Car Parks:</span> <span className="text-slate-300">{formData.num_car_parks}</span></div>
+                  </div>
+                </div>
+
+                {/* Owner Summary */}
+                <div className="bg-slate-900/50 rounded-lg p-4">
+                  <h3 className="text-white font-medium mb-3 flex items-center gap-2">
+                    <User className="w-4 h-4 text-emerald-400" />
+                    Owner Information
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-3 text-sm">
+                    <div><span className="text-slate-500">Name:</span> <span className="text-slate-300">{formData.owner_full_name}</span></div>
+                    <div><span className="text-slate-500">Email:</span> <span className="text-slate-300">{formData.owner_email}</span></div>
+                    <div><span className="text-slate-500">Phone:</span> <span className="text-slate-300">{formData.owner_phone}</span></div>
+                    <div><span className="text-slate-500">ID:</span> <span className="text-slate-300">{formData.owner_emirates_id || 'N/A'}</span></div>
+                    <div><span className="text-slate-500">Seller Type:</span> <span className="text-slate-300">{formData.seller_type === 'owner' ? 'Individual' : 'Company'}</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-between mt-8">
+                <Button 
+                  type="button" 
+                  variant="outline"
+                  onClick={() => setStep(2)}
+                  className="border-slate-600 text-slate-300"
+                >
+                  <ArrowLeft className="w-4 h-4 mr-2" />
+                  Back
+                </Button>
+                <Button 
+                  type="submit" 
+                  className="bg-emerald-500 hover:bg-emerald-600 text-white"
+                  disabled={loading}
+                >
+                  {loading ? 'Creating...' : 'Create Application'}
+                  <Save className="w-4 h-4 ml-2" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+}
