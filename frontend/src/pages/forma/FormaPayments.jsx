@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   FileText, CreditCard, Settings, LogOut, User,
   FileStack, DollarSign, Calendar, CheckCircle, Clock,
-  Plus, Download, Filter
+  Plus, Download, Filter, ArrowLeft
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ export default function FormaPayments() {
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState([]);
   const [broker, setBroker] = useState(null);
+  const [fromPropertySense, setFromPropertySense] = useState(false);
   const [stats, setStats] = useState({
     total_paid: 0,
     pending: 0,
@@ -27,6 +28,8 @@ export default function FormaPayments() {
       navigate('/forma/login');
       return;
     }
+    const fromPS = localStorage.getItem('forma_from_propertysense') === 'true';
+    setFromPropertySense(fromPS);
     loadPayments();
   }, [navigate]);
 
