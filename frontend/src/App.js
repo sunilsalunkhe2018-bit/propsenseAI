@@ -73,6 +73,7 @@ function FormaRoutes() {
       <Route path="/forma/application/:id" element={<FormaApplicationDetail />} />
       <Route path="/forma/payments" element={<FormaPayments />} />
       <Route path="/forma/settings" element={<FormaSettings />} />
+      <Route path="/forma/payment/success" element={<FormaPaymentSuccess />} />
       <Route path="/forma/owner/login" element={<FormaOwnerAuth mode="login" />} />
       <Route path="/forma/owner/register" element={<FormaOwnerAuth mode="register" />} />
       <Route path="/forma/owner/dashboard" element={<FormaOwnerDashboard />} />
