@@ -35,6 +35,8 @@ import FormaNewApplication from "./pages/forma/FormaNewApplication";
 import FormaApplicationDetail from "./pages/forma/FormaApplicationDetail";
 import FormaOwnerAuth from "./pages/forma/FormaOwnerAuth";
 import FormaOwnerDashboard from "./pages/forma/FormaOwnerDashboard";
+import FormaPayments from "./pages/forma/FormaPayments";
+import FormaSettings from "./pages/forma/FormaSettings";
 import FormaSSOCallback from "./pages/FormaSSOCallback";
 
 // Home page wrapper that redirects agents to their dashboard
