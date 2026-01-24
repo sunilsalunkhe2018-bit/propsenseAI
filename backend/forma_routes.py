@@ -22,9 +22,12 @@ from forma_models import (
     OwnerAPIKey, BrokerDashboardStats, OwnerDashboardStats
 )
 from database import db
-from auth_routes import get_current_user, hash_password, verify_password, create_access_token
+from auth_routes import get_current_user, hash_password, verify_password, generate_session_token
 
 router = APIRouter(prefix="/forma", tags=["Form A Dubai"])
+
+# Session expiry
+SESSION_EXPIRY_DAYS = 7
 
 # Upload directory for Form A documents
 FORMA_UPLOAD_DIR = Path("/app/backend/uploads/forma")
@@ -37,6 +40,25 @@ forma_owners = db.forma_owners
 forma_payments = db.forma_payments
 forma_notifications = db.forma_notifications
 forma_api_keys = db.forma_api_keys
+
+
+async def create_forma_session(user_id: str, email: str, role: str, name: str):
+    """Create session for Form A users and return token"""
+    session_token = generate_session_token()
+    expires_at = datetime.utcnow() + timedelta(days=SESSION_EXPIRY_DAYS)
+    
+    session_doc = {
+        "session_token": session_token,
+        "user_id": user_id,
+        "email": email,
+        "role": role,
+        "name": name,
+        "created_at": datetime.utcnow().isoformat(),
+        "expires_at": expires_at.isoformat()
+    }
+    
+    await db.user_sessions.insert_one(session_doc)
+    return session_token
 
 
 # ============== Helper Functions ==============
@@ -102,13 +124,13 @@ async def register_broker(broker: BrokerCreate):
     
     await forma_brokers.insert_one(broker_doc)
     
-    # Generate token
-    token = create_access_token({
-        "user_id": broker_doc["id"],
-        "email": broker_doc["email"],
-        "role": "forma_broker",
-        "name": broker_doc["name"]
-    })
+    # Generate session token
+    token = await create_forma_session(
+        broker_doc["id"],
+        broker_doc["email"],
+        "forma_broker",
+        broker_doc["name"]
+    )
     
     return {
         "message": "Broker registered successfully",
@@ -133,12 +155,12 @@ async def login_broker(email: str = Form(...), password: str = Form(...)):
     if not broker.get("is_active", True):
         raise HTTPException(status_code=403, detail="Account is deactivated")
     
-    token = create_access_token({
-        "user_id": broker["id"],
-        "email": broker["email"],
-        "role": "forma_broker",
-        "name": broker["name"]
-    })
+    token = await create_forma_session(
+        broker["id"],
+        broker["email"],
+        "forma_broker",
+        broker["name"]
+    )
     
     return {
         "access_token": token,
@@ -848,12 +870,12 @@ async def register_owner(owner: OwnerPortalCreate):
     
     await forma_owners.insert_one(owner_doc)
     
-    token = create_access_token({
-        "user_id": owner_doc["id"],
-        "email": owner_doc["email"],
-        "role": "forma_owner",
-        "name": owner_doc["name"]
-    })
+    token = await create_forma_session(
+        owner_doc["id"],
+        owner_doc["email"],
+        "forma_owner",
+        owner_doc["name"]
+    )
     
     return {
         "message": "Owner registered successfully",
@@ -869,12 +891,12 @@ async def login_owner(email: str = Form(...), password: str = Form(...)):
     if not owner or not verify_password(password, owner["hashed_password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     
-    token = create_access_token({
-        "user_id": owner["id"],
-        "email": owner["email"],
-        "role": "forma_owner",
-        "name": owner["name"]
-    })
+    token = await create_forma_session(
+        owner["id"],
+        owner["email"],
+        "forma_owner",
+        owner["name"]
+    )
     
     return {
         "access_token": token,
