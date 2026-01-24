@@ -69,17 +69,40 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 - **Database**: MongoDB
 - **Auth**: Session-based authentication, Token-based SSO
 - **PDF Generation**: ReportLab (for NOC documents)
+- **Payments**: Stripe (emergentintegrations library)
+- **Notifications**: Twilio WhatsApp Business API
 
 ---
 
 ## API Endpoints (Form A Dubai)
 
-### SSO APIs (NEW)
+### SSO APIs
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/sso/generate-token` | POST | Generate SSO token for authenticated user |
 | `/api/sso/validate-token` | POST | Validate SSO token and create Form A session |
 | `/api/sso/user-info` | GET | Get current user SSO status |
+
+### Payment APIs (NEW)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/forma/payments/pricing` | GET | Get current application fee pricing |
+| `/api/forma/payments/pricing` | PUT | Admin: Update pricing |
+| `/api/forma/payments/initiate` | POST | Initiate Stripe checkout |
+| `/api/forma/payments/status/{session_id}` | GET | Check payment status |
+| `/api/forma/payments/verify/{session_id}` | GET | Verify payment for app creation |
+| `/api/forma/payments/history` | GET | Get broker's payment history |
+
+### Notification APIs (NEW)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/forma/notifications/send` | POST | Send WhatsApp notification |
+| `/api/forma/notifications/send-form-a-request` | POST | Notify owner of new request |
+| `/api/forma/notifications/send-noc-ready` | POST | Notify owner NOC is ready |
+| `/api/forma/notifications/send-expiry-reminder` | POST | Send contract expiry reminder |
+| `/api/forma/notifications/templates` | GET | Get notification templates |
+| `/api/forma/notifications/settings` | GET/PUT | Get/Update notification settings |
+| `/api/forma/notifications/logs` | GET | Get notification logs |
 
 ### Broker APIs
 | Endpoint | Method | Description |
