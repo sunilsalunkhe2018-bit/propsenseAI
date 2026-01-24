@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2, Target, Wrench, BarChart3, Bell } from 'lucide-react';
+import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2, Target, Wrench, BarChart3, Bell, FileText } from 'lucide-react';
 import { Button } from './ui/button';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../context/LanguageContext';
@@ -117,6 +117,14 @@ const Navbar = () => {
                 >
                   <Sparkles className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
                   {t('nav.aiValuation')}
+                </Link>
+                <div className="border-t border-gray-100 my-1"></div>
+                <Link
+                  to="/forma"
+                  className={`block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-500 ${isRTL ? 'text-right' : ''}`}
+                >
+                  <FileText className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
+                  Form A Dubai
                 </Link>
               </div>
             </div>
