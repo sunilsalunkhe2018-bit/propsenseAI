@@ -60,6 +60,9 @@ api_router.include_router(agent_routes)
 # Include Form A Dubai routes
 api_router.include_router(forma_routes)
 
+# Include SSO routes
+api_router.include_router(sso_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
 
