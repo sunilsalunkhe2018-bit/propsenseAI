@@ -25,6 +25,16 @@ import AgentDashboard from "./pages/AgentDashboard";
 import PropertyManagement from "./pages/PropertyManagement";
 import LeadManagement from "./pages/LeadManagement";
 import { Toaster } from "./components/ui/toaster";
+import { Toaster as SonnerToaster } from "sonner";
+
+// Form A Dubai Pages
+import FormaLanding from "./pages/forma/FormaLanding";
+import FormaAuth from "./pages/forma/FormaAuth";
+import FormaDashboard from "./pages/forma/FormaDashboard";
+import FormaNewApplication from "./pages/forma/FormaNewApplication";
+import FormaApplicationDetail from "./pages/forma/FormaApplicationDetail";
+import FormaOwnerAuth from "./pages/forma/FormaOwnerAuth";
+import FormaOwnerDashboard from "./pages/forma/FormaOwnerDashboard";
 
 // Home page wrapper that redirects agents to their dashboard
 function HomeWithRedirect() {
@@ -47,6 +57,23 @@ function HomeWithRedirect() {
   return <Home />;
 }
 
+// Form A Dubai standalone routes (no navbar/footer)
+function FormaRoutes() {
+  return (
+    <Routes>
+      <Route path="/" element={<FormaLanding />} />
+      <Route path="/login" element={<FormaAuth mode="login" />} />
+      <Route path="/register" element={<FormaAuth mode="register" />} />
+      <Route path="/dashboard" element={<FormaDashboard />} />
+      <Route path="/new" element={<FormaNewApplication />} />
+      <Route path="/application/:id" element={<FormaApplicationDetail />} />
+      <Route path="/owner/login" element={<FormaOwnerAuth mode="login" />} />
+      <Route path="/owner/register" element={<FormaOwnerAuth mode="register" />} />
+      <Route path="/owner/dashboard" element={<FormaOwnerDashboard />} />
+    </Routes>
+  );
+}
+
 // Router wrapper to handle OAuth callback
 function AppRouter() {
   const location = useLocation();
@@ -54,6 +81,16 @@ function AppRouter() {
   // Check URL hash for session_id (OAuth callback) - must be synchronous
   if (location.hash?.includes('session_id=')) {
     return <AuthCallback />;
+  }
+  
+  // Form A Dubai standalone routes
+  if (location.pathname.startsWith('/forma')) {
+    return (
+      <>
+        <FormaRoutes />
+        <SonnerToaster position="top-right" theme="dark" />
+      </>
+    );
   }
 
   return (
