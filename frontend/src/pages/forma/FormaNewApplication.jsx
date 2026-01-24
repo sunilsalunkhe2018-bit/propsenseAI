@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
   FileText, ArrowLeft, ArrowRight, Building, User, 
-  DollarSign, Calendar, Save, CheckCircle
+  DollarSign, Calendar, Save, CheckCircle, CreditCard, Loader2
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -10,10 +10,16 @@ import { Label } from '../../components/ui/label';
 import { createApplication } from '../../utils/formaApi';
 import { toast } from 'sonner';
 
+const API_URL = process.env.REACT_APP_BACKEND_URL;
+
 export default function FormaNewApplication() {
   const navigate = useNavigate();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0); // 0 = payment, 1-3 = form steps
   const [loading, setLoading] = useState(false);
+  const [paymentVerified, setPaymentVerified] = useState(false);
+  const [paymentSessionId, setPaymentSessionId] = useState(null);
+  const [pricing, setPricing] = useState(null);
+  const [checkingPayment, setCheckingPayment] = useState(true);
   
   const [formData, setFormData] = useState({
     // Property Details
@@ -41,8 +47,88 @@ export default function FormaNewApplication() {
     const token = localStorage.getItem('forma_token');
     if (!token) {
       navigate('/forma/login');
+      return;
     }
+    
+    // Check if there's a valid payment session
+    checkExistingPayment();
+    // Load pricing
+    loadPricing();
   }, [navigate]);
+
+  const checkExistingPayment = async () => {
+    setCheckingPayment(true);
+    const sessionId = localStorage.getItem('forma_payment_session');
+    
+    if (sessionId) {
+      try {
+        const token = localStorage.getItem('forma_token');
+        const response = await fetch(`${API_URL}/api/forma/payments/verify/${sessionId}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        
+        if (response.ok) {
+          setPaymentVerified(true);
+          setPaymentSessionId(sessionId);
+          setStep(1); // Skip payment step
+        } else {
+          localStorage.removeItem('forma_payment_session');
+        }
+      } catch (error) {
+        console.error('Payment verification error:', error);
+        localStorage.removeItem('forma_payment_session');
+      }
+    }
+    setCheckingPayment(false);
+  };
+
+  const loadPricing = async () => {
+    try {
+      const response = await fetch(`${API_URL}/api/forma/payments/pricing`);
+      if (response.ok) {
+        const data = await response.json();
+        setPricing(data);
+      }
+    } catch (error) {
+      console.error('Failed to load pricing:', error);
+    }
+  };
+
+  const handlePayment = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('forma_token');
+      const broker = JSON.parse(localStorage.getItem('forma_user') || '{}');
+      
+      const response = await fetch(`${API_URL}/api/forma/payments/initiate`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          origin_url: window.location.origin,
+          application_type: 'forma_application',
+          metadata: {
+            broker_email: broker.email,
+            broker_name: broker.name
+          }
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to initiate payment');
+      }
+
+      const data = await response.json();
+      
+      // Redirect to Stripe checkout
+      window.location.href = data.checkout_url;
+    } catch (error) {
+      toast.error(error.message || 'Payment initiation failed');
+      setLoading(false);
+    }
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -78,10 +164,22 @@ export default function FormaNewApplication() {
           emirates_id: formData.owner_emirates_id,
           verification_type: formData.owner_verification_type,
         },
-        seller_type: formData.seller_type
+        seller_type: formData.seller_type,
+        payment_session_id: paymentSessionId
       };
 
       const result = await createApplication(applicationData);
+      
+      // Mark payment as used
+      if (paymentSessionId) {
+        const token = localStorage.getItem('forma_token');
+        await fetch(`${API_URL}/api/forma/payments/mark-used/${paymentSessionId}?application_id=${result.application_id}`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        localStorage.removeItem('forma_payment_session');
+      }
+      
       toast.success('Application created successfully!');
       navigate(`/forma/application/${result.application_id}`);
     } catch (error) {
@@ -94,10 +192,19 @@ export default function FormaNewApplication() {
   const propertyTypes = ['Apartment', 'Villa', 'Townhouse', 'Penthouse', 'Office', 'Retail', 'Warehouse', 'Land'];
 
   const steps = [
+    { num: 0, title: 'Payment', icon: <CreditCard className="w-5 h-5" /> },
     { num: 1, title: 'Property Details', icon: <Building className="w-5 h-5" /> },
     { num: 2, title: 'Owner Information', icon: <User className="w-5 h-5" /> },
     { num: 3, title: 'Review & Submit', icon: <CheckCircle className="w-5 h-5" /> },
   ];
+
+  if (checkingPayment) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 text-emerald-500 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-900">
