@@ -58,9 +58,19 @@ export const createApplication = async (data) => {
     headers: getAuthHeaders(),
     body: JSON.stringify(data),
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.detail || 'Failed to create application');
-  return result;
+  
+  // Clone response before reading to avoid "body stream already read" error
+  const responseClone = response.clone();
+  
+  try {
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || 'Failed to create application');
+    return result;
+  } catch (parseError) {
+    // If JSON parsing fails, try to get text
+    const text = await responseClone.text();
+    throw new Error(`Request failed: ${text || response.statusText}`);
+  }
 };
 
 export const listApplications = async (status = null, limit = 50, skip = 0) => {
