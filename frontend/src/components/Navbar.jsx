@@ -57,10 +57,16 @@ const Navbar = () => {
     }
 
     try {
+      // Get auth token from localStorage
+      const authToken = localStorage.getItem('token');
+      
       // Generate SSO token
       const response = await fetch(`${API_URL}/api/sso/generate-token?target_app=forma`, {
         method: 'POST',
-        credentials: 'include',
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+          'Content-Type': 'application/json'
+        },
       });
 
       if (response.ok) {
@@ -69,6 +75,7 @@ const Navbar = () => {
         navigate(`/forma/sso-callback?token=${encodeURIComponent(data.sso_token)}&role=${targetRole}`);
       } else {
         // Fallback to regular Form A page
+        console.error('SSO token generation failed:', response.status);
         navigate('/forma');
       }
     } catch (error) {
