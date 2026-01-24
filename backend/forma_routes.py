@@ -22,7 +22,7 @@ from forma_models import (
     OwnerAPIKey, BrokerDashboardStats, OwnerDashboardStats
 )
 from database import db
-from auth_routes import get_current_user, hash_password, verify_password, generate_session_token
+from auth_routes import hash_password, verify_password, generate_session_token
 
 router = APIRouter(prefix="/forma", tags=["Form A Dubai"])
 
@@ -212,7 +212,7 @@ async def login_broker(email: str = Form(...), password: str = Form(...)):
 @router.get("/broker/profile")
 async def get_broker_profile(request: Request):
     """Get current broker profile"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -246,7 +246,7 @@ async def get_broker_profile(request: Request):
 @router.put("/broker/profile")
 async def update_broker_profile(request: Request, update: BrokerUpdate):
     """Update broker profile"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -266,7 +266,7 @@ async def update_broker_profile(request: Request, update: BrokerUpdate):
 @router.post("/applications")
 async def create_application(request: Request, application: FormAApplicationCreate):
     """Create new Form A application"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -321,7 +321,7 @@ async def list_applications(
     skip: int = 0
 ):
     """List broker's Form A applications"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -344,7 +344,7 @@ async def list_applications(
 @router.get("/applications/{forma_id}")
 async def get_application(request: Request, forma_id: str):
     """Get single Form A application details"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -365,7 +365,7 @@ async def get_application(request: Request, forma_id: str):
 @router.put("/applications/{forma_id}")
 async def update_application(request: Request, forma_id: str, update: FormAApplicationUpdate):
     """Update Form A application"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -409,7 +409,7 @@ async def update_application(request: Request, forma_id: str, update: FormAAppli
 @router.delete("/applications/{forma_id}")
 async def delete_application(request: Request, forma_id: str):
     """Delete Form A application (only drafts)"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -435,7 +435,7 @@ async def upload_document(
     file: UploadFile = File(...)
 ):
     """Upload document to Form A application"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -499,7 +499,7 @@ async def upload_document(
 @router.delete("/applications/{forma_id}/documents/{doc_id}")
 async def delete_document(request: Request, forma_id: str, doc_id: str):
     """Delete document from Form A application"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -523,7 +523,7 @@ async def delete_document(request: Request, forma_id: str, doc_id: str):
 @router.post("/applications/{forma_id}/generate-noc")
 async def generate_noc(request: Request, forma_id: str):
     """Generate NOC document for Form A"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -589,7 +589,7 @@ async def sign_noc(
     signer_type: str = Form(...)  # broker or owner
 ):
     """Sign NOC document"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     
     application = await forma_collection.find_one({"id": forma_id})
     if not application:
@@ -666,7 +666,7 @@ async def mark_submitted_to_dld(
     dld_contract_number: str = Form(...)
 ):
     """Mark application as submitted to DLD"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -700,7 +700,7 @@ async def mark_submitted_to_dld(
 @router.post("/applications/{forma_id}/mark-owner-approved")
 async def mark_owner_approved(request: Request, forma_id: str):
     """Mark application as owner approved in DLD"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -737,7 +737,7 @@ async def send_owner_notification(
     notification_type: str = Form(...)  # email, whatsapp
 ):
     """Send notification to owner for approval"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -801,7 +801,7 @@ async def send_owner_notification(
 @router.get("/dashboard/stats")
 async def get_dashboard_stats(request: Request):
     """Get broker dashboard statistics"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -841,7 +841,7 @@ async def get_dashboard_stats(request: Request):
 @router.get("/applications/{forma_id}/dld-data")
 async def get_dld_copy_data(request: Request, forma_id: str):
     """Get formatted data for copying to DLD portal"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -947,7 +947,7 @@ async def login_owner(email: str = Form(...), password: str = Form(...)):
 @router.get("/owner/dashboard")
 async def owner_dashboard(request: Request):
     """Get owner dashboard data"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -979,7 +979,7 @@ async def owner_dashboard(request: Request):
 @router.post("/owner/approve/{forma_id}")
 async def owner_approve_forma(request: Request, forma_id: str, action: OwnerApprovalAction):
     """Owner approve/reject Form A"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -1020,7 +1020,7 @@ async def owner_approve_forma(request: Request, forma_id: str, action: OwnerAppr
 @router.post("/owner/api-keys")
 async def create_api_key(request: Request, name: str = Form(...)):
     """Create API key for owner system integration"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -1051,7 +1051,7 @@ async def create_api_key(request: Request, name: str = Form(...)):
 @router.get("/owner/api-keys")
 async def list_api_keys(request: Request):
     """List owner's API keys"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -1066,7 +1066,7 @@ async def list_api_keys(request: Request):
 @router.delete("/owner/api-keys/{key_id}")
 async def revoke_api_key(request: Request, key_id: str):
     """Revoke API key"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -1192,7 +1192,7 @@ async def create_payment(
     amount: float = Form(...)
 ):
     """Create payment for Form A application"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
@@ -1228,7 +1228,7 @@ async def create_payment(
 @router.get("/payments")
 async def list_payments(request: Request):
     """List broker's payments"""
-    user = await get_current_user(request)
+    user = await get_forma_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
