@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   FileText, Plus, Clock, CheckCircle, AlertTriangle, 
   ChevronRight, LogOut, User, Bell, Search,
-  FileStack, Users, CreditCard, Settings
+  FileStack, Users, CreditCard, Settings, ArrowLeft, Building2
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -18,6 +18,7 @@ export default function FormaDashboard() {
   const [broker, setBroker] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
+  const [fromPropertySense, setFromPropertySense] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('forma_token');
@@ -25,6 +26,9 @@ export default function FormaDashboard() {
       navigate('/forma/login');
       return;
     }
+    // Check if user came from PropertySense
+    const fromPS = localStorage.getItem('forma_from_propertysense') === 'true';
+    setFromPropertySense(fromPS);
     loadDashboard();
   }, [navigate]);
 
