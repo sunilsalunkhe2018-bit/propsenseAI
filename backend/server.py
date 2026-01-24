@@ -66,6 +66,15 @@ api_router.include_router(forma_routes)
 # Include SSO routes
 api_router.include_router(sso_routes)
 
+# Include Form A Payment routes
+api_router.include_router(forma_payment_routes)
+
+# Include Form A Notification routes
+api_router.include_router(forma_notification_routes)
+
+# Include Stripe webhook routes
+api_router.include_router(stripe_webhook_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
 
