@@ -221,18 +221,32 @@ async def login_broker(email: str = Form(...), password: str = Form(...)):
 @router.get("/broker/profile")
 async def get_broker_profile(request: Request):
     """Get current broker profile"""
+    import logging
+    logger = logging.getLogger(__name__)
+    
     user = await get_forma_user(request)
+    logger.info(f"get_broker_profile - user: {user}")
+    
     if not user:
+        logger.warning("get_broker_profile - No user found in session")
         raise HTTPException(status_code=401, detail="Authentication required")
     
+    user_id = user.get("user_id")
+    email = user.get("email")
+    logger.info(f"get_broker_profile - Looking for broker with id={user_id}, email={email}")
+    
     # Try to find broker by ID first, then by email as fallback
-    broker = await forma_brokers.find_one({"id": user["user_id"]})
-    if not broker and user.get("email"):
+    broker = await forma_brokers.find_one({"id": user_id})
+    logger.info(f"get_broker_profile - Broker by ID: {broker is not None}")
+    
+    if not broker and email:
         # Fallback to email lookup (handles duplicate/migrated accounts)
-        broker = await forma_brokers.find_one({"email": user["email"]})
+        broker = await forma_brokers.find_one({"email": email})
+        logger.info(f"get_broker_profile - Broker by email: {broker is not None}")
     
     if not broker:
-        raise HTTPException(status_code=404, detail="Broker not found")
+        logger.error(f"get_broker_profile - Broker not found for user_id={user_id}, email={email}")
+        raise HTTPException(status_code=404, detail=f"Broker not found for user_id={user_id}, email={email}")
     
     # Get application stats
     total = await forma_collection.count_documents({"broker_id": broker["id"]})
