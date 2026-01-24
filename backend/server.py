@@ -15,6 +15,7 @@ from tenant_routes import router as tenant_routes
 from lead_routes import router as lead_routes
 from lead_api_routes import router as lead_api_routes
 from agent_routes import router as agent_routes
+from forma_routes import router as forma_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
@@ -54,6 +55,9 @@ api_router.include_router(lead_routes)
 
 # Include agent dashboard routes
 api_router.include_router(agent_routes)
+
+# Include Form A Dubai routes
+api_router.include_router(forma_routes)
 
 # Include the router in the main app
 app.include_router(api_router)
