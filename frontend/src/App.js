@@ -61,15 +61,15 @@ function HomeWithRedirect() {
 function FormaRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<FormaLanding />} />
-      <Route path="/login" element={<FormaAuth mode="login" />} />
-      <Route path="/register" element={<FormaAuth mode="register" />} />
-      <Route path="/dashboard" element={<FormaDashboard />} />
-      <Route path="/new" element={<FormaNewApplication />} />
-      <Route path="/application/:id" element={<FormaApplicationDetail />} />
-      <Route path="/owner/login" element={<FormaOwnerAuth mode="login" />} />
-      <Route path="/owner/register" element={<FormaOwnerAuth mode="register" />} />
-      <Route path="/owner/dashboard" element={<FormaOwnerDashboard />} />
+      <Route path="/forma" element={<FormaLanding />} />
+      <Route path="/forma/login" element={<FormaAuth mode="login" />} />
+      <Route path="/forma/register" element={<FormaAuth mode="register" />} />
+      <Route path="/forma/dashboard" element={<FormaDashboard />} />
+      <Route path="/forma/new" element={<FormaNewApplication />} />
+      <Route path="/forma/application/:id" element={<FormaApplicationDetail />} />
+      <Route path="/forma/owner/login" element={<FormaOwnerAuth mode="login" />} />
+      <Route path="/forma/owner/register" element={<FormaOwnerAuth mode="register" />} />
+      <Route path="/forma/owner/dashboard" element={<FormaOwnerDashboard />} />
     </Routes>
   );
 }
