@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6
+    container_name: forma_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - forma_mongo_data:/data/db
+    networks:
+      - forma_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: forma_backend
+    ports:
+      - "8002:8002"
+    environment:
+      - MONGO_URL=mongodb://mongodb:27017
+      - DB_NAME=forma_dubai
+      - FRONTEND_URL=http://localhost:3001
+    depends_on:
+      - mongodb
+    networks:
+      - forma_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: forma_frontend
+    ports:
+      - "3001:80"
+    environment:
+      - REACT_APP_API_URL=http://localhost:8002
+    depends_on:
+      - backend
+    networks:
+      - forma_network
+
+volumes:
+  forma_mongo_data:
+
+networks:
+  forma_network:
+    driver: bridge
