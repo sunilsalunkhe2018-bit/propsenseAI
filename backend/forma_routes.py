@@ -225,7 +225,12 @@ async def get_broker_profile(request: Request):
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     
+    # Try to find broker by ID first, then by email as fallback
     broker = await forma_brokers.find_one({"id": user["user_id"]})
+    if not broker and user.get("email"):
+        # Fallback to email lookup (handles duplicate/migrated accounts)
+        broker = await forma_brokers.find_one({"email": user["email"]})
+    
     if not broker:
         raise HTTPException(status_code=404, detail="Broker not found")
     
@@ -240,13 +245,14 @@ async def get_broker_profile(request: Request):
         "id": broker["id"],
         "email": broker["email"],
         "name": broker["name"],
-        "phone": broker["phone"],
+        "phone": broker.get("phone", ""),
         "company_name": broker.get("company_name"),
         "rera_license": broker.get("rera_license"),
         "broker_card_number": broker.get("broker_card_number"),
         "profile_picture": broker.get("profile_picture"),
         "is_verified": broker.get("is_verified", False),
-        "created_at": broker["created_at"],
+        "auth_provider": broker.get("auth_provider", "password"),
+        "created_at": broker.get("created_at", ""),
         "total_applications": total,
         "active_applications": active
     }
