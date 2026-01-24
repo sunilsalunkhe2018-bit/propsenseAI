@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   FileText, CreditCard, Settings, LogOut, User,
   FileStack, Bell, Lock, Building, Phone, Mail,
-  Save, Eye, EyeOff
+  Save, Eye, EyeOff, ArrowLeft
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
@@ -19,6 +19,7 @@ export default function FormaSettings() {
   const [broker, setBroker] = useState(null);
   const [showPassword, setShowPassword] = useState(false);
   const [activeTab, setActiveTab] = useState('profile');
+  const [fromPropertySense, setFromPropertySense] = useState(false);
   
   const [formData, setFormData] = useState({
     name: '',
@@ -46,6 +47,8 @@ export default function FormaSettings() {
       navigate('/forma/login');
       return;
     }
+    const fromPS = localStorage.getItem('forma_from_propertysense') === 'true';
+    setFromPropertySense(fromPS);
     loadProfile();
   }, [navigate]);
 
