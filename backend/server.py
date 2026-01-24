@@ -17,6 +17,9 @@ from lead_api_routes import router as lead_api_routes
 from agent_routes import router as agent_routes
 from forma_routes import router as forma_routes
 from sso_routes import router as sso_routes
+from forma_payment_routes import router as forma_payment_routes
+from forma_notification_routes import router as forma_notification_routes
+from stripe_webhook_routes import router as stripe_webhook_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
