@@ -14,7 +14,7 @@ ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / 'frontend' / '.env')
 
 # Get backend URL from environment
-BACKEND_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://leadmaster-53.preview.emergentagent.com')
+BACKEND_URL = os.environ.get('REACT_APP_BACKEND_URL', 'https://dubairealforms.preview.emergentagent.com')
 API_BASE = f"{BACKEND_URL}/api"
 
 def create_seller_property():
