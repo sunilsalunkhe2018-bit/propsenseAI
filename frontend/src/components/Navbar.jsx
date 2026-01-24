@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2, Target, Wrench, BarChart3, Bell, FileText } from 'lucide-react';
+import { Search, Heart, User, Menu, X, Sparkles, ChevronDown, LogOut, Shield, Building2, Target, Wrench, BarChart3, Bell, FileText, ExternalLink } from 'lucide-react';
 import { Button } from './ui/button';
 import LanguageSwitcher from './LanguageSwitcher';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { getLeadNotifications } from '../utils/api';
+
+const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
