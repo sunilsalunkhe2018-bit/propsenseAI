@@ -10,7 +10,7 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 
 ## What's Been Implemented
 
-### Form A Dubai (NEW - January 2025)
+### Form A Dubai (Updated - January 2025)
 **Standalone App at `/forma/*` + Embedded in PropertySense Toolkit**
 
 #### Broker Features
@@ -25,6 +25,8 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 - [x] Copy-to-clipboard for DLD portal form fields
 - [x] DLD portal deep linking
 - [x] Activity log tracking
+- [x] **Payments page** - View payment history and stats
+- [x] **Settings page** - Profile, notifications, and security settings
 
 #### Owner Portal
 - [x] Owner registration and login
@@ -33,13 +35,21 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 - [x] Sign NOC documents electronically
 - [x] API key management for system integration
 
+#### SSO (Single Sign-On) - NEW
+- [x] Token-based SSO from PropertySense to Form A Dubai
+- [x] SSO endpoints: `/api/sso/generate-token`, `/api/sso/validate-token`, `/api/sso/user-info`
+- [x] SSO callback page at `/forma/sso-callback`
+- [x] "Sign in with PropertySense" button on Form A login page
+- [x] Auto-create Form A broker/owner accounts from PropertySense users
+- [x] Role mapping: Agents/Sellers → Brokers, Buyers → Owners
+
 #### REST API for Owner Systems
 - [x] GET `/api/forma/api/v1/authorizations` - List authorizations
 - [x] GET `/api/forma/api/v1/authorizations/{id}` - Get single authorization
 - [x] POST `/api/forma/api/v1/authorizations/{id}/approve` - Approve via API
 
 #### Integration with PropertySense
-- [x] Form A Dubai link added to Toolkit dropdown in main navbar
+- [x] Form A Dubai link in Toolkit dropdown with SSO support
 
 ### Previously Implemented Features
 - Complete Authentication & Authorization (RBAC)
@@ -57,19 +67,26 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 - **Frontend**: React, TailwindCSS, Shadcn/UI, react-signature-canvas
 - **Backend**: FastAPI, Python
 - **Database**: MongoDB
-- **Auth**: Session-based authentication
+- **Auth**: Session-based authentication, Token-based SSO
 - **PDF Generation**: ReportLab (for NOC documents)
 
 ---
 
 ## API Endpoints (Form A Dubai)
 
+### SSO APIs (NEW)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/sso/generate-token` | POST | Generate SSO token for authenticated user |
+| `/api/sso/validate-token` | POST | Validate SSO token and create Form A session |
+| `/api/sso/user-info` | GET | Get current user SSO status |
+
 ### Broker APIs
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/forma/broker/register` | POST | Register new broker |
 | `/api/forma/broker/login` | POST | Broker login |
-| `/api/forma/broker/profile` | GET | Get broker profile |
+| `/api/forma/broker/profile` | GET/PUT | Get/Update broker profile |
 | `/api/forma/applications` | POST | Create application |
 | `/api/forma/applications` | GET | List applications |
 | `/api/forma/applications/{id}` | GET | Get application |
@@ -79,6 +96,7 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 | `/api/forma/applications/{id}/sign-noc` | POST | Sign NOC |
 | `/api/forma/applications/{id}/mark-submitted` | POST | Mark submitted to DLD |
 | `/api/forma/dashboard/stats` | GET | Dashboard statistics |
+| `/api/forma/payments` | GET | List payment history |
 
 ### Owner APIs
 | Endpoint | Method | Description |
@@ -92,12 +110,13 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 ---
 
 ## Database Collections (Form A)
-- `forma_brokers` - Broker accounts
+- `forma_brokers` - Broker accounts (includes SSO users with `auth_provider: 'sso'`)
 - `forma_owners` - Owner portal accounts
 - `forma_applications` - Form A applications
 - `forma_payments` - Payment records
 - `forma_notifications` - Notification records
 - `forma_api_keys` - Owner API keys
+- `user_sessions` - Shared session storage for SSO
 
 ---
 
@@ -136,6 +155,9 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 - **PropertySense**: `/` (main app)
 - **Form A Dubai**: `/forma` (standalone)
 - **Form A Owner Portal**: `/forma/owner/login`
+- **Form A Payments**: `/forma/payments`
+- **Form A Settings**: `/forma/settings`
+- **Form A SSO Callback**: `/forma/sso-callback`
 
 ---
 
