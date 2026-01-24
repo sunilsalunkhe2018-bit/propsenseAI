@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { FileText, Mail, Lock, User, Phone, Building, ArrowLeft } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { FileText, Mail, Lock, User, Phone, Building, ArrowLeft, ExternalLink } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { brokerRegister, brokerLogin } from '../../utils/formaApi';
 import { toast } from 'sonner';
 
+const PS_URL = process.env.REACT_APP_BACKEND_URL;
+
 export default function FormaAuth({ mode = 'login' }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isLogin, setIsLogin] = useState(mode === 'login');
   const [loading, setLoading] = useState(false);
   
@@ -20,6 +23,20 @@ export default function FormaAuth({ mode = 'login' }) {
     company_name: '',
     rera_license: '',
   });
+
+  // Check if already authenticated
+  useEffect(() => {
+    const token = localStorage.getItem('forma_token');
+    if (token) {
+      navigate('/forma/dashboard');
+    }
+    
+    // Show error message if redirected from SSO failure
+    const ssoError = searchParams.get('sso_error');
+    if (ssoError) {
+      toast.error('SSO authentication failed. Please sign in manually.');
+    }
+  }, [navigate, searchParams]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -48,6 +65,13 @@ export default function FormaAuth({ mode = 'login' }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Handle SSO login via PropertySense
+  const handleSSOLogin = () => {
+    // Redirect to PropertySense login with return URL
+    const returnUrl = `${window.location.origin}/forma/sso-callback`;
+    window.location.href = `${PS_URL}?sso_return=${encodeURIComponent(returnUrl)}`;
   };
 
   return (
@@ -80,6 +104,32 @@ export default function FormaAuth({ mode = 'login' }) {
               {isLogin ? 'Sign in to manage your Form A applications' : 'Start managing your Form A applications'}
             </p>
           </div>
+
+          {/* SSO Button - PropertySense Login */}
+          {isLogin && (
+            <div className="mb-6">
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  // Redirect to home page where they can login via PropertySense
+                  window.location.href = '/login?redirect=/forma';
+                }}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-brand-500/20 border border-brand-500/30 rounded-lg text-brand-400 hover:bg-brand-500/30 transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Sign in with PropertySense
+              </a>
+              <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-600"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-slate-800/50 text-slate-500">or continue with email</span>
+                </div>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {!isLogin && (
