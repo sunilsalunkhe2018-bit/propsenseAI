@@ -86,14 +86,17 @@ async def get_forma_user(request: Request) -> Optional[dict]:
     
     # Check expiry
     expires_at = session.get("expires_at")
+    if expires_at is None:
+        return None
+        
     if isinstance(expires_at, str):
-        expires_at = datetime.fromisoformat(expires_at)
+        expires_at = datetime.fromisoformat(expires_at.replace('Z', '+00:00'))
     
-    # Make datetime comparison timezone-aware
-    now = datetime.utcnow()
-    if expires_at.tzinfo is not None:
-        from datetime import timezone
-        now = now.replace(tzinfo=timezone.utc)
+    # Ensure both datetimes are timezone-aware for comparison
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    
+    now = datetime.now(timezone.utc)
     
     if expires_at < now:
         return None
