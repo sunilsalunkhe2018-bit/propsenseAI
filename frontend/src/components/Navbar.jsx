@@ -46,6 +46,37 @@ const Navbar = () => {
     navigate('/');
   };
 
+  // Handle Form A Dubai SSO navigation
+  const handleFormANavigation = async (e, targetRole = 'forma_broker') => {
+    e.preventDefault();
+    
+    if (!isAuthenticated) {
+      // Not logged in, redirect to Form A login page
+      navigate('/forma/login');
+      return;
+    }
+
+    try {
+      // Generate SSO token
+      const response = await fetch(`${API_URL}/api/sso/generate-token?target_app=forma`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        // Navigate to Form A with SSO token
+        navigate(`/forma/sso-callback?token=${encodeURIComponent(data.sso_token)}&role=${targetRole}`);
+      } else {
+        // Fallback to regular Form A page
+        navigate('/forma');
+      }
+    } catch (error) {
+      console.error('SSO error:', error);
+      navigate('/forma');
+    }
+  };
+
   return (
     <nav className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
