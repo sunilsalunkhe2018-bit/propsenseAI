@@ -126,9 +126,9 @@ A standalone service for Dubai brokers to manage Form A (property marketing auth
 - None currently
 
 ### P1 (High Priority)
-- [ ] WhatsApp Business integration for owner notifications
+- [x] WhatsApp Business integration for owner notifications (Twilio)
+- [x] Stripe payment integration for pay-per-application
 - [ ] Email integration (SendGrid) for notifications
-- [ ] Stripe payment integration for pay-per-application
 - [ ] PDF generation for NOC documents with signatures
 
 ### P2 (Medium Priority)
