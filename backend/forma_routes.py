@@ -61,6 +61,41 @@ async def create_forma_session(user_id: str, email: str, role: str, name: str):
     return session_token
 
 
+async def get_forma_user(request: Request) -> Optional[dict]:
+    """Get current Form A user from session token"""
+    # Try cookie first
+    session_token = request.cookies.get("session_token")
+    
+    # Fallback to Authorization header
+    if not session_token:
+        auth_header = request.headers.get("Authorization")
+        if auth_header and auth_header.startswith("Bearer "):
+            session_token = auth_header.split(" ")[1]
+    
+    if not session_token:
+        return None
+    
+    # Find session
+    session = await db.user_sessions.find_one(
+        {"session_token": session_token},
+        {"_id": 0}
+    )
+    
+    if not session:
+        return None
+    
+    # Check expiry
+    expires_at = session.get("expires_at")
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    
+    if expires_at < datetime.utcnow():
+        return None
+    
+    # Return the session data directly (contains user_id, email, role, name)
+    return session
+
+
 # ============== Helper Functions ==============
 
 def generate_api_key():
