@@ -89,7 +89,13 @@ async def get_forma_user(request: Request) -> Optional[dict]:
     if isinstance(expires_at, str):
         expires_at = datetime.fromisoformat(expires_at)
     
-    if expires_at < datetime.utcnow():
+    # Make datetime comparison timezone-aware
+    now = datetime.utcnow()
+    if expires_at.tzinfo is not None:
+        from datetime import timezone
+        now = now.replace(tzinfo=timezone.utc)
+    
+    if expires_at < now:
         return None
     
     # Return the session data directly (contains user_id, email, role, name)
