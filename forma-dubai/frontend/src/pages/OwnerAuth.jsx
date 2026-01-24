@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FileText, Mail, Lock, User, Phone, ArrowLeft } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { ownerRegister, ownerLogin } from '../../utils/formaApi';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { ownerRegister, ownerLogin } from '../utils/api';
 import { toast } from 'sonner';
 
 export default function FormaOwnerAuth({ mode = 'login' }) {
@@ -33,12 +33,12 @@ export default function FormaOwnerAuth({ mode = 'login' }) {
         localStorage.setItem('forma_token', result.access_token);
         localStorage.setItem('forma_owner', JSON.stringify(result.owner));
         toast.success('Welcome back!');
-        navigate('/forma/owner/dashboard');
+        navigate('/owner/dashboard');
       } else {
         const result = await ownerRegister(formData);
         localStorage.setItem('forma_token', result.access_token);
         toast.success('Account created successfully!');
-        navigate('/forma/owner/dashboard');
+        navigate('/owner/dashboard');
       }
     } catch (error) {
       toast.error(error.message || 'Authentication failed');
@@ -51,7 +51,7 @@ export default function FormaOwnerAuth({ mode = 'login' }) {
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Back Link */}
-        <Link to="/forma" className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-8">
+        <Link to="/" className="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-8">
           <ArrowLeft className="w-4 h-4" />
           Back to Home
         </Link>
@@ -175,7 +175,7 @@ export default function FormaOwnerAuth({ mode = 'login' }) {
         <div className="mt-6 text-center">
           <p className="text-slate-500 text-sm">
             Are you a broker?{' '}
-            <Link to="/forma/login" className="text-emerald-400 hover:text-emerald-300">
+            <Link to="/login" className="text-emerald-400 hover:text-emerald-300">
               Access Broker Portal
             </Link>
           </p>

@@ -5,15 +5,15 @@ import {
   LogOut, Key, Plus, Trash2, Copy, Eye, Building,
   Calendar, DollarSign, AlertTriangle
 } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import SignatureCanvas from 'react-signature-canvas';
 import { 
   getOwnerDashboard, ownerApproveReject, createAPIKey, 
   listAPIKeys, revokeAPIKey, signNOC, copyToClipboard,
   getStatusColor, getStatusLabel, formatPrice
-} from '../../utils/formaApi';
+} from '../utils/api';
 import { toast } from 'sonner';
 
 export default function FormaOwnerDashboard() {
@@ -35,7 +35,7 @@ export default function FormaOwnerDashboard() {
   useEffect(() => {
     const token = localStorage.getItem('forma_token');
     if (!token) {
-      navigate('/forma/owner/login');
+      navigate('/owner/login');
       return;
     }
     loadDashboard();
@@ -278,9 +278,9 @@ export default function FormaOwnerDashboard() {
             <div className="mt-6 p-4 bg-slate-900/50 rounded-lg">
               <h4 className="text-white font-medium mb-2">API Endpoints</h4>
               <div className="space-y-2 text-sm text-slate-400">
-                <p><code className="bg-slate-800 px-2 py-1 rounded">GET /api/forma/api/v1/authorizations?api_key=YOUR_KEY</code></p>
-                <p><code className="bg-slate-800 px-2 py-1 rounded">GET /api/forma/api/v1/authorizations/{'{id}'}?api_key=YOUR_KEY</code></p>
-                <p><code className="bg-slate-800 px-2 py-1 rounded">POST /api/forma/api/v1/authorizations/{'{id}'}/approve?api_key=YOUR_KEY</code></p>
+                <p><code className="bg-slate-800 px-2 py-1 rounded">GET /api/api/v1/authorizations?api_key=YOUR_KEY</code></p>
+                <p><code className="bg-slate-800 px-2 py-1 rounded">GET /api/api/v1/authorizations/{'{id}'}?api_key=YOUR_KEY</code></p>
+                <p><code className="bg-slate-800 px-2 py-1 rounded">POST /api/api/v1/authorizations/{'{id}'}/approve?api_key=YOUR_KEY</code></p>
               </div>
             </div>
           </div>

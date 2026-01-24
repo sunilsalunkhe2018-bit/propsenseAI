@@ -4,10 +4,10 @@ import {
   FileText, ArrowLeft, ArrowRight, Building, User, 
   DollarSign, Calendar, Save, CheckCircle
 } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
-import { createApplication } from '../../utils/formaApi';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { createApplication } from '../utils/api';
 import { toast } from 'sonner';
 
 export default function FormaNewApplication() {
@@ -40,7 +40,7 @@ export default function FormaNewApplication() {
   useEffect(() => {
     const token = localStorage.getItem('forma_token');
     if (!token) {
-      navigate('/forma/login');
+      navigate('/login');
     }
   }, [navigate]);
 
@@ -83,7 +83,7 @@ export default function FormaNewApplication() {
 
       const result = await createApplication(applicationData);
       toast.success('Application created successfully!');
-      navigate(`/forma/application/${result.application_id}`);
+      navigate(`/application/${result.application_id}`);
     } catch (error) {
       toast.error(error.message || 'Failed to create application');
     } finally {
@@ -105,7 +105,7 @@ export default function FormaNewApplication() {
       <header className="bg-slate-800 border-b border-slate-700">
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Link to="/forma/dashboard" className="text-slate-400 hover:text-white">
+            <Link to="/dashboard" className="text-slate-400 hover:text-white">
               <ArrowLeft className="w-5 h-5" />
             </Link>
             <div className="flex items-center gap-3">

@@ -6,16 +6,16 @@ import {
   Building, User, DollarSign, Calendar, FileCheck, 
   MessageSquare, Edit, ChevronDown, ChevronUp
 } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { Label } from '../../components/ui/label';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
 import SignatureCanvas from 'react-signature-canvas';
 import { 
   getApplication, updateApplication, uploadDocument, deleteDocument,
   generateNOC, signNOC, markSubmittedToDLD, markOwnerApproved,
   sendOwnerNotification, getDLDCopyData, copyToClipboard,
   getStatusColor, getStatusLabel, formatPrice
-} from '../../utils/formaApi';
+} from '../utils/api';
 import { toast } from 'sonner';
 
 export default function FormaApplicationDetail() {
@@ -63,7 +63,7 @@ export default function FormaApplicationDetail() {
       }
     } catch (error) {
       toast.error('Failed to load application');
-      navigate('/forma/dashboard');
+      navigate('/dashboard');
     } finally {
       setLoading(false);
     }
@@ -235,7 +235,7 @@ export default function FormaApplicationDetail() {
         <div className="max-w-6xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link to="/forma/dashboard" className="text-slate-400 hover:text-white">
+              <Link to="/dashboard" className="text-slate-400 hover:text-white">
                 <ArrowLeft className="w-5 h-5" />
               </Link>
               <div>

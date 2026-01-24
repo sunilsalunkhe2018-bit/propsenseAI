@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Shield, Clock, Users, CheckCircle, ArrowRight, Building2, Smartphone } from 'lucide-react';
-import { Button } from '../../components/ui/button';
+import { Button } from '../components/ui/button';
 
 export default function FormaLanding() {
   const features = [
@@ -47,12 +47,12 @@ export default function FormaLanding() {
               <span className="text-xl font-bold text-white">Form A Dubai</span>
             </div>
             <div className="flex items-center gap-4">
-              <Link to="/forma/login">
+              <Link to="/login">
                 <Button variant="ghost" className="text-slate-300 hover:text-white">
                   Login
                 </Button>
               </Link>
-              <Link to="/forma/register">
+              <Link to="/register">
                 <Button className="bg-emerald-500 hover:bg-emerald-600 text-white">
                   Get Started
                 </Button>
@@ -83,13 +83,13 @@ export default function FormaLanding() {
           </p>
           
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/forma/register">
+            <Link to="/register">
               <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white px-8 py-6 text-lg">
                 Start Free Trial
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
             </Link>
-            <Link to="/forma/owner/login">
+            <Link to="/owner/login">
               <Button size="lg" variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800 px-8 py-6 text-lg">
                 Owner Portal
               </Button>
@@ -214,7 +214,7 @@ export default function FormaLanding() {
                 </ul>
               </div>
               <div className="text-center">
-                <Link to="/forma/register">
+                <Link to="/register">
                   <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white px-8">
                     Get Started Free
                   </Button>
@@ -237,7 +237,7 @@ export default function FormaLanding() {
             <p className="text-slate-400 mb-8 max-w-xl mx-auto">
               Join hundreds of Dubai brokers who are saving time and closing deals faster with Form A Dubai.
             </p>
-            <Link to="/forma/register">
+            <Link to="/register">
               <Button size="lg" className="bg-emerald-500 hover:bg-emerald-600 text-white px-8">
                 Create Free Account
               </Button>

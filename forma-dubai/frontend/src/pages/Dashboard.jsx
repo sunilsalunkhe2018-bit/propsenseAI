@@ -5,9 +5,9 @@ import {
   ChevronRight, LogOut, User, Bell, Search,
   FileStack, Users, CreditCard, Settings
 } from 'lucide-react';
-import { Button } from '../../components/ui/button';
-import { Input } from '../../components/ui/input';
-import { getDashboardStats, listApplications, getBrokerProfile, getStatusColor, getStatusLabel } from '../../utils/formaApi';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { getDashboardStats, listApplications, getBrokerProfile, getStatusColor, getStatusLabel } from '../utils/api';
 import { toast } from 'sonner';
 
 export default function FormaDashboard() {
@@ -22,7 +22,7 @@ export default function FormaDashboard() {
   useEffect(() => {
     const token = localStorage.getItem('forma_token');
     if (!token) {
-      navigate('/forma/login');
+      navigate('/login');
       return;
     }
     loadDashboard();
@@ -92,15 +92,15 @@ export default function FormaDashboard() {
           </div>
 
           <nav className="space-y-2">
-            <Link to="/forma/dashboard" className="flex items-center gap-3 px-4 py-3 bg-emerald-500/10 text-emerald-400 rounded-lg">
+            <Link to="/dashboard" className="flex items-center gap-3 px-4 py-3 bg-emerald-500/10 text-emerald-400 rounded-lg">
               <FileStack className="w-5 h-5" />
               <span>Applications</span>
             </Link>
-            <Link to="/forma/payments" className="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg">
+            <Link to="/payments" className="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg">
               <CreditCard className="w-5 h-5" />
               <span>Payments</span>
             </Link>
-            <Link to="/forma/settings" className="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg">
+            <Link to="/settings" className="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-700/50 rounded-lg">
               <Settings className="w-5 h-5" />
               <span>Settings</span>
             </Link>
@@ -136,7 +136,7 @@ export default function FormaDashboard() {
             <Button variant="outline" size="icon" className="border-slate-700 text-slate-400">
               <Bell className="w-5 h-5" />
             </Button>
-            <Link to="/forma/new">
+            <Link to="/new">
               <Button className="bg-emerald-500 hover:bg-emerald-600 text-white">
                 <Plus className="w-5 h-5 mr-2" />
                 New Application
@@ -198,7 +198,7 @@ export default function FormaDashboard() {
               <FileText className="w-12 h-12 text-slate-600 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-white mb-2">No applications yet</h3>
               <p className="text-slate-400 mb-6">Create your first Form A application to get started</p>
-              <Link to="/forma/new">
+              <Link to="/new">
                 <Button className="bg-emerald-500 hover:bg-emerald-600 text-white">
                   <Plus className="w-5 h-5 mr-2" />
                   Create Application
@@ -210,7 +210,7 @@ export default function FormaDashboard() {
               {filteredApplications.map((app) => (
                 <Link 
                   key={app.id} 
-                  to={`/forma/application/${app.id}`}
+                  to={`/application/${app.id}`}
                   className="flex items-center justify-between p-6 hover:bg-slate-700/30 transition-colors"
                 >
                   <div className="flex items-center gap-4">
