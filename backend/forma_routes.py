@@ -63,25 +63,40 @@ async def create_forma_session(user_id: str, email: str, role: str, name: str):
 
 async def get_forma_user(request: Request) -> Optional[dict]:
     """Get current Form A user from session token"""
-    # Try cookie first
-    session_token = request.cookies.get("session_token")
+    import logging
+    logger = logging.getLogger(__name__)
     
-    # Fallback to Authorization header
+    # For Form A, prioritize Authorization header (Bearer token) over cookies
+    # This prevents PropertySense session cookies from being used
+    session_token = None
+    
+    # Check Authorization header first
+    auth_header = request.headers.get("Authorization")
+    if auth_header and auth_header.startswith("Bearer "):
+        session_token = auth_header.split(" ")[1]
+        logger.debug(f"get_forma_user - Using Bearer token")
+    
+    # Fallback to cookie only if no Bearer token
     if not session_token:
-        auth_header = request.headers.get("Authorization")
-        if auth_header and auth_header.startswith("Bearer "):
-            session_token = auth_header.split(" ")[1]
+        session_token = request.cookies.get("forma_session_token")  # Use Form A specific cookie
+        if session_token:
+            logger.debug(f"get_forma_user - Using forma_session_token cookie")
     
     if not session_token:
+        logger.debug("get_forma_user - No session token found")
         return None
     
-    # Find session
+    # Find session - must have a forma role to be valid for Form A
     session = await db.user_sessions.find_one(
-        {"session_token": session_token},
+        {
+            "session_token": session_token,
+            "role": {"$in": ["forma_broker", "forma_owner"]}  # Only Form A sessions
+        },
         {"_id": 0}
     )
     
     if not session:
+        logger.debug(f"get_forma_user - No Form A session found for token")
         return None
     
     # Check expiry
