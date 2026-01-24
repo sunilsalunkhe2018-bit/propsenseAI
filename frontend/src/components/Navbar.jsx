@@ -57,14 +57,11 @@ const Navbar = () => {
     }
 
     try {
-      // Get auth token from localStorage
-      const authToken = localStorage.getItem('token');
-      
-      // Generate SSO token
+      // Generate SSO token using cookie-based auth
       const response = await fetch(`${API_URL}/api/sso/generate-token?target_app=forma`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
-          'Authorization': `Bearer ${authToken}`,
           'Content-Type': 'application/json'
         },
       });
