@@ -145,48 +145,58 @@ async def validate_sso_token(request: Request):
         collection = db.forma_brokers
         forma_role = "forma_broker"
     
-    # Check if user already exists
-    existing_user = await collection.find_one({"email": email})
+    # Use find_one_and_update with upsert to prevent race conditions
+    from uuid import uuid4
+    new_user_id = str(uuid4())
+    now = datetime.now(timezone.utc).isoformat()
     
-    if existing_user:
-        # User exists, create session
-        user_id = existing_user["id"]
-    else:
-        # Create new user in Form A
-        from uuid import uuid4
-        user_id = str(uuid4())
-        
-        if forma_role == "forma_broker":
-            new_user = {
-                "id": user_id,
+    if forma_role == "forma_broker":
+        update_doc = {
+            "$setOnInsert": {
+                "id": new_user_id,
                 "email": email,
-                "name": name,
                 "phone": "",
                 "company_name": user_data.get("agency_details", {}).get("agency_name", "") if user_data.get("agency_details") else "",
                 "rera_license": user_data.get("agency_details", {}).get("rera_number", "") if user_data.get("agency_details") else "",
                 "broker_card_number": "",
-                "hashed_password": "",  # SSO users don't need password
-                "is_verified": True,  # Auto-verify SSO users
+                "hashed_password": "",
+                "is_verified": True,
                 "is_active": True,
                 "auth_provider": "sso",
-                "ps_user_id": ps_user_id,  # Link to PropertySense user
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "updated_at": datetime.now(timezone.utc).isoformat()
-            }
-        else:
-            new_user = {
-                "id": user_id,
-                "email": email,
+                "ps_user_id": ps_user_id,
+                "created_at": now
+            },
+            "$set": {
                 "name": name,
+                "updated_at": now
+            }
+        }
+    else:
+        update_doc = {
+            "$setOnInsert": {
+                "id": new_user_id,
+                "email": email,
                 "phone": "",
                 "hashed_password": "",
                 "is_active": True,
                 "auth_provider": "sso",
                 "ps_user_id": ps_user_id,
-                "created_at": datetime.now(timezone.utc).isoformat()
+                "created_at": now
+            },
+            "$set": {
+                "name": name
             }
-        
-        await collection.insert_one(new_user)
+        }
+    
+    # Upsert - create if not exists, update name if exists
+    result = await collection.find_one_and_update(
+        {"email": email},
+        update_doc,
+        upsert=True,
+        return_document=True
+    )
+    
+    user_id = result["id"]
     
     # Create session token for Form A Dubai
     session_token = generate_session_token()
@@ -198,6 +208,8 @@ async def validate_sso_token(request: Request):
         "email": email,
         "role": forma_role,
         "name": name,
+        "from_propertysense": True,  # Flag to show "Return to Portal" button
+        "ps_user_id": ps_user_id,
         "created_at": datetime.now(timezone.utc).isoformat(),
         "expires_at": expires_at.isoformat()
     }
@@ -209,6 +221,7 @@ async def validate_sso_token(request: Request):
         "access_token": session_token,
         "token_type": "bearer",
         "role": forma_role,
+        "from_propertysense": True,
         "user": {
             "id": user_id,
             "email": email,
