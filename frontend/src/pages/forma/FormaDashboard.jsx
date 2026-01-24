@@ -54,7 +54,17 @@ export default function FormaDashboard() {
   const handleLogout = () => {
     localStorage.removeItem('forma_token');
     localStorage.removeItem('forma_broker');
+    localStorage.removeItem('forma_from_propertysense');
     navigate('/forma');
+  };
+
+  const returnToPropertySense = () => {
+    // Clear Form A session but keep PropertySense session (cookies)
+    localStorage.removeItem('forma_token');
+    localStorage.removeItem('forma_broker');
+    localStorage.removeItem('forma_from_propertysense');
+    // Navigate back to main portal
+    window.location.href = '/';
   };
 
   const filteredApplications = applications.filter(app => {
