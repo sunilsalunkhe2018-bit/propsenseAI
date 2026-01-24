@@ -128,7 +128,15 @@ export default function FormaSettings() {
   const handleLogout = () => {
     localStorage.removeItem('forma_token');
     localStorage.removeItem('forma_broker');
+    localStorage.removeItem('forma_from_propertysense');
     navigate('/forma');
+  };
+
+  const returnToPropertySense = () => {
+    localStorage.removeItem('forma_token');
+    localStorage.removeItem('forma_broker');
+    localStorage.removeItem('forma_from_propertysense');
+    window.location.href = '/';
   };
 
   if (loading) {
