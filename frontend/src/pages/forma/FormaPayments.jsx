@@ -81,7 +81,15 @@ export default function FormaPayments() {
   const handleLogout = () => {
     localStorage.removeItem('forma_token');
     localStorage.removeItem('forma_broker');
+    localStorage.removeItem('forma_from_propertysense');
     navigate('/forma');
+  };
+
+  const returnToPropertySense = () => {
+    localStorage.removeItem('forma_token');
+    localStorage.removeItem('forma_broker');
+    localStorage.removeItem('forma_from_propertysense');
+    window.location.href = '/';
   };
 
   const getStatusColor = (status) => {
