@@ -185,6 +185,17 @@ export default function FormaSettings() {
               <p className="text-slate-500 text-xs truncate">{broker?.email}</p>
             </div>
           </div>
+          {fromPropertySense && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="w-full mb-2 border-brand-500/50 text-brand-400 hover:bg-brand-500/10"
+              onClick={returnToPropertySense}
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to PropertySense
+            </Button>
+          )}
           <Button variant="outline" size="sm" className="w-full border-slate-600 text-slate-400" onClick={handleLogout}>
             <LogOut className="w-4 h-4 mr-2" />
             Logout
