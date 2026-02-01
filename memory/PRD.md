@@ -14,14 +14,22 @@ Build a comprehensive real estate platform for Dubai with AI-powered features, a
 ## What's Been Implemented
 
 ### PropertySense Core Features
-- Complete Authentication & Authorization (RBAC)
-- Agent/Seller Registration with enhanced fields
-- Agent Dashboard with stats and lead management
-- Property Listings with approval workflow
-- Lead Management with auto-creation from inquiries
-- AI Features (Recommendations, Insights, Comparison, Valuation)
-- Google OAuth integration
-- Admin Dashboard
+- [x] Complete Authentication & Authorization (RBAC)
+- [x] Agent/Seller Registration with enhanced fields
+- [x] Agent Dashboard with stats and lead management
+- [x] Property Listings with approval workflow
+- [x] Lead Management with auto-creation from inquiries
+- [x] AI Features (Recommendations, Insights, Comparison, Valuation)
+- [x] Google OAuth integration
+- [x] Admin Dashboard
+- [x] SSO Routes (`/api/sso/*`) for cross-app authentication to Form A Dubai
+
+### Form A Dubai (Standalone - `/app/forma-dubai/`)
+**Note**: This is a separate application. See `/app/forma-dubai/` for its codebase.
+- Broker dashboard, application management, document upload
+- Owner portal with approval workflow
+- SSO integration with PropertySense
+- Stripe payments and Twilio WhatsApp notifications (scaffolded)
 
 ---
 
