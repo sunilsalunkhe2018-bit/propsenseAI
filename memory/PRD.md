@@ -3,55 +3,17 @@
 ## Original Problem Statement
 Build a comprehensive real estate platform for Dubai with AI-powered features, agent/seller dashboards, and property management capabilities.
 
-## New Feature: Form A Dubai
-A standalone service for Dubai brokers to manage Form A (property marketing authorization) applications. Can be sold as independent product or embedded in PropertySense.
+## Architecture Update (February 2025)
+**Form A Dubai has been extracted as a standalone application** located at `/app/forma-dubai/`. The redundant Form A code has been **removed from PropertySense** to eliminate code duplication and maintenance overhead.
+
+- **PropertySense (This App)**: Main real estate portal at `/app/backend` and `/app/frontend`
+- **Form A Dubai (Standalone)**: Separate application at `/app/forma-dubai/` with its own backend/frontend
 
 ---
 
 ## What's Been Implemented
 
-### Form A Dubai (Updated - January 2025)
-**Standalone App at `/forma/*` + Embedded in PropertySense Toolkit**
-
-#### Broker Features
-- [x] Landing page with features showcase and pricing (AED 50/application)
-- [x] Broker registration and login with session-based auth
-- [x] Dashboard with application stats and list view
-- [x] Multi-step application creation (Property Details → Owner Info → Review)
-- [x] Application detail view with progress stages
-- [x] Document upload (Title Deed, Emirates ID, etc.)
-- [x] NOC (No Objection Certificate) generation
-- [x] E-signature capture using react-signature-canvas
-- [x] Copy-to-clipboard for DLD portal form fields
-- [x] DLD portal deep linking
-- [x] Activity log tracking
-- [x] **Payments page** - View payment history and stats
-- [x] **Settings page** - Profile, notifications, and security settings
-
-#### Owner Portal
-- [x] Owner registration and login
-- [x] Dashboard showing pending/active/expired authorizations
-- [x] Approve/reject Form A requests
-- [x] Sign NOC documents electronically
-- [x] API key management for system integration
-
-#### SSO (Single Sign-On) - NEW
-- [x] Token-based SSO from PropertySense to Form A Dubai
-- [x] SSO endpoints: `/api/sso/generate-token`, `/api/sso/validate-token`, `/api/sso/user-info`
-- [x] SSO callback page at `/forma/sso-callback`
-- [x] "Sign in with PropertySense" button on Form A login page
-- [x] Auto-create Form A broker/owner accounts from PropertySense users
-- [x] Role mapping: Agents/Sellers → Brokers, Buyers → Owners
-
-#### REST API for Owner Systems
-- [x] GET `/api/forma/api/v1/authorizations` - List authorizations
-- [x] GET `/api/forma/api/v1/authorizations/{id}` - Get single authorization
-- [x] POST `/api/forma/api/v1/authorizations/{id}/approve` - Approve via API
-
-#### Integration with PropertySense
-- [x] Form A Dubai link in Toolkit dropdown with SSO support
-
-### Previously Implemented Features
+### PropertySense Core Features
 - Complete Authentication & Authorization (RBAC)
 - Agent/Seller Registration with enhanced fields
 - Agent Dashboard with stats and lead management
