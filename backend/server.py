@@ -92,7 +92,7 @@ app.mount("/api/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads
 cors_origins = [
     "http://localhost:3000",
     "https://localhost:3000",
-    "https://dubairealforms.preview.emergentagent.com",
+    "https://dubai-forms.preview.emergentagent.com",
 ]
 
 app.add_middleware(
