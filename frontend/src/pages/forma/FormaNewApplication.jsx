@@ -354,6 +354,23 @@ export default function FormaNewApplication() {
                 <p className="text-slate-500 text-xs mt-4">
                   Secure payment powered by Stripe
                 </p>
+
+                {/* Test Mode Button */}
+                <div className="mt-8 pt-6 border-t border-slate-700">
+                  <p className="text-yellow-500 text-sm mb-3">🧪 Testing Mode</p>
+                  <Button 
+                    type="button"
+                    onClick={handleMockPayment}
+                    variant="outline"
+                    className="border-yellow-500/50 text-yellow-400 hover:bg-yellow-500/10"
+                    disabled={loading}
+                  >
+                    Skip Payment (Test Mode)
+                  </Button>
+                  <p className="text-slate-600 text-xs mt-2">
+                    Use this to test the full flow without real payment
+                  </p>
+                </div>
               </div>
             </div>
           )}
