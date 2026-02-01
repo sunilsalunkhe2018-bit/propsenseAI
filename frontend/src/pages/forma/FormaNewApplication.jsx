@@ -130,6 +130,38 @@ export default function FormaNewApplication() {
     }
   };
 
+  const handleMockPayment = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem('forma_token');
+      
+      const response = await fetch(`${API_URL}/api/forma/payments/mock-payment`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create mock payment');
+      }
+
+      const data = await response.json();
+      
+      // Store mock session and proceed
+      localStorage.setItem('forma_payment_session', data.session_id);
+      setPaymentVerified(true);
+      setPaymentSessionId(data.session_id);
+      setStep(1);
+      toast.success('Test payment successful! You can now create an application.');
+    } catch (error) {
+      toast.error(error.message || 'Mock payment failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData(prev => ({
