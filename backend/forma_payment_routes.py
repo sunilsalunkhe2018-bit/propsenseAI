@@ -157,6 +157,49 @@ async def initiate_payment(request: Request, payment_request: PaymentInitRequest
         raise HTTPException(status_code=500, detail=f"Payment initiation failed: {str(e)}")
 
 
+@router.post("/mock-payment")
+async def create_mock_payment(request: Request):
+    """
+    Create a mock payment for testing purposes
+    This bypasses Stripe and creates a 'paid' payment session
+    """
+    import uuid
+    
+    # Get current pricing
+    pricing = await get_payment_pricing()
+    
+    # Generate mock session ID
+    mock_session_id = f"mock_{uuid.uuid4().hex[:24]}"
+    
+    # Create paid payment transaction
+    transaction_doc = {
+        "session_id": mock_session_id,
+        "amount": pricing["amount"],
+        "currency": pricing["currency"],
+        "payment_status": "paid",
+        "status": "complete",
+        "is_mock": True,
+        "metadata": {
+            "payment_type": "forma_application",
+            "mock": True,
+            "timestamp": datetime.now(timezone.utc).isoformat()
+        },
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "updated_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await payment_transactions.insert_one(transaction_doc)
+    logger.info(f"Mock payment created: session_id={mock_session_id}")
+    
+    return {
+        "session_id": mock_session_id,
+        "amount": pricing["amount"],
+        "currency": pricing["currency"],
+        "payment_status": "paid",
+        "message": "Mock payment created for testing"
+    }
+
+
 @router.get("/status/{session_id}")
 async def get_payment_status(request: Request, session_id: str):
     """
