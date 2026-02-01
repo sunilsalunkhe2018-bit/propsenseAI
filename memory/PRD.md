@@ -34,81 +34,39 @@ Build a comprehensive real estate platform for Dubai with AI-powered features, a
 ---
 
 ## Tech Stack
-- **Frontend**: React, TailwindCSS, Shadcn/UI, react-signature-canvas
+- **Frontend**: React, TailwindCSS, Shadcn/UI
 - **Backend**: FastAPI, Python
 - **Database**: MongoDB
 - **Auth**: Session-based authentication, Token-based SSO
-- **PDF Generation**: ReportLab (for NOC documents)
-- **Payments**: Stripe (emergentintegrations library)
-- **Notifications**: Twilio WhatsApp Business API
 
 ---
 
-## API Endpoints (Form A Dubai)
+## API Endpoints (PropertySense)
 
-### SSO APIs
+### SSO APIs (For Form A Dubai Integration)
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/sso/generate-token` | POST | Generate SSO token for authenticated user |
 | `/api/sso/validate-token` | POST | Validate SSO token and create Form A session |
 | `/api/sso/user-info` | GET | Get current user SSO status |
 
-### Payment APIs (NEW)
+### Core APIs
 | Endpoint | Method | Description |
 |----------|--------|-------------|
-| `/api/forma/payments/pricing` | GET | Get current application fee pricing |
-| `/api/forma/payments/pricing` | PUT | Admin: Update pricing |
-| `/api/forma/payments/initiate` | POST | Initiate Stripe checkout |
-| `/api/forma/payments/status/{session_id}` | GET | Check payment status |
-| `/api/forma/payments/verify/{session_id}` | GET | Verify payment for app creation |
-| `/api/forma/payments/history` | GET | Get broker's payment history |
-
-### Notification APIs (NEW)
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/forma/notifications/send` | POST | Send WhatsApp notification |
-| `/api/forma/notifications/send-form-a-request` | POST | Notify owner of new request |
-| `/api/forma/notifications/send-noc-ready` | POST | Notify owner NOC is ready |
-| `/api/forma/notifications/send-expiry-reminder` | POST | Send contract expiry reminder |
-| `/api/forma/notifications/templates` | GET | Get notification templates |
-| `/api/forma/notifications/settings` | GET/PUT | Get/Update notification settings |
-| `/api/forma/notifications/logs` | GET | Get notification logs |
-
-### Broker APIs
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/forma/broker/register` | POST | Register new broker |
-| `/api/forma/broker/login` | POST | Broker login |
-| `/api/forma/broker/profile` | GET/PUT | Get/Update broker profile |
-| `/api/forma/applications` | POST | Create application |
-| `/api/forma/applications` | GET | List applications |
-| `/api/forma/applications/{id}` | GET | Get application |
-| `/api/forma/applications/{id}` | PUT | Update application |
-| `/api/forma/applications/{id}/documents` | POST | Upload document |
-| `/api/forma/applications/{id}/generate-noc` | POST | Generate NOC |
-| `/api/forma/applications/{id}/sign-noc` | POST | Sign NOC |
-| `/api/forma/applications/{id}/mark-submitted` | POST | Mark submitted to DLD |
-| `/api/forma/dashboard/stats` | GET | Dashboard statistics |
-| `/api/forma/payments` | GET | List payment history |
-
-### Owner APIs
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/forma/owner/register` | POST | Register owner |
-| `/api/forma/owner/login` | POST | Owner login |
-| `/api/forma/owner/dashboard` | GET | Owner dashboard |
-| `/api/forma/owner/approve/{id}` | POST | Approve/reject |
-| `/api/forma/owner/api-keys` | POST/GET/DELETE | Manage API keys |
+| `/api/auth/*` | Various | Authentication routes |
+| `/api/admin/*` | Various | Admin dashboard routes |
+| `/api/agent/*` | Various | Agent dashboard routes |
+| `/api/properties/*` | Various | Property management |
+| `/api/leads/*` | Various | Lead management |
+| `/api/chat/*` | Various | AI chat features |
 
 ---
 
-## Database Collections (Form A)
-- `forma_brokers` - Broker accounts (includes SSO users with `auth_provider: 'sso'`)
-- `forma_owners` - Owner portal accounts
-- `forma_applications` - Form A applications
-- `forma_payments` - Payment records
-- `forma_notifications` - Notification records
-- `forma_api_keys` - Owner API keys
+## Database Collections (PropertySense)
+- `users` - User accounts
+- `properties` - Property listings
+- `leads` - Lead records
+- `chat_history` - AI chat history
 - `user_sessions` - Shared session storage for SSO
 
 ---
