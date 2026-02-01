@@ -74,42 +74,52 @@ Build a comprehensive real estate platform for Dubai with AI-powered features, a
 ## Prioritized Backlog
 
 ### P0 (Critical)
-- None currently
+- [x] ~~Remove redundant Form A code from PropertySense~~ (DONE - Feb 2025)
+- [ ] Fix broken PropertySense local development environment
 
-### P1 (High Priority)
-- [x] WhatsApp Business integration for owner notifications (Twilio)
-- [x] Stripe payment integration for pay-per-application
-- [ ] Email integration (SendGrid) for notifications
-- [ ] PDF generation for NOC documents with signatures
+### P1 (High Priority - from Competitive Analysis)
+- [ ] Rent vs Buy Calculator
+- [ ] Verified Listings badge UI
+- [ ] Enhanced search filters (Pet-friendly, Chiller-free, View type)
 
 ### P2 (Medium Priority)
+- [ ] Mortgage Calculator
+- [ ] Area Price Maps
+- [ ] Commercial Properties section
 - [ ] Property Management Phase 2: Rent Collection
 - [ ] Property Management Phase 3: Maintenance Ticketing
-- [ ] Property Management Phase 4: Analytics Dashboard
-- [ ] Contract expiry alerts
 
 ### P3 (Future)
+- [ ] AI Property Valuation Tool
+- [ ] Off-Plan Projects section
+- [ ] Developer Profiles
+- [ ] Mobile App (iOS/Android)
 - [ ] 3D Virtual Tour solution
-- [ ] Blockchain Data Integrity
-- [ ] Enhanced Data Security
 
 ---
 
 ## Test Credentials
 - **Admin**: admin@propertysense.ai / admin123
 - **Seller**: seller@propertysense.ai / seller123
-- **Form A Broker**: testbroker@test.com / test123
 
 ---
 
 ## URLs
 - **PropertySense**: `/` (main app)
-- **Form A Dubai**: `/forma` (standalone)
-- **Form A Owner Portal**: `/forma/owner/login`
-- **Form A Payments**: `/forma/payments`
-- **Form A Settings**: `/forma/settings`
-- **Form A SSO Callback**: `/forma/sso-callback`
+- **Form A Dubai**: Separate app at `/app/forma-dubai/`
 
 ---
 
-*Last Updated: January 2025*
+## Cleanup Completed (February 2025)
+Removed redundant Form A code from PropertySense:
+- Deleted: `forma_models.py`, `forma_routes.py`, `forma_pdf_service.py`
+- Deleted: `forma_payment_routes.py`, `forma_notification_routes.py`, `stripe_webhook_routes.py`
+- Deleted: `/frontend/src/pages/forma/` directory
+- Deleted: `/frontend/src/utils/formaApi.js`
+- Deleted: `/frontend/src/pages/FormaSSOCallback.jsx`
+- Updated: `server.py` to remove forma route imports
+- Updated: `App.js` to remove forma routes and imports
+
+---
+
+*Last Updated: February 2025*
