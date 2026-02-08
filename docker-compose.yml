@@ -1,49 +1,83 @@
-# PropSense AI - Docker Compose for Local Development
-# Use this to test your containers locally before deploying to Fargate
+# Docker Compose for Local Development and Testing
+# Run: docker-compose up --build
+
+version: '3.8'
 
 services:
   # MongoDB Database
   mongodb:
-    image: mongo:6
-    container_name: propsense-mongodb
+    image: mongo:6.0
+    container_name: propertysense-mongodb
+    restart: unless-stopped
     ports:
       - "27017:27017"
     volumes:
       - mongodb_data:/data/db
     environment:
-      - MONGO_INITDB_DATABASE=propsense_db
+      - MONGO_INITDB_DATABASE=propertysense
+    networks:
+      - propertysense-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
 
-  # FastAPI Backend
+  # PropertySense Backend API
   backend:
     build:
-      context: .
-      dockerfile: Dockerfile.backend
-    container_name: propsense-backend
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: propertysense-backend
+    restart: unless-stopped
     ports:
       - "8001:8001"
     environment:
       - MONGO_URL=mongodb://mongodb:27017
-      - DB_NAME=propsense_db
-      - EMERGENT_LLM_KEY=${EMERGENT_LLM_KEY}
+      - DB_NAME=propertysense
+      - CORS_ORIGINS=http://localhost:3000,http://localhost
       - FRONTEND_URL=http://localhost:3000
+      # Add your API keys here
+      - EMERGENT_LLM_KEY=${EMERGENT_LLM_KEY}
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
+    networks:
+      - propertysense-network
     volumes:
-      - uploads_data:/app/uploads
+      - backend_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
-  # React Frontend (production build)
+  # PropertySense Frontend
   frontend:
     build:
-      context: .
-      dockerfile: Dockerfile.frontend
+      context: ./frontend
+      dockerfile: Dockerfile
       args:
         - REACT_APP_BACKEND_URL=http://localhost:8001
-    container_name: propsense-frontend
+    container_name: propertysense-frontend
+    restart: unless-stopped
     ports:
-      - "80:80"
+      - "3000:80"
     depends_on:
       - backend
+    networks:
+      - propertysense-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  propertysense-network:
+    driver: bridge
 
 volumes:
   mongodb_data:
-  uploads_data:
+  backend_uploads:
