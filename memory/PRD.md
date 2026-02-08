@@ -120,6 +120,31 @@ Removed redundant Form A code from PropertySense:
 - Updated: `server.py` to remove forma route imports
 - Updated: `App.js` to remove forma routes and imports
 
+## AWS Fargate Deployment (February 2025)
+Created comprehensive deployment configurations for both applications:
+
+### Files Created:
+- `/app/backend/Dockerfile` - PropertySense backend container
+- `/app/frontend/Dockerfile` - PropertySense frontend container
+- `/app/frontend/nginx.conf` - Frontend nginx configuration
+- `/app/docker-compose.yml` - Local development compose file
+- `/app/forma-dubai/backend/Dockerfile` - Form A Dubai backend container
+- `/app/forma-dubai/frontend/Dockerfile` - Form A Dubai frontend container  
+- `/app/forma-dubai/docker-compose.yml` - Form A Dubai local compose file
+- `/app/aws/deploy.sh` - Automated deployment script
+- `/app/aws/DEPLOYMENT.md` - Comprehensive deployment guide
+- `/app/aws/.env.template` - Environment variables template
+- `/app/aws/task-definitions/*.json` - AWS Fargate task definitions
+
+### Deployment Commands:
+```bash
+# Local testing
+docker-compose up --build
+
+# AWS Fargate deployment
+./aws/deploy.sh all all
+```
+
 ---
 
 *Last Updated: February 2025*
