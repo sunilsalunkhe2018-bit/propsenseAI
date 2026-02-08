@@ -1,0 +1,839 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'PropertySense & Form A Dubai - Complete AWS Fargate Infrastructure'
+
+# ============================================
+# PARAMETERS - You'll fill these in when deploying
+# ============================================
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: production
+    AllowedValues:
+      - production
+      - staging
+    Description: Environment name for resource naming
+
+  # Domain Configuration
+  PropertySenseDomain:
+    Type: String
+    Default: propertysense.example.com
+    Description: Domain for PropertySense app (e.g., propertysense.yourdomain.com)
+  
+  FormADubaiDomain:
+    Type: String
+    Default: forma.example.com
+    Description: Domain for Form A Dubai app (e.g., forma.yourdomain.com)
+
+  # Database
+  MongoDBConnectionString:
+    Type: String
+    NoEcho: true
+    Description: MongoDB Atlas connection string (mongodb+srv://...)
+
+  # API Keys
+  EmergentLLMKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Emergent LLM Key for AI features (optional)
+
+  StripeAPIKey:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Stripe API Key for payments
+
+  TwilioAccountSID:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Twilio Account SID for WhatsApp
+
+  TwilioAuthToken:
+    Type: String
+    NoEcho: true
+    Default: ''
+    Description: Twilio Auth Token
+
+  TwilioWhatsAppNumber:
+    Type: String
+    Default: ''
+    Description: Twilio WhatsApp sender number (e.g., +14155238886)
+
+  # Container Configuration
+  BackendCPU:
+    Type: Number
+    Default: 512
+    AllowedValues: [256, 512, 1024, 2048, 4096]
+    Description: CPU units for backend containers
+
+  BackendMemory:
+    Type: Number
+    Default: 1024
+    AllowedValues: [512, 1024, 2048, 4096, 8192]
+    Description: Memory (MB) for backend containers
+
+  FrontendCPU:
+    Type: Number
+    Default: 256
+    AllowedValues: [256, 512, 1024, 2048, 4096]
+    Description: CPU units for frontend containers
+
+  FrontendMemory:
+    Type: Number
+    Default: 512
+    AllowedValues: [512, 1024, 2048, 4096, 8192]
+    Description: Memory (MB) for frontend containers
+
+  DesiredCount:
+    Type: Number
+    Default: 2
+    MinValue: 1
+    MaxValue: 10
+    Description: Number of container instances per service
+
+# ============================================
+# RESOURCES
+# ============================================
+Resources:
+
+  # ----------------------------------------
+  # VPC & NETWORKING
+  # ----------------------------------------
+  VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsHostnames: true
+      EnableDnsSupport: true
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-vpc
+
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+    Properties:
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-igw
+
+  InternetGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      InternetGatewayId: !Ref InternetGateway
+      VpcId: !Ref VPC
+
+  # Public Subnets (for Load Balancer)
+  PublicSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.0.1.0/24
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-public-subnet-1
+
+  PublicSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.0.2.0/24
+      MapPublicIpOnLaunch: true
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-public-subnet-2
+
+  # Private Subnets (for Fargate tasks)
+  PrivateSubnet1:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select [0, !GetAZs '']
+      CidrBlock: 10.0.3.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-private-subnet-1
+
+  PrivateSubnet2:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref VPC
+      AvailabilityZone: !Select [1, !GetAZs '']
+      CidrBlock: 10.0.4.0/24
+      MapPublicIpOnLaunch: false
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-private-subnet-2
+
+  # NAT Gateway (allows private subnets to access internet)
+  NatGatewayEIP:
+    Type: AWS::EC2::EIP
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      Domain: vpc
+
+  NatGateway:
+    Type: AWS::EC2::NatGateway
+    Properties:
+      AllocationId: !GetAtt NatGatewayEIP.AllocationId
+      SubnetId: !Ref PublicSubnet1
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-nat
+
+  # Route Tables
+  PublicRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VPC
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-public-routes
+
+  DefaultPublicRoute:
+    Type: AWS::EC2::Route
+    DependsOn: InternetGatewayAttachment
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref InternetGateway
+
+  PublicSubnet1RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnet1
+
+  PublicSubnet2RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PublicRouteTable
+      SubnetId: !Ref PublicSubnet2
+
+  PrivateRouteTable:
+    Type: AWS::EC2::RouteTable
+    Properties:
+      VpcId: !Ref VPC
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-private-routes
+
+  DefaultPrivateRoute:
+    Type: AWS::EC2::Route
+    Properties:
+      RouteTableId: !Ref PrivateRouteTable
+      DestinationCidrBlock: 0.0.0.0/0
+      NatGatewayId: !Ref NatGateway
+
+  PrivateSubnet1RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PrivateRouteTable
+      SubnetId: !Ref PrivateSubnet1
+
+  PrivateSubnet2RouteTableAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Properties:
+      RouteTableId: !Ref PrivateRouteTable
+      SubnetId: !Ref PrivateSubnet2
+
+  # ----------------------------------------
+  # SECURITY GROUPS
+  # ----------------------------------------
+  ALBSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub ${EnvironmentName}-alb-sg
+      GroupDescription: Security group for Application Load Balancer
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-alb-sg
+
+  ECSSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: !Sub ${EnvironmentName}-ecs-sg
+      GroupDescription: Security group for ECS tasks
+      VpcId: !Ref VPC
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 8001
+          ToPort: 8001
+          SourceSecurityGroupId: !Ref ALBSecurityGroup
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          SourceSecurityGroupId: !Ref ALBSecurityGroup
+      Tags:
+        - Key: Name
+          Value: !Sub ${EnvironmentName}-ecs-sg
+
+  # ----------------------------------------
+  # SECRETS MANAGER
+  # ----------------------------------------
+  PropertySenseSecrets:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub ${EnvironmentName}/propertysense/secrets
+      Description: PropertySense application secrets
+      SecretString: !Sub |
+        {
+          "MONGO_URL": "${MongoDBConnectionString}",
+          "EMERGENT_LLM_KEY": "${EmergentLLMKey}",
+          "STRIPE_API_KEY": "${StripeAPIKey}"
+        }
+
+  FormADubaiSecrets:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub ${EnvironmentName}/forma-dubai/secrets
+      Description: Form A Dubai application secrets
+      SecretString: !Sub |
+        {
+          "MONGO_URL": "${MongoDBConnectionString}",
+          "STRIPE_API_KEY": "${StripeAPIKey}",
+          "TWILIO_ACCOUNT_SID": "${TwilioAccountSID}",
+          "TWILIO_AUTH_TOKEN": "${TwilioAuthToken}",
+          "TWILIO_WHATSAPP_NUMBER": "${TwilioWhatsAppNumber}"
+        }
+
+  # ----------------------------------------
+  # ECR REPOSITORIES
+  # ----------------------------------------
+  PropertySenseBackendRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${EnvironmentName}-propertysense-backend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  PropertySenseFrontendRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${EnvironmentName}-propertysense-frontend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  FormADubaiBackendRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${EnvironmentName}-forma-dubai-backend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  FormADubaiFrontendRepo:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: !Sub ${EnvironmentName}-forma-dubai-frontend
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+  # ----------------------------------------
+  # IAM ROLES
+  # ----------------------------------------
+  ECSTaskExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${EnvironmentName}-ecs-execution-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy
+      Policies:
+        - PolicyName: SecretsManagerAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - secretsmanager:GetSecretValue
+                Resource:
+                  - !Ref PropertySenseSecrets
+                  - !Ref FormADubaiSecrets
+
+  ECSTaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub ${EnvironmentName}-ecs-task-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ecs-tasks.amazonaws.com
+            Action: sts:AssumeRole
+
+  # ----------------------------------------
+  # CLOUDWATCH LOG GROUPS
+  # ----------------------------------------
+  PropertySenseBackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/${EnvironmentName}/propertysense-backend
+      RetentionInDays: 30
+
+  PropertySenseFrontendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/${EnvironmentName}/propertysense-frontend
+      RetentionInDays: 30
+
+  FormADubaiBackendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/${EnvironmentName}/forma-dubai-backend
+      RetentionInDays: 30
+
+  FormADubaiFrontendLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /ecs/${EnvironmentName}/forma-dubai-frontend
+      RetentionInDays: 30
+
+  # ----------------------------------------
+  # ECS CLUSTER
+  # ----------------------------------------
+  ECSCluster:
+    Type: AWS::ECS::Cluster
+    Properties:
+      ClusterName: !Sub ${EnvironmentName}-cluster
+      CapacityProviders:
+        - FARGATE
+        - FARGATE_SPOT
+      DefaultCapacityProviderStrategy:
+        - CapacityProvider: FARGATE
+          Weight: 1
+      ClusterSettings:
+        - Name: containerInsights
+          Value: enabled
+
+  # ----------------------------------------
+  # APPLICATION LOAD BALANCERS
+  # ----------------------------------------
+  
+  # PropertySense ALB
+  PropertySenseALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub ${EnvironmentName}-ps-alb
+      Type: application
+      Scheme: internet-facing
+      SecurityGroups:
+        - !Ref ALBSecurityGroup
+      Subnets:
+        - !Ref PublicSubnet1
+        - !Ref PublicSubnet2
+
+  PropertySenseBackendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-ps-backend-tg
+      Port: 8001
+      Protocol: HTTP
+      VpcId: !Ref VPC
+      TargetType: ip
+      HealthCheckPath: /api/
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  PropertySenseFrontendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-ps-frontend-tg
+      Port: 80
+      Protocol: HTTP
+      VpcId: !Ref VPC
+      TargetType: ip
+      HealthCheckPath: /health
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  PropertySenseListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref PropertySenseALB
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref PropertySenseFrontendTargetGroup
+
+  PropertySenseAPIListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref PropertySenseListener
+      Priority: 1
+      Conditions:
+        - Field: path-pattern
+          Values:
+            - /api/*
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref PropertySenseBackendTargetGroup
+
+  # Form A Dubai ALB
+  FormADubaiALB:
+    Type: AWS::ElasticLoadBalancingV2::LoadBalancer
+    Properties:
+      Name: !Sub ${EnvironmentName}-fa-alb
+      Type: application
+      Scheme: internet-facing
+      SecurityGroups:
+        - !Ref ALBSecurityGroup
+      Subnets:
+        - !Ref PublicSubnet1
+        - !Ref PublicSubnet2
+
+  FormADubaiBackendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-fa-backend-tg
+      Port: 8001
+      Protocol: HTTP
+      VpcId: !Ref VPC
+      TargetType: ip
+      HealthCheckPath: /api/
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  FormADubaiFrontendTargetGroup:
+    Type: AWS::ElasticLoadBalancingV2::TargetGroup
+    Properties:
+      Name: !Sub ${EnvironmentName}-fa-frontend-tg
+      Port: 80
+      Protocol: HTTP
+      VpcId: !Ref VPC
+      TargetType: ip
+      HealthCheckPath: /health
+      HealthCheckIntervalSeconds: 30
+      HealthCheckTimeoutSeconds: 5
+      HealthyThresholdCount: 2
+      UnhealthyThresholdCount: 3
+
+  FormADubaiListener:
+    Type: AWS::ElasticLoadBalancingV2::Listener
+    Properties:
+      LoadBalancerArn: !Ref FormADubaiALB
+      Port: 80
+      Protocol: HTTP
+      DefaultActions:
+        - Type: forward
+          TargetGroupArn: !Ref FormADubaiFrontendTargetGroup
+
+  FormADubaiAPIListenerRule:
+    Type: AWS::ElasticLoadBalancingV2::ListenerRule
+    Properties:
+      ListenerArn: !Ref FormADubaiListener
+      Priority: 1
+      Conditions:
+        - Field: path-pattern
+          Values:
+            - /api/*
+      Actions:
+        - Type: forward
+          TargetGroupArn: !Ref FormADubaiBackendTargetGroup
+
+  # ----------------------------------------
+  # ECS TASK DEFINITIONS
+  # ----------------------------------------
+  
+  PropertySenseBackendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-propertysense-backend
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      Cpu: !Ref BackendCPU
+      Memory: !Ref BackendMemory
+      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
+      TaskRoleArn: !GetAtt ECSTaskRole.Arn
+      ContainerDefinitions:
+        - Name: backend
+          Image: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${EnvironmentName}-propertysense-backend:latest
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8001
+              Protocol: tcp
+          Environment:
+            - Name: DB_NAME
+              Value: propertysense
+            - Name: CORS_ORIGINS
+              Value: !Sub https://${PropertySenseDomain}
+            - Name: FRONTEND_URL
+              Value: !Sub https://${PropertySenseDomain}
+          Secrets:
+            - Name: MONGO_URL
+              ValueFrom: !Sub ${PropertySenseSecrets}:MONGO_URL::
+            - Name: EMERGENT_LLM_KEY
+              ValueFrom: !Sub ${PropertySenseSecrets}:EMERGENT_LLM_KEY::
+            - Name: STRIPE_API_KEY
+              ValueFrom: !Sub ${PropertySenseSecrets}:STRIPE_API_KEY::
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref PropertySenseBackendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  PropertySenseFrontendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-propertysense-frontend
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      Cpu: !Ref FrontendCPU
+      Memory: !Ref FrontendMemory
+      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: frontend
+          Image: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${EnvironmentName}-propertysense-frontend:latest
+          Essential: true
+          PortMappings:
+            - ContainerPort: 80
+              Protocol: tcp
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref PropertySenseFrontendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  FormADubaiBackendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-forma-dubai-backend
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      Cpu: !Ref BackendCPU
+      Memory: !Ref BackendMemory
+      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
+      TaskRoleArn: !GetAtt ECSTaskRole.Arn
+      ContainerDefinitions:
+        - Name: backend
+          Image: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${EnvironmentName}-forma-dubai-backend:latest
+          Essential: true
+          PortMappings:
+            - ContainerPort: 8001
+              Protocol: tcp
+          Environment:
+            - Name: DB_NAME
+              Value: forma_dubai
+            - Name: CORS_ORIGINS
+              Value: !Sub https://${FormADubaiDomain}
+            - Name: FRONTEND_URL
+              Value: !Sub https://${FormADubaiDomain}
+            - Name: PROPERTYSENSE_URL
+              Value: !Sub https://${PropertySenseDomain}
+          Secrets:
+            - Name: MONGO_URL
+              ValueFrom: !Sub ${FormADubaiSecrets}:MONGO_URL::
+            - Name: STRIPE_API_KEY
+              ValueFrom: !Sub ${FormADubaiSecrets}:STRIPE_API_KEY::
+            - Name: TWILIO_ACCOUNT_SID
+              ValueFrom: !Sub ${FormADubaiSecrets}:TWILIO_ACCOUNT_SID::
+            - Name: TWILIO_AUTH_TOKEN
+              ValueFrom: !Sub ${FormADubaiSecrets}:TWILIO_AUTH_TOKEN::
+            - Name: TWILIO_WHATSAPP_NUMBER
+              ValueFrom: !Sub ${FormADubaiSecrets}:TWILIO_WHATSAPP_NUMBER::
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref FormADubaiBackendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  FormADubaiFrontendTaskDefinition:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      Family: !Sub ${EnvironmentName}-forma-dubai-frontend
+      NetworkMode: awsvpc
+      RequiresCompatibilities:
+        - FARGATE
+      Cpu: !Ref FrontendCPU
+      Memory: !Ref FrontendMemory
+      ExecutionRoleArn: !GetAtt ECSTaskExecutionRole.Arn
+      ContainerDefinitions:
+        - Name: frontend
+          Image: !Sub ${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com/${EnvironmentName}-forma-dubai-frontend:latest
+          Essential: true
+          PortMappings:
+            - ContainerPort: 80
+              Protocol: tcp
+          LogConfiguration:
+            LogDriver: awslogs
+            Options:
+              awslogs-group: !Ref FormADubaiFrontendLogGroup
+              awslogs-region: !Ref AWS::Region
+              awslogs-stream-prefix: ecs
+
+  # ----------------------------------------
+  # ECS SERVICES
+  # ----------------------------------------
+  
+  PropertySenseBackendService:
+    Type: AWS::ECS::Service
+    DependsOn: PropertySenseAPIListenerRule
+    Properties:
+      ServiceName: !Sub ${EnvironmentName}-propertysense-backend
+      Cluster: !Ref ECSCluster
+      TaskDefinition: !Ref PropertySenseBackendTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref ECSSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnet1
+            - !Ref PrivateSubnet2
+      LoadBalancers:
+        - ContainerName: backend
+          ContainerPort: 8001
+          TargetGroupArn: !Ref PropertySenseBackendTargetGroup
+
+  PropertySenseFrontendService:
+    Type: AWS::ECS::Service
+    DependsOn: PropertySenseListener
+    Properties:
+      ServiceName: !Sub ${EnvironmentName}-propertysense-frontend
+      Cluster: !Ref ECSCluster
+      TaskDefinition: !Ref PropertySenseFrontendTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref ECSSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnet1
+            - !Ref PrivateSubnet2
+      LoadBalancers:
+        - ContainerName: frontend
+          ContainerPort: 80
+          TargetGroupArn: !Ref PropertySenseFrontendTargetGroup
+
+  FormADubaiBackendService:
+    Type: AWS::ECS::Service
+    DependsOn: FormADubaiAPIListenerRule
+    Properties:
+      ServiceName: !Sub ${EnvironmentName}-forma-dubai-backend
+      Cluster: !Ref ECSCluster
+      TaskDefinition: !Ref FormADubaiBackendTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref ECSSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnet1
+            - !Ref PrivateSubnet2
+      LoadBalancers:
+        - ContainerName: backend
+          ContainerPort: 8001
+          TargetGroupArn: !Ref FormADubaiBackendTargetGroup
+
+  FormADubaiFrontendService:
+    Type: AWS::ECS::Service
+    DependsOn: FormADubaiListener
+    Properties:
+      ServiceName: !Sub ${EnvironmentName}-forma-dubai-frontend
+      Cluster: !Ref ECSCluster
+      TaskDefinition: !Ref FormADubaiFrontendTaskDefinition
+      DesiredCount: !Ref DesiredCount
+      LaunchType: FARGATE
+      NetworkConfiguration:
+        AwsvpcConfiguration:
+          AssignPublicIp: DISABLED
+          SecurityGroups:
+            - !Ref ECSSecurityGroup
+          Subnets:
+            - !Ref PrivateSubnet1
+            - !Ref PrivateSubnet2
+      LoadBalancers:
+        - ContainerName: frontend
+          ContainerPort: 80
+          TargetGroupArn: !Ref FormADubaiFrontendTargetGroup
+
+# ============================================
+# OUTPUTS - Important URLs and IDs
+# ============================================
+Outputs:
+  VPCId:
+    Description: VPC ID
+    Value: !Ref VPC
+    Export:
+      Name: !Sub ${EnvironmentName}-VPCId
+
+  ECSClusterName:
+    Description: ECS Cluster Name
+    Value: !Ref ECSCluster
+    Export:
+      Name: !Sub ${EnvironmentName}-ECSCluster
+
+  PropertySenseURL:
+    Description: PropertySense Application URL
+    Value: !Sub http://${PropertySenseALB.DNSName}
+    Export:
+      Name: !Sub ${EnvironmentName}-PropertySenseURL
+
+  FormADubaiURL:
+    Description: Form A Dubai Application URL
+    Value: !Sub http://${FormADubaiALB.DNSName}
+    Export:
+      Name: !Sub ${EnvironmentName}-FormADubaiURL
+
+  PropertySenseBackendRepoURI:
+    Description: PropertySense Backend ECR Repository URI
+    Value: !GetAtt PropertySenseBackendRepo.RepositoryUri
+
+  PropertySenseFrontendRepoURI:
+    Description: PropertySense Frontend ECR Repository URI
+    Value: !GetAtt PropertySenseFrontendRepo.RepositoryUri
+
+  FormADubaiBackendRepoURI:
+    Description: Form A Dubai Backend ECR Repository URI
+    Value: !GetAtt FormADubaiBackendRepo.RepositoryUri
+
+  FormADubaiFrontendRepoURI:
+    Description: Form A Dubai Frontend ECR Repository URI
+    Value: !GetAtt FormADubaiFrontendRepo.RepositoryUri
+
+  DeploymentInstructions:
+    Description: Next steps after stack creation
+    Value: |
+      1. Build and push Docker images to ECR repositories (see ECR URIs above)
+      2. Update ECS services to deploy: aws ecs update-service --cluster <cluster> --service <service> --force-new-deployment
+      3. Point your domains to the ALB DNS names
+      4. (Optional) Add HTTPS by creating ACM certificates and updating ALB listeners
