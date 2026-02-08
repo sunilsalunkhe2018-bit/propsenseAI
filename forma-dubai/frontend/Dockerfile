@@ -1,5 +1,6 @@
-# Build stage
-FROM node:18-alpine as build
+# Form A Dubai Frontend - Dockerfile for AWS Fargate
+# Stage 1: Build
+FROM node:18-alpine AS builder
 
 WORKDIR /app
 
@@ -12,18 +13,27 @@ RUN yarn install --frozen-lockfile
 # Copy source code
 COPY . .
 
-# Build the app
+# Build arguments for environment variables
+ARG REACT_APP_API_URL
+ENV REACT_APP_API_URL=$REACT_APP_API_URL
+
+# Build the application
 RUN yarn build
 
-# Production stage
+# Stage 2: Production
 FROM nginx:alpine
 
-# Copy built files
-COPY --from=build /app/build /usr/share/nginx/html
-
-# Copy nginx config
+# Copy custom nginx config
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# Copy built assets from builder stage
+COPY --from=builder /app/build /usr/share/nginx/html
+
+# Expose port
 EXPOSE 80
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost/health || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]
