@@ -1,49 +1,84 @@
+# Docker Compose for Form A Dubai - Local Development
 version: '3.8'
 
 services:
+  # MongoDB Database
   mongodb:
-    image: mongo:6
-    container_name: forma_mongodb
+    image: mongo:6.0
+    container_name: forma-mongodb
+    restart: unless-stopped
     ports:
-      - "27017:27017"
+      - "27018:27017"
     volumes:
-      - forma_mongo_data:/data/db
+      - forma_mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=forma_dubai
     networks:
-      - forma_network
+      - forma-network
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
 
+  # Form A Dubai Backend API
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
-    container_name: forma_backend
+    container_name: forma-backend
+    restart: unless-stopped
     ports:
-      - "8002:8002"
+      - "8002:8001"
     environment:
       - MONGO_URL=mongodb://mongodb:27017
       - DB_NAME=forma_dubai
+      - CORS_ORIGINS=http://localhost:3001,http://localhost
       - FRONTEND_URL=http://localhost:3001
+      - PROPERTYSENSE_URL=http://localhost:3000
+      # Add your API keys here
+      - STRIPE_API_KEY=${STRIPE_API_KEY}
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN}
+      - TWILIO_WHATSAPP_NUMBER=${TWILIO_WHATSAPP_NUMBER}
     depends_on:
-      - mongodb
+      mongodb:
+        condition: service_healthy
     networks:
-      - forma_network
+      - forma-network
+    volumes:
+      - forma_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/api/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
+  # Form A Dubai Frontend
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
-    container_name: forma_frontend
+      args:
+        - REACT_APP_API_URL=http://localhost:8002
+    container_name: forma-frontend
+    restart: unless-stopped
     ports:
       - "3001:80"
-    environment:
-      - REACT_APP_API_URL=http://localhost:8002
     depends_on:
       - backend
     networks:
-      - forma_network
-
-volumes:
-  forma_mongo_data:
+      - forma-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
 networks:
-  forma_network:
+  forma-network:
     driver: bridge
+
+volumes:
+  forma_mongodb_data:
+  forma_uploads:
