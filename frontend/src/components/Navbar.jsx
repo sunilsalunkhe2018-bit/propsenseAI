@@ -160,13 +160,13 @@ const Navbar = () => {
                 </Link>
                 <div className="border-t border-gray-100 my-1"></div>
                 <a
-                  href="/forma"
-                  onClick={(e) => handleFormANavigation(e, 'forma_broker')}
+                  href={FORMA_DUBAI_URL}
+                  onClick={handleFormANavigation}
                   className={`block px-4 py-2 text-sm text-gray-700 hover:bg-brand-50 hover:text-brand-500 ${isRTL ? 'text-right' : ''}`}
                 >
                   <FileText className={`w-4 h-4 inline ${isRTL ? 'ml-2' : 'mr-2'}`} />
                   Form A Dubai
-                  {isAuthenticated && <ExternalLink className={`w-3 h-3 inline ${isRTL ? 'mr-2' : 'ml-2'} opacity-50`} />}
+                  <ExternalLink className={`w-3 h-3 inline ${isRTL ? 'mr-2' : 'ml-2'} opacity-50`} />
                 </a>
               </div>
             </div>
