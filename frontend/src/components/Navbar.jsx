@@ -9,6 +9,9 @@ import { getLeadNotifications } from '../utils/api';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Form A Dubai standalone app URL - update this when deployed
+const FORMA_DUBAI_URL = process.env.REACT_APP_FORMA_DUBAI_URL || 'https://forma-dubai.example.com';
+
 const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
