@@ -50,17 +50,17 @@ const Navbar = () => {
   };
 
   // Handle Form A Dubai SSO navigation
-  const handleFormANavigation = async (e, targetRole = 'forma_broker') => {
+  const handleFormANavigation = async (e) => {
     e.preventDefault();
     
     if (!isAuthenticated) {
-      // Not logged in, redirect to Form A login page
-      navigate('/forma/login');
+      // Not logged in, redirect to Form A Dubai directly
+      window.open(FORMA_DUBAI_URL, '_blank');
       return;
     }
 
     try {
-      // Generate SSO token using cookie-based auth
+      // Generate SSO token for authenticated users
       const response = await fetch(`${API_URL}/api/sso/generate-token?target_app=forma`, {
         method: 'POST',
         credentials: 'include',
@@ -71,16 +71,16 @@ const Navbar = () => {
 
       if (response.ok) {
         const data = await response.json();
-        // Navigate to Form A with SSO token
-        navigate(`/forma/sso-callback?token=${encodeURIComponent(data.sso_token)}&role=${targetRole}`);
+        // Navigate to Form A Dubai with SSO token
+        window.open(`${FORMA_DUBAI_URL}/sso-callback?token=${encodeURIComponent(data.sso_token)}`, '_blank');
       } else {
-        // Fallback to regular Form A page
+        // Fallback to regular Form A Dubai page
         console.error('SSO token generation failed:', response.status);
-        navigate('/forma');
+        window.open(FORMA_DUBAI_URL, '_blank');
       }
     } catch (error) {
       console.error('SSO error:', error);
-      navigate('/forma');
+      window.open(FORMA_DUBAI_URL, '_blank');
     }
   };
 
