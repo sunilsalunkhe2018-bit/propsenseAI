@@ -60,6 +60,9 @@ api_router.include_router(agent_routes)
 # Include SSO routes (for cross-app authentication)
 api_router.include_router(sso_routes)
 
+# Include rent collection routes
+api_router.include_router(rent_collection_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
 
