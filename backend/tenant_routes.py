@@ -650,3 +650,314 @@ async def get_dashboard_stats(request: Request):
             "unread": unread_notifications
         }
     }
+
+
+# ==================== TENANT VERIFICATION ====================
+
+@router.put("/tenants/{tenant_id}/verification")
+async def update_tenant_verification(request: Request, tenant_id: str, verification_data: dict):
+    """Update tenant verification status"""
+    user = await verify_landlord_access(request)
+    
+    # Get tenant
+    tenant = await tenants_collection.find_one({
+        "_id": ObjectId(tenant_id) if ObjectId.is_valid(tenant_id) else tenant_id,
+        "created_by": user["user_id"]
+    })
+    
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    
+    # Update verification status
+    current_verification = tenant.get("verification_status", {})
+    updated_verification = {
+        **current_verification,
+        **verification_data,
+        "last_updated": datetime.utcnow().isoformat(),
+        "verified_by": user["user_id"]
+    }
+    
+    # Check if all verifications are complete
+    all_verified = all([
+        updated_verification.get("emirates_id_verified", False),
+        updated_verification.get("passport_verified", False),
+        updated_verification.get("employment_verified", False)
+    ])
+    
+    # Update tenant status based on verification
+    new_status = TenantStatus.ACTIVE.value if all_verified else TenantStatus.PENDING.value
+    
+    await tenants_collection.update_one(
+        {"_id": ObjectId(tenant_id)},
+        {
+            "$set": {
+                "verification_status": updated_verification,
+                "status": new_status,
+                "updated_at": datetime.utcnow()
+            }
+        }
+    )
+    
+    if all_verified:
+        await create_notification(
+            user["user_id"],
+            NotificationType.NEW_TENANT,
+            "Tenant Verified",
+            f"Tenant verification completed. You can now create a lease agreement.",
+            tenant_id
+        )
+    
+    return {
+        "success": True,
+        "verification_status": updated_verification,
+        "tenant_status": new_status,
+        "message": "Tenant verified successfully. Ready for lease creation." if all_verified else "Verification updated."
+    }
+
+
+@router.get("/tenants/{tenant_id}/verification")
+async def get_tenant_verification(request: Request, tenant_id: str):
+    """Get tenant verification status"""
+    user = await verify_landlord_access(request)
+    
+    tenant = await tenants_collection.find_one({
+        "_id": ObjectId(tenant_id) if ObjectId.is_valid(tenant_id) else tenant_id,
+        "created_by": user["user_id"]
+    })
+    
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    
+    verification = tenant.get("verification_status", {
+        "emirates_id_verified": False,
+        "passport_verified": False,
+        "employment_verified": False,
+        "references_verified": False
+    })
+    
+    return {
+        "tenant_id": tenant_id,
+        "tenant_name": f"{tenant.get('first_name', '')} {tenant.get('last_name', '')}",
+        "verification_status": verification,
+        "is_fully_verified": all([
+            verification.get("emirates_id_verified", False),
+            verification.get("passport_verified", False),
+            verification.get("employment_verified", False)
+        ])
+    }
+
+
+# ==================== SEND LEASE TO TENANT ====================
+
+@router.post("/leases/{lease_id}/send")
+async def send_lease_to_tenant(request: Request, lease_id: str):
+    """Send lease agreement to tenant for review and signature"""
+    user = await verify_landlord_access(request)
+    
+    # Get lease with tenant info
+    lease = await leases_collection.find_one({
+        "_id": ObjectId(lease_id) if ObjectId.is_valid(lease_id) else lease_id,
+        "landlord_id": user["user_id"]
+    })
+    
+    if not lease:
+        raise HTTPException(status_code=404, detail="Lease not found")
+    
+    # Get tenant
+    tenant = await tenants_collection.find_one({
+        "_id": ObjectId(lease["tenant_id"]) if ObjectId.is_valid(lease["tenant_id"]) else lease["tenant_id"]
+    })
+    
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant not found")
+    
+    # Get property
+    property_data = await properties_collection.find_one({"_id": ObjectId(lease["property_id"])})
+    property_title = property_data.get("title", "Property") if property_data else "Property"
+    
+    # Update lease status to sent/pending signature
+    await leases_collection.update_one(
+        {"_id": ObjectId(lease_id)},
+        {
+            "$set": {
+                "status": LeaseStatus.PENDING_SIGNATURE.value,
+                "sent_at": datetime.utcnow(),
+                "sent_by": user["user_id"],
+                "updated_at": datetime.utcnow()
+            }
+        }
+    )
+    
+    # Create notification for landlord
+    await create_notification(
+        user["user_id"],
+        NotificationType.LEASE_SIGNED,
+        "Lease Sent",
+        f"Lease agreement for {property_title} has been sent to {tenant.get('first_name', '')} {tenant.get('last_name', '')}.",
+        lease_id
+    )
+    
+    # In a real implementation, this would send an email to the tenant
+    # For now, we'll just update the status and create a notification
+    tenant_email = tenant.get("email", "")
+    
+    return {
+        "success": True,
+        "message": f"Lease sent to {tenant.get('first_name', '')} {tenant.get('last_name', '')} at {tenant_email}",
+        "lease_status": LeaseStatus.PENDING_SIGNATURE.value,
+        "tenant_portal_link": f"/tenant/lease/{lease_id}"  # This would be a real link in production
+    }
+
+
+# ==================== WORKFLOW PIPELINE ====================
+
+@router.get("/workflow/rental-pipeline")
+async def get_rental_workflow_pipeline(request: Request):
+    """Get the complete rental workflow pipeline for the agent"""
+    user = await verify_landlord_access(request)
+    user_id = user["user_id"]
+    
+    pipeline = {
+        "listings": [],
+        "leads": [],
+        "pending_verification": [],
+        "verified_tenants": [],
+        "pending_lease": [],
+        "pending_signature": [],
+        "active_leases": [],
+        "rent_collection": []
+    }
+    
+    # 1. Get rental listings
+    properties = await properties_collection.find({
+        "type": "rent",
+        "listed_by": user_id
+    }).to_list(100)
+    
+    for prop in properties:
+        prop["_id"] = str(prop["_id"])
+        pipeline["listings"].append({
+            "id": prop["_id"],
+            "title": prop.get("title"),
+            "area": prop.get("location", {}).get("area"),
+            "price": prop.get("price"),
+            "status": prop.get("approval_status", "pending")
+        })
+    
+    # 2. Get leads (from leads collection)
+    from database import db
+    leads = await db.leads.find({
+        "agent_id": user_id,
+        "status": {"$nin": ["won", "lost"]}
+    }).sort("created_at", -1).to_list(50)
+    
+    for lead in leads:
+        pipeline["leads"].append({
+            "id": lead.get("id"),
+            "name": lead.get("buyer", {}).get("name"),
+            "email": lead.get("buyer", {}).get("email"),
+            "property_id": lead.get("property_id"),
+            "status": lead.get("status"),
+            "created_at": lead.get("created_at")
+        })
+    
+    # 3. Get pending verification tenants
+    pending_tenants = await tenants_collection.find({
+        "created_by": user_id,
+        "status": TenantStatus.PENDING.value
+    }).to_list(50)
+    
+    for tenant in pending_tenants:
+        verification = tenant.get("verification_status", {})
+        pipeline["pending_verification"].append({
+            "id": str(tenant["_id"]),
+            "name": f"{tenant.get('first_name', '')} {tenant.get('last_name', '')}",
+            "email": tenant.get("email"),
+            "verification": verification,
+            "progress": sum([
+                verification.get("emirates_id_verified", False),
+                verification.get("passport_verified", False),
+                verification.get("employment_verified", False)
+            ]) * 33  # Percentage
+        })
+    
+    # 4. Get verified tenants without active lease
+    verified_tenants = await tenants_collection.find({
+        "created_by": user_id,
+        "status": TenantStatus.ACTIVE.value
+    }).to_list(50)
+    
+    for tenant in verified_tenants:
+        # Check if they have an active lease
+        has_lease = await leases_collection.find_one({
+            "tenant_id": str(tenant["_id"]),
+            "status": {"$in": [LeaseStatus.ACTIVE.value, LeaseStatus.PENDING_SIGNATURE.value, LeaseStatus.DRAFT.value]}
+        })
+        
+        if not has_lease:
+            pipeline["verified_tenants"].append({
+                "id": str(tenant["_id"]),
+                "name": f"{tenant.get('first_name', '')} {tenant.get('last_name', '')}",
+                "email": tenant.get("email"),
+                "property_id": tenant.get("property_id")
+            })
+    
+    # 5. Get draft leases (pending lease creation completion)
+    draft_leases = await leases_collection.find({
+        "landlord_id": user_id,
+        "status": LeaseStatus.DRAFT.value
+    }).to_list(50)
+    
+    for lease in draft_leases:
+        tenant = await tenants_collection.find_one({"_id": ObjectId(lease["tenant_id"]) if ObjectId.is_valid(lease["tenant_id"]) else lease["tenant_id"]})
+        pipeline["pending_lease"].append({
+            "id": str(lease["_id"]),
+            "tenant_name": f"{tenant.get('first_name', '')} {tenant.get('last_name', '')}" if tenant else "Unknown",
+            "monthly_rent": lease.get("monthly_rent"),
+            "created_at": lease.get("created_at")
+        })
+    
+    # 6. Get pending signature leases
+    pending_sig_leases = await leases_collection.find({
+        "landlord_id": user_id,
+        "status": LeaseStatus.PENDING_SIGNATURE.value
+    }).to_list(50)
+    
+    for lease in pending_sig_leases:
+        tenant = await tenants_collection.find_one({"_id": ObjectId(lease["tenant_id"]) if ObjectId.is_valid(lease["tenant_id"]) else lease["tenant_id"]})
+        pipeline["pending_signature"].append({
+            "id": str(lease["_id"]),
+            "tenant_name": f"{tenant.get('first_name', '')} {tenant.get('last_name', '')}" if tenant else "Unknown",
+            "landlord_signed": bool(lease.get("landlord_signature")),
+            "tenant_signed": bool(lease.get("tenant_signature")),
+            "sent_at": lease.get("sent_at")
+        })
+    
+    # 7. Get active leases
+    active_leases = await leases_collection.find({
+        "landlord_id": user_id,
+        "status": LeaseStatus.ACTIVE.value
+    }).to_list(50)
+    
+    for lease in active_leases:
+        tenant = await tenants_collection.find_one({"_id": ObjectId(lease["tenant_id"]) if ObjectId.is_valid(lease["tenant_id"]) else lease["tenant_id"]})
+        pipeline["active_leases"].append({
+            "id": str(lease["_id"]),
+            "tenant_name": f"{tenant.get('first_name', '')} {tenant.get('last_name', '')}" if tenant else "Unknown",
+            "monthly_rent": lease.get("monthly_rent"),
+            "end_date": lease.get("end_date")
+        })
+    
+    return {
+        "pipeline": pipeline,
+        "summary": {
+            "listings": len(pipeline["listings"]),
+            "leads": len(pipeline["leads"]),
+            "pending_verification": len(pipeline["pending_verification"]),
+            "verified_tenants": len(pipeline["verified_tenants"]),
+            "pending_lease": len(pipeline["pending_lease"]),
+            "pending_signature": len(pipeline["pending_signature"]),
+            "active_leases": len(pipeline["active_leases"])
+        }
+    }
+
