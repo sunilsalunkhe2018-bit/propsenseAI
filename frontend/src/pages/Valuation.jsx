@@ -3,13 +3,7 @@ import { TrendingUp, Home, MapPin, DollarSign, BarChart3, Sparkles, Building2 } 
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../components/ui/select';
+import { SearchableSelect } from '../components/ui/searchable-select';
 import { toast } from '../hooks/use-toast';
 import { cities, areas, buildings, propertyTypes } from '../mockData';
 import { getValuation } from '../utils/api';
