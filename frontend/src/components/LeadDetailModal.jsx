@@ -263,6 +263,24 @@ const LeadDetailModal = ({ isOpen, onClose, lead, onScore, onUpdate }) => {
                           </SelectContent>
                         </Select>
                       </div>
+                      
+                      {/* Convert to Tenant Button - Show for rental property leads */}
+                      {leadData?.status === 'qualified' || leadData?.status === 'negotiating' ? (
+                        <div className="pt-2">
+                          <Button 
+                            onClick={handleConvertToTenant}
+                            className="w-full bg-green-600 hover:bg-green-700 text-white"
+                            data-testid="convert-to-tenant-btn"
+                          >
+                            <UserPlus className="w-4 h-4 mr-2" />
+                            Convert to Tenant
+                          </Button>
+                          <p className="text-xs text-gray-500 mt-1 text-center">
+                            Create tenant record for lease preparation
+                          </p>
+                        </div>
+                      ) : null}
+                      
                       <InfoRow 
                         icon={<Target />} 
                         label="Source" 
