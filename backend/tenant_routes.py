@@ -265,6 +265,33 @@ async def get_lease(request: Request, lease_id: str):
     if tenant:
         lease["tenant"] = serialize_doc(tenant)
     
+    # Regenerate the lease document HTML with signatures if they exist
+    if lease.get("landlord_signature") or lease.get("tenant_signature"):
+        lease_data = {
+            "property": lease.get("property", {}),
+            "tenant": lease.get("tenant", {}),
+            "landlord": {
+                "name": user.get("name", "Landlord"),
+                "email": user.get("email"),
+                "phone": user.get("phone", "")
+            },
+            "start_date": str(lease.get("start_date", ""))[:10],
+            "end_date": str(lease.get("end_date", ""))[:10],
+            "monthly_rent": lease.get("monthly_rent", 0),
+            "security_deposit": lease.get("security_deposit", 0),
+            "payment_day": lease.get("payment_day", 1),
+            "utilities_included": lease.get("utilities_included", []),
+            "pets_allowed": lease.get("pets_allowed", False),
+            "parking_included": lease.get("parking_included", False),
+            "furnished": lease.get("furnished", False),
+            "custom_terms": lease.get("custom_terms", "")
+        }
+        lease["lease_document"] = await lease_generation_service.generate_lease(
+            lease_data, 
+            lease.get("landlord_signature"), 
+            lease.get("tenant_signature")
+        )
+    
     return lease
 
 
