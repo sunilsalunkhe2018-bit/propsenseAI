@@ -483,3 +483,156 @@ async def revoke_api_key(key_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ============ LEAD TO TENANT CONVERSION ============
+
+@router.post("/{lead_id}/convert-to-tenant")
+async def convert_lead_to_tenant(lead_id: str, agent_id: str = Query(...)):
+    """Convert a qualified lead to a tenant (for rental properties)"""
+    try:
+        # Get the lead
+        lead = await db.leads.find_one({"id": lead_id, "agent_id": agent_id})
+        if not lead:
+            raise HTTPException(status_code=404, detail="Lead not found")
+        
+        buyer = lead.get("buyer", {})
+        
+        # Check if tenant already exists with this email
+        existing = await db.tenants.find_one({"email": buyer.get("email")})
+        if existing:
+            raise HTTPException(status_code=400, detail="A tenant with this email already exists")
+        
+        # Parse name into first/last
+        full_name = buyer.get("name", "").strip()
+        name_parts = full_name.split(" ", 1)
+        first_name = name_parts[0] if name_parts else "Unknown"
+        last_name = name_parts[1] if len(name_parts) > 1 else ""
+        
+        # Create tenant record
+        tenant_data = {
+            "first_name": first_name,
+            "last_name": last_name,
+            "email": buyer.get("email", ""),
+            "phone": buyer.get("phone", ""),
+            "nationality": None,
+            "emirates_id": None,
+            "passport_number": None,
+            "occupation": None,
+            "employer": None,
+            "emergency_contact_name": None,
+            "emergency_contact_phone": None,
+            "notes": f"Converted from lead. Original lead ID: {lead_id}",
+            "status": "pending",  # Pending verification
+            "verification_status": {
+                "emirates_id_verified": False,
+                "passport_verified": False,
+                "employment_verified": False,
+                "references_verified": False
+            },
+            "lead_id": lead_id,  # Link back to original lead
+            "property_id": lead.get("property_id"),
+            "created_by": agent_id,
+            "created_at": datetime.now(timezone.utc),
+            "updated_at": datetime.now(timezone.utc)
+        }
+        
+        result = await db.tenants.insert_one(tenant_data)
+        tenant_id = str(result.inserted_id)
+        
+        # Update lead status to "won"
+        await db.leads.update_one(
+            {"id": lead_id},
+            {
+                "$set": {
+                    "status": "won",
+                    "converted_to_tenant_id": tenant_id,
+                    "converted_at": datetime.now(timezone.utc).isoformat(),
+                    "updated_at": datetime.now(timezone.utc).isoformat()
+                }
+            }
+        )
+        
+        return {
+            "success": True,
+            "tenant_id": tenant_id,
+            "message": "Lead successfully converted to tenant. Please complete tenant verification."
+        }
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/pipeline")
+async def get_pipeline_view(agent_id: str = Query(...)):
+    """Get pipeline view of all leads organized by status for rental flow"""
+    try:
+        pipeline_stages = {
+            "new_leads": [],
+            "contacted": [],
+            "qualified": [],
+            "negotiating": [],
+            "won": [],
+            "lost": []
+        }
+        
+        # Get all leads for agent
+        leads = await db.leads.find(
+            {"agent_id": agent_id},
+            {"_id": 0}
+        ).sort("updated_at", -1).to_list(500)
+        
+        # Get scores for leads
+        lead_scores = {}
+        scores = await db.lead_scores.find({}, {"_id": 0}).to_list(1000)
+        for score in scores:
+            lead_scores[score.get("lead_id")] = score
+        
+        # Get property details
+        property_ids = list(set([l.get("property_id") for l in leads if l.get("property_id")]))
+        properties = {}
+        if property_ids:
+            for pid in property_ids:
+                try:
+                    prop = await db.properties.find_one({"_id": ObjectId(pid)})
+                    if prop:
+                        prop["_id"] = str(prop["_id"])
+                        properties[pid] = prop
+                except:
+                    pass
+        
+        # Organize leads by status
+        for lead in leads:
+            status = lead.get("status", "new")
+            stage_key = f"{status}_leads" if status == "new" else status
+            
+            if stage_key not in pipeline_stages:
+                stage_key = "new_leads"
+            
+            # Add score and property info
+            lead["score"] = lead_scores.get(lead["id"])
+            lead["property"] = properties.get(lead.get("property_id"))
+            
+            pipeline_stages[stage_key].append(lead)
+        
+        return {
+            "pipeline": pipeline_stages,
+            "summary": {
+                "total": len(leads),
+                "new": len(pipeline_stages["new_leads"]),
+                "contacted": len(pipeline_stages["contacted"]),
+                "qualified": len(pipeline_stages["qualified"]),
+                "negotiating": len(pipeline_stages["negotiating"]),
+                "won": len(pipeline_stages["won"]),
+                "lost": len(pipeline_stages["lost"])
+            }
+        }
+    
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# Import ObjectId for pipeline
+from bson import ObjectId
