@@ -688,6 +688,182 @@ const PropertyManagement = () => {
           onUpdate={() => fetchDashboardData()}
         />
       )}
+
+      {/* Tenant Verification Modal */}
+      <Dialog open={showVerificationModal} onOpenChange={setShowVerificationModal}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Shield className="w-5 h-5 text-yellow-600" />
+              Tenant Verification
+            </DialogTitle>
+            <DialogDescription>
+              Verify tenant documents before creating lease agreement
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedTenant && (
+            <div className="py-4">
+              <div className="flex items-center gap-3 mb-6 p-3 bg-gray-50 rounded-lg">
+                <div className="w-12 h-12 bg-brand-100 rounded-full flex items-center justify-center">
+                  <span className="text-brand-600 font-semibold text-lg">
+                    {selectedTenant.first_name?.[0]}{selectedTenant.last_name?.[0]}
+                  </span>
+                </div>
+                <div>
+                  <p className="font-medium">{selectedTenant.first_name} {selectedTenant.last_name}</p>
+                  <p className="text-sm text-gray-500">{selectedTenant.email}</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {/* Emirates ID Verification */}
+                <div 
+                  className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+                    verificationStatus.emirates_id_verified 
+                      ? 'border-green-300 bg-green-50' 
+                      : 'border-gray-200 hover:border-yellow-300'
+                  }`}
+                  onClick={() => setVerificationStatus(prev => ({
+                    ...prev, 
+                    emirates_id_verified: !prev.emirates_id_verified
+                  }))}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      verificationStatus.emirates_id_verified ? 'bg-green-100' : 'bg-gray-100'
+                    }`}>
+                      {verificationStatus.emirates_id_verified 
+                        ? <CheckCircle className="w-5 h-5 text-green-600" />
+                        : <FileText className="w-5 h-5 text-gray-400" />
+                      }
+                    </div>
+                    <div>
+                      <p className="font-medium">Emirates ID</p>
+                      <p className="text-sm text-gray-500">Valid UAE Emirates ID card</p>
+                    </div>
+                  </div>
+                  <input 
+                    type="checkbox" 
+                    checked={verificationStatus.emirates_id_verified}
+                    onChange={() => {}}
+                    className="w-5 h-5 rounded border-gray-300"
+                  />
+                </div>
+
+                {/* Passport Verification */}
+                <div 
+                  className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+                    verificationStatus.passport_verified 
+                      ? 'border-green-300 bg-green-50' 
+                      : 'border-gray-200 hover:border-yellow-300'
+                  }`}
+                  onClick={() => setVerificationStatus(prev => ({
+                    ...prev, 
+                    passport_verified: !prev.passport_verified
+                  }))}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      verificationStatus.passport_verified ? 'bg-green-100' : 'bg-gray-100'
+                    }`}>
+                      {verificationStatus.passport_verified 
+                        ? <CheckCircle className="w-5 h-5 text-green-600" />
+                        : <FileText className="w-5 h-5 text-gray-400" />
+                      }
+                    </div>
+                    <div>
+                      <p className="font-medium">Passport</p>
+                      <p className="text-sm text-gray-500">Valid passport with visa</p>
+                    </div>
+                  </div>
+                  <input 
+                    type="checkbox" 
+                    checked={verificationStatus.passport_verified}
+                    onChange={() => {}}
+                    className="w-5 h-5 rounded border-gray-300"
+                  />
+                </div>
+
+                {/* Employment Verification */}
+                <div 
+                  className={`flex items-center justify-between p-4 rounded-lg border-2 cursor-pointer transition-colors ${
+                    verificationStatus.employment_verified 
+                      ? 'border-green-300 bg-green-50' 
+                      : 'border-gray-200 hover:border-yellow-300'
+                  }`}
+                  onClick={() => setVerificationStatus(prev => ({
+                    ...prev, 
+                    employment_verified: !prev.employment_verified
+                  }))}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      verificationStatus.employment_verified ? 'bg-green-100' : 'bg-gray-100'
+                    }`}>
+                      {verificationStatus.employment_verified 
+                        ? <CheckCircle className="w-5 h-5 text-green-600" />
+                        : <Building2 className="w-5 h-5 text-gray-400" />
+                      }
+                    </div>
+                    <div>
+                      <p className="font-medium">Employment Proof</p>
+                      <p className="text-sm text-gray-500">Salary certificate or employment letter</p>
+                    </div>
+                  </div>
+                  <input 
+                    type="checkbox" 
+                    checked={verificationStatus.employment_verified}
+                    onChange={() => {}}
+                    className="w-5 h-5 rounded border-gray-300"
+                  />
+                </div>
+              </div>
+
+              {/* Progress */}
+              <div className="mt-6 p-3 bg-gray-50 rounded-lg">
+                <div className="flex justify-between text-sm mb-2">
+                  <span className="text-gray-600">Verification Progress</span>
+                  <span className="font-medium">
+                    {[verificationStatus.emirates_id_verified, verificationStatus.passport_verified, verificationStatus.employment_verified].filter(Boolean).length}/3 Complete
+                  </span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div 
+                    className="bg-green-500 h-2 rounded-full transition-all"
+                    style={{ 
+                      width: `${([verificationStatus.emirates_id_verified, verificationStatus.passport_verified, verificationStatus.employment_verified].filter(Boolean).length / 3) * 100}%` 
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowVerificationModal(false)}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-green-600 hover:bg-green-700"
+              onClick={async () => {
+                try {
+                  await api.put(`/property-management/tenants/${selectedTenant.id}/verification`, verificationStatus);
+                  toast({ title: 'Verification Updated', description: 'Tenant verification status has been saved.' });
+                  fetchDashboardData();
+                  setShowVerificationModal(false);
+                  setVerificationStatus({ emirates_id_verified: false, passport_verified: false, employment_verified: false });
+                } catch (error) {
+                  toast({ title: 'Error', description: 'Failed to update verification', variant: 'destructive' });
+                }
+              }}
+            >
+              <CheckCircle className="w-4 h-4 mr-2" />
+              Save Verification
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
