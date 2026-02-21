@@ -104,7 +104,11 @@ class LeaseGenerationService:
 Generate the complete lease agreement text:"""
         
         try:
-            response = await chat.send_message(UserMessage(text=prompt))
+            # Add timeout to prevent hanging
+            response = await asyncio.wait_for(
+                chat.send_message(UserMessage(text=prompt)),
+                timeout=60.0  # 60 second timeout
+            )
             lease_text = response.strip()
             
             # Clean up any markdown formatting
@@ -115,8 +119,11 @@ Generate the complete lease agreement text:"""
             
             return lease_text
             
+        except asyncio.TimeoutError:
+            logger.error("Lease generation timed out after 60 seconds")
+            return self._fallback_lease(lease_data)
         except Exception as e:
-            print(f"Lease generation error: {str(e)}")
+            logger.error(f"Lease generation error: {str(e)}")
             return self._fallback_lease(lease_data)
     
     def _fallback_lease(self, lease_data: Dict) -> str:
