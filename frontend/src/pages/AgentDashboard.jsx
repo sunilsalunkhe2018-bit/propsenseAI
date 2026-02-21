@@ -391,6 +391,21 @@ const AgentDashboard = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Main Tabs */}
+        <Tabs value={activeMainTab} onValueChange={setActiveMainTab} className="mb-8">
+          <TabsList className="bg-white border shadow-sm">
+            <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
+              <BarChart3 className="w-4 h-4" />
+              Overview
+            </TabsTrigger>
+            <TabsTrigger value="tenants" className="flex items-center gap-2" data-testid="tab-tenants">
+              <Users className="w-4 h-4" />
+              Tenants & Rent
+            </TabsTrigger>
+          </TabsList>
+
+          {/* Overview Tab Content */}
+          <TabsContent value="overview" className="mt-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
           <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
