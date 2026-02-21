@@ -85,28 +85,17 @@ const LeaseViewer = ({ lease, isOpen, onClose, onUpdate }) => {
   };
 
   const handlePrint = () => {
-    const content = leaseContentRef.current;
-    if (content) {
-      const printWindow = window.open('', '_blank');
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Lease Agreement</title>
-            <style>
-              body { font-family: Arial, sans-serif; padding: 40px; line-height: 1.6; }
-              h1 { text-align: center; }
-              .signature-block { margin-top: 50px; }
-              .signature-line { border-bottom: 1px solid #000; width: 200px; display: inline-block; }
-            </style>
-          </head>
-          <body>
-            <div>${content.innerHTML}</div>
-          </body>
-        </html>
-      `);
-      printWindow.document.close();
+    // The lease_document is now HTML, so we can directly use it for printing
+    const leaseHtml = data?.lease_document || '';
+    
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(leaseHtml);
+    printWindow.document.close();
+    
+    // Wait for images to load before printing
+    printWindow.onload = function() {
       printWindow.print();
-    }
+    };
   };
 
   const formatDate = (dateStr) => {
