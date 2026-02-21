@@ -51,8 +51,14 @@ const PropertyManagement = () => {
   const [showTenantForm, setShowTenantForm] = useState(false);
   const [showLeaseGenerator, setShowLeaseGenerator] = useState(false);
   const [showLeaseViewer, setShowLeaseViewer] = useState(false);
+  const [showVerificationModal, setShowVerificationModal] = useState(false);
   const [selectedTenant, setSelectedTenant] = useState(null);
   const [selectedLease, setSelectedLease] = useState(null);
+  const [verificationStatus, setVerificationStatus] = useState({
+    emirates_id_verified: false,
+    passport_verified: false,
+    employment_verified: false
+  });
 
   useEffect(() => {
     fetchDashboardData();
