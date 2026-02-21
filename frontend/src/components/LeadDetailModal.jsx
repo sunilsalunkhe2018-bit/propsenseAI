@@ -121,6 +121,27 @@ const LeadDetailModal = ({ isOpen, onClose, lead, onScore, onUpdate }) => {
     }
   };
 
+  const handleConvertToTenant = async () => {
+    try {
+      const response = await api.post(`/leads/${lead.id}/convert-to-tenant?agent_id=${leadData?.agent_id}`);
+      if (response.data.success) {
+        toast({ 
+          title: 'Lead Converted!', 
+          description: 'Lead has been converted to tenant. Complete verification to proceed.' 
+        });
+        onUpdate();
+        onClose();
+      }
+    } catch (error) {
+      console.error('Error converting lead:', error);
+      toast({
+        title: 'Error',
+        description: error.response?.data?.detail || 'Failed to convert lead to tenant',
+        variant: 'destructive'
+      });
+    }
+  };
+
   const getPriorityIcon = (priority) => {
     if (priority === 1) return <AlertTriangle className="w-4 h-4 text-red-500" />;
     if (priority === 2) return <Clock className="w-4 h-4 text-orange-500" />;
