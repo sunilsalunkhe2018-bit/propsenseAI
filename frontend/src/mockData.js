@@ -253,4 +253,37 @@ export const areas = {
   'Ras Al Khaimah': ['Al Hamra Village', 'Mina Al Arab']
 };
 
+// Buildings by Area
+export const buildings = {
+  // Dubai
+  'Downtown Dubai': ['Burj Khalifa', 'Address Downtown', 'The Address Residences', 'Burj Vista', 'Boulevard Point', 'Opera Grand', 'Act One Act Two', 'The Residence', '29 Boulevard', 'Forte', 'Mon Reve', 'Claren Tower', 'South Ridge', 'The Loft'],
+  'Dubai Marina': ['Marina Gate', 'Cayan Tower', 'Princess Tower', 'Elite Residence', 'Damac Heights', 'Marina Pinnacle', 'Sulafa Tower', 'Silverene Tower', 'Le Reve', 'The Torch', 'Ocean Heights', 'Botanica Tower', 'Sparkle Towers', 'Marina Arcade'],
+  'Palm Jumeirah': ['Atlantis The Palm', 'One Palm', 'Tiara Residences', 'Azure Residences', 'Palm Views', 'Fairmont Residences', 'Kempinski Residences', 'Oceana Residences', 'Shoreline Apartments', 'Golden Mile', 'Marina Residences', 'Serenia Residences'],
+  'Business Bay': ['Executive Towers', 'The Opus', 'Marquise Square', 'Capital Bay', 'Paramount Tower', 'Damac Towers', 'Bayswater', 'Churchill Towers', 'Bay Square', 'Clover Bay', 'Ontario Tower', 'Vision Tower', 'Ubora Tower'],
+  'JBR': ['Shams 1', 'Shams 2', 'Shams 3', 'Shams 4', 'Amwaj', 'Murjan', 'Sadaf', 'Bahar', 'Rimal', 'Al Fattan Marine Towers'],
+  'Arabian Ranches': ['Saheel', 'Al Reem', 'Palmera', 'Rosa', 'Savannah', 'Mirador', 'Alvorada', 'Alma', 'Aseel', 'Terra Nova'],
+  'JLT': ['Lake City Tower', 'Madina Tower', 'Icon Tower', 'Platinum Tower', 'Goldcrest Views', 'Green Lakes', 'Palladium Tower', 'Saba Tower', 'Lake Shore Tower', 'Concorde Tower'],
+  'DIFC': ['Index Tower', 'Central Park Towers', 'Sky Gardens', 'Liberty House', 'Park Towers', 'Burj Daman', 'Emirates Financial Towers', 'Gate Building'],
+  
+  // Abu Dhabi
+  'Corniche': ['Etihad Towers', 'Nation Towers', 'Al Ain Tower', 'Landmark Tower', 'Corniche Plaza', 'Liwa Tower', 'Sky Tower', 'Beach Rotana Residences'],
+  'Al Reem Island': ['Sun Tower', 'Sky Tower', 'Gate Towers', 'Marina Square', 'Arc Tower', 'Hydra Avenue', 'Sigma Tower', 'Meera Tower', 'Reflection Tower'],
+  'Saadiyat Island': ['Mamsha Al Saadiyat', 'Saadiyat Beach Residences', 'St. Regis Residences', 'Park Hyatt Residences', 'Soho Square'],
+  'Yas Island': ['Ansam', 'Yas Acres', 'Waters Edge', 'Mayan', 'Yas Beach Residences'],
+  'Al Raha Beach': ['Al Muneera', 'Al Zeina', 'Al Bandar', 'Al Hadeel'],
+  
+  // Sharjah
+  'Al Majaz': ['Al Majaz Tower', 'Sahara Tower', 'Crystal Plaza', 'Blue Tower'],
+  'Al Khan': ['Al Khan Corniche Tower', 'Pearl Tower', 'Golden Tower'],
+  'Muwaileh': ['Muwaileh Gardens', 'University City Tower'],
+  
+  // Ajman
+  'Al Nuaimiya': ['Nuaimiya Towers', 'City Tower', 'Pearl Towers'],
+  'Ajman Downtown': ['Corniche Tower', 'Falcon Towers', 'Al Rashidiya Towers'],
+  
+  // Ras Al Khaimah
+  'Al Hamra Village': ['Royal Breeze', 'Bab Al Bahar', 'Marina Residences', 'Golf Apartments'],
+  'Mina Al Arab': ['Gateway Residences', 'Lagoon Residences', 'Bermuda Views']
+};
+
 export const propertyTypes = ['Apartment', 'Villa', 'Townhouse', 'Penthouse', 'Commercial', 'Land'];
