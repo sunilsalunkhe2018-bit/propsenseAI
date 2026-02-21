@@ -382,40 +382,31 @@ const ListProperty = () => {
                     <label className="text-sm font-medium text-gray-700">
                       Listing Type *
                     </label>
-                    <Select
+                    <SearchableSelect
+                      options={[
+                        { value: 'sale', label: 'For Sale' },
+                        { value: 'rent', label: 'For Rent' }
+                      ]}
                       value={formData.type}
                       onValueChange={(value) => setFormData({ ...formData, type: value })}
-                    >
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="sale">For Sale</SelectItem>
-                        <SelectItem value="rent">For Rent</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      placeholder="Select type"
+                      searchPlaceholder="Search..."
+                      emptyMessage="No option found."
+                    />
                   </div>
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700">
                       Property Type *
                     </label>
-                    <Select
+                    <SearchableSelect
+                      options={propertyTypes}
                       value={formData.propertyType}
                       onValueChange={(value) => setFormData({ ...formData, propertyType: value })}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {propertyTypes.map((type) => (
-                          <SelectItem key={type} value={type}>
-                            {type}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      placeholder="Select type"
+                      searchPlaceholder="Search property types..."
+                      emptyMessage="No type found."
+                    />
                   </div>
                 </div>
 
