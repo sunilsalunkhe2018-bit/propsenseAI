@@ -157,8 +157,6 @@ const Valuation = () => {
                     searchPlaceholder="Search property types..."
                     emptyMessage="No type found."
                   />
-                    </SelectContent>
-                  </Select>
                 </div>
 
                 {/* Bedrooms & Bathrooms */}
