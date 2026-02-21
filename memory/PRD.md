@@ -23,6 +23,18 @@ Build a comprehensive real estate platform for Dubai with AI-powered features, a
 - [x] Google OAuth integration
 - [x] Admin Dashboard
 - [x] SSO Routes (`/api/sso/*`) for cross-app authentication to Form A Dubai
+- [x] Searchable dropdowns across all forms
+- [x] Building selection in Valuation (based on Area)
+
+### Rent Collection & Payment Tracking (NEW - February 2025)
+- [x] Invoice management (create, update, send, delete)
+- [x] Payment recording with automatic invoice status updates
+- [x] VAT-compliant receipt generation
+- [x] Automatic payment reminders (7 days, 3 days, due day, overdue)
+- [x] Collection statistics and monthly breakdown
+- [x] **Stripe online payment** for tenants (`/pay/:invoiceId`)
+- [x] **Automated recurring invoice generation** (`/api/scheduler/generate-invoices`)
+- [x] Payment link copying for sharing with tenants
 
 ### Form A Dubai (Standalone - `/app/forma-dubai/`)
 **Note**: This is a separate application. See `/app/forma-dubai/` for its codebase.
