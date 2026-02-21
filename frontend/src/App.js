@@ -139,6 +139,10 @@ function AppRouter() {
           </ProtectedRoute>
         } />
         
+        {/* Tenant Payment - public pages for tenants to pay invoices */}
+        <Route path="/pay/:invoiceId" element={<TenantPayment />} />
+        <Route path="/pay/success" element={<TenantPayment />} />
+        
         {/* Admin Dashboard - requires admin role */}
         <Route path="/admin" element={
           <ProtectedRoute roles={['admin']}>
