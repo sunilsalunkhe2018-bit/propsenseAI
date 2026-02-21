@@ -4,7 +4,7 @@ import { Button } from '../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Input } from '../components/ui/input';
 import { Badge } from '../components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { SearchableSelect } from '../components/ui/searchable-select';
 import { toast } from '../hooks/use-toast';
 import { getAIRecommendations } from '../utils/api';
 import PropertyCard from '../components/PropertyCard';
@@ -22,6 +22,20 @@ const AIRecommendations = () => {
     must_have_features: [],
     lifestyle: ''
   });
+
+  const bedroomOptions = [
+    { value: 'Any', label: 'Any' },
+    { value: '0', label: 'Studio' },
+    { value: '1', label: '1 Bedroom' },
+    { value: '2', label: '2 Bedrooms' },
+    { value: '3', label: '3 Bedrooms' },
+    { value: '4', label: '4+ Bedrooms' },
+  ];
+
+  const propertyTypeOptions = [
+    { value: 'Any', label: 'Any' },
+    ...propertyTypes.map(type => ({ value: type, label: type }))
+  ];
 
   const handleGetRecommendations = async () => {
     if (!userProfile.max_budget) {
