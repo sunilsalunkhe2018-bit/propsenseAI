@@ -117,41 +117,27 @@ const AIRecommendations = () => {
                   <Home className="w-4 h-4 mr-1 text-brand-400" />
                   Bedrooms
                 </label>
-                <Select 
-                  value={userProfile.bedrooms} 
+                <SearchableSelect
+                  options={bedroomOptions}
+                  value={userProfile.bedrooms}
                   onValueChange={(value) => setUserProfile({...userProfile, bedrooms: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Any" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Any">Any</SelectItem>
-                    <SelectItem value="0">Studio</SelectItem>
-                    <SelectItem value="1">1</SelectItem>
-                    <SelectItem value="2">2</SelectItem>
-                    <SelectItem value="3">3</SelectItem>
-                    <SelectItem value="4">4+</SelectItem>
-                  </SelectContent>
-                </Select>
+                  placeholder="Any"
+                  searchPlaceholder="Search..."
+                  emptyMessage="No option found."
+                />
               </div>
 
               {/* Property Type */}
               <div className="space-y-2">
                 <label className="text-sm font-medium text-gray-700">Property Type</label>
-                <Select 
-                  value={userProfile.property_type} 
+                <SearchableSelect
+                  options={propertyTypeOptions}
+                  value={userProfile.property_type}
                   onValueChange={(value) => setUserProfile({...userProfile, property_type: value})}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Any" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Any">Any</SelectItem>
-                    {propertyTypes.map(type => (
-                      <SelectItem key={type} value={type}>{type}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  placeholder="Any"
+                  searchPlaceholder="Search types..."
+                  emptyMessage="No type found."
+                />
               </div>
 
               {/* Lifestyle */}
