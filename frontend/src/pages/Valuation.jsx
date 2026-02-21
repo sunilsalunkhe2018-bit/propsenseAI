@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TrendingUp, Home, MapPin, DollarSign, BarChart3, Sparkles } from 'lucide-react';
+import { TrendingUp, Home, MapPin, DollarSign, BarChart3, Sparkles, Building2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
@@ -11,13 +11,14 @@ import {
   SelectValue,
 } from '../components/ui/select';
 import { toast } from '../hooks/use-toast';
-import { cities, areas, propertyTypes } from '../mockData';
+import { cities, areas, buildings, propertyTypes } from '../mockData';
 import { getValuation } from '../utils/api';
 
 const Valuation = () => {
   const [formData, setFormData] = useState({
     city: '',
     area: '',
+    building: '',
     propertyType: '',
     bedrooms: '',
     bathrooms: '',
@@ -25,6 +26,9 @@ const Valuation = () => {
   });
   const [valuation, setValuation] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  // Get available buildings for selected area
+  const availableBuildings = formData.area ? (buildings[formData.area] || []) : [];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,6 +38,7 @@ const Valuation = () => {
       const response = await getValuation({
         city: formData.city,
         area: formData.area,
+        building: formData.building,
         property_type: formData.propertyType,
         bedrooms: parseInt(formData.bedrooms),
         bathrooms: parseInt(formData.bathrooms),
