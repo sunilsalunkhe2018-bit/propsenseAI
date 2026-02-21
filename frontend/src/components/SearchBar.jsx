@@ -3,15 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Search, MapPin, Home, DollarSign, Bed } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from './ui/select';
+import { SearchableSelect } from './ui/searchable-select';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
-import { cities, areas } from '../mockData';
+import { cities, areas, propertyTypes } from '../mockData';
 
 const SearchBar = ({ variant = 'hero' }) => {
   const navigate = useNavigate();
@@ -24,6 +18,15 @@ const SearchBar = ({ variant = 'hero' }) => {
     maxPrice: '',
     bedrooms: ''
   });
+
+  const bedroomOptions = [
+    { value: '0', label: 'Studio' },
+    { value: '1', label: '1 Bedroom' },
+    { value: '2', label: '2 Bedrooms' },
+    { value: '3', label: '3 Bedrooms' },
+    { value: '4', label: '4 Bedrooms' },
+    { value: '5', label: '5+ Bedrooms' },
+  ];
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -58,16 +61,14 @@ const SearchBar = ({ variant = 'hero' }) => {
             <MapPin className="w-4 h-4 mr-1 text-brand-500" />
             City
           </label>
-          <Select value={filters.city} onValueChange={(value) => setFilters({...filters, city: value, area: ''})}>
-            <SelectTrigger>
-              <SelectValue placeholder="Select city" />
-            </SelectTrigger>
-            <SelectContent>
-              {cities.map((city) => (
-                <SelectItem key={city} value={city}>{city}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            options={cities}
+            value={filters.city}
+            onValueChange={(value) => setFilters({...filters, city: value, area: ''})}
+            placeholder="Select city"
+            searchPlaceholder="Search cities..."
+            emptyMessage="No city found."
+          />
         </div>
 
         {/* Area */}
@@ -76,20 +77,15 @@ const SearchBar = ({ variant = 'hero' }) => {
             <MapPin className="w-4 h-4 mr-1 text-brand-500" />
             Area
           </label>
-          <Select 
-            value={filters.area} 
+          <SearchableSelect
+            options={filters.city ? (areas[filters.city] || []) : []}
+            value={filters.area}
             onValueChange={(value) => setFilters({...filters, area: value})}
+            placeholder="Select area"
+            searchPlaceholder="Search areas..."
+            emptyMessage="No area found."
             disabled={!filters.city}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Select area" />
-            </SelectTrigger>
-            <SelectContent>
-              {filters.city && areas[filters.city]?.map((area) => (
-                <SelectItem key={area} value={area}>{area}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          />
         </div>
 
         {/* Property Type */}
@@ -98,18 +94,14 @@ const SearchBar = ({ variant = 'hero' }) => {
             <Home className="w-4 h-4 mr-1 text-brand-500" />
             Property Type
           </label>
-          <Select value={filters.propertyType} onValueChange={(value) => setFilters({...filters, propertyType: value})}>
-            <SelectTrigger>
-              <SelectValue placeholder="Any type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="Apartment">Apartment</SelectItem>
-              <SelectItem value="Villa">Villa</SelectItem>
-              <SelectItem value="Townhouse">Townhouse</SelectItem>
-              <SelectItem value="Penthouse">Penthouse</SelectItem>
-              <SelectItem value="Commercial">Commercial</SelectItem>
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            options={propertyTypes}
+            value={filters.propertyType}
+            onValueChange={(value) => setFilters({...filters, propertyType: value})}
+            placeholder="Any type"
+            searchPlaceholder="Search types..."
+            emptyMessage="No type found."
+          />
         </div>
 
         {/* Bedrooms */}
@@ -118,19 +110,14 @@ const SearchBar = ({ variant = 'hero' }) => {
             <Bed className="w-4 h-4 mr-1 text-brand-500" />
             Bedrooms
           </label>
-          <Select value={filters.bedrooms} onValueChange={(value) => setFilters({...filters, bedrooms: value})}>
-            <SelectTrigger>
-              <SelectValue placeholder="Any" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="0">Studio</SelectItem>
-              <SelectItem value="1">1</SelectItem>
-              <SelectItem value="2">2</SelectItem>
-              <SelectItem value="3">3</SelectItem>
-              <SelectItem value="4">4</SelectItem>
-              <SelectItem value="5">5+</SelectItem>
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            options={bedroomOptions}
+            value={filters.bedrooms}
+            onValueChange={(value) => setFilters({...filters, bedrooms: value})}
+            placeholder="Any"
+            searchPlaceholder="Search..."
+            emptyMessage="No option found."
+          />
         </div>
       </div>
 
