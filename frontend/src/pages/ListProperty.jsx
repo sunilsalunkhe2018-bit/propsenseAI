@@ -164,12 +164,27 @@ const ListProperty = () => {
         property_type: formData.propertyType,
         bedrooms: parseInt(formData.bedrooms) || 1,
         bathrooms: parseInt(formData.bathrooms) || 1,
-        size_sqft: parseInt(formData.area) || 1000,
-        furnished: formData.features?.includes('Furnished') || false,
-        building_name: formData.address || ''
+        sqft: parseInt(formData.area) || 1000
       });
       
-      setValuationResult(response.data);
+      // Convert response to our format with low/mid/high estimates
+      const currentValue = response.data.current_value;
+      const pricePerSqft = response.data.price_per_sqft;
+      
+      setValuationResult({
+        estimated_value: {
+          low: Math.round(currentValue * 0.9),
+          mid: currentValue,
+          high: Math.round(currentValue * 1.1)
+        },
+        price_per_sqft: pricePerSqft,
+        rental_value: response.data.rental_value,
+        market_trend: response.data.market_trend,
+        trend_percentage: response.data.trend_percentage,
+        forecast: response.data.six_month_forecast,
+        confidence: 'High'
+      });
+      
       toast({
         title: 'AI Valuation Complete!',
         description: 'Review the suggested price below',
