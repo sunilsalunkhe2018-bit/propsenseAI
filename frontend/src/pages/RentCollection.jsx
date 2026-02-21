@@ -16,7 +16,9 @@ import {
   CreditCard,
   Receipt,
   Bell,
-  BarChart3
+  BarChart3,
+  Link2,
+  Copy
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
