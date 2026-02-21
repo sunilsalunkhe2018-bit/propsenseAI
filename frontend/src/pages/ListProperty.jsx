@@ -535,11 +535,30 @@ const ListProperty = () => {
                       <DollarSign className="w-4 h-4 mr-1 text-brand-500" />
                       Price (AED) *
                     </label>
-                    <Input
-                      type="number"
-                      placeholder="2500000"
-                      value={formData.price}
-                      onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                    <div className="flex gap-2">
+                      <Input
+                        type="number"
+                        placeholder="2500000"
+                        value={formData.price}
+                        onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                        className="flex-1"
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={getAIValuation}
+                        disabled={isValuating}
+                        className="shrink-0 border-brand-300 text-brand-600 hover:bg-brand-50"
+                        title="Get AI-powered price suggestion"
+                      >
+                        {isValuating ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <Zap className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
                       required
                     />
                   </div>
