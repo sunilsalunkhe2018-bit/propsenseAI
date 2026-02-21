@@ -703,7 +703,7 @@ async def update_tenant_verification(request: Request, tenant_id: str, verificat
             user["user_id"],
             NotificationType.NEW_TENANT,
             "Tenant Verified",
-            f"Tenant verification completed. You can now create a lease agreement.",
+            "Tenant verification completed. You can now create a lease agreement.",
             tenant_id
         )
     
