@@ -25,6 +25,7 @@ import AgentDashboard from "./pages/AgentDashboard";
 import PropertyManagement from "./pages/PropertyManagement";
 import LeadManagement from "./pages/LeadManagement";
 import RentCollection from "./pages/RentCollection";
+import TenantPayment from "./pages/TenantPayment";
 import { Toaster } from "./components/ui/toaster";
 
 // Home page wrapper that redirects agents to their dashboard
