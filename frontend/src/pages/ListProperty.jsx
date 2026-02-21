@@ -42,6 +42,11 @@ const ListProperty = () => {
   const [virtualTour, setVirtualTour] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
+  // AI Valuation state
+  const [isValuating, setIsValuating] = useState(false);
+  const [valuationResult, setValuationResult] = useState(null);
+  const [showValuationPanel, setShowValuationPanel] = useState(false);
+  
   // Redirect if not authenticated or doesn't have permission
   useEffect(() => {
     if (!isAuthenticated) {
