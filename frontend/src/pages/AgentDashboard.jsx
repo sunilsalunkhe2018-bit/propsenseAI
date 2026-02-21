@@ -30,7 +30,10 @@ import {
   Receipt,
   Send,
   Link2,
-  AlertTriangle
+  AlertTriangle,
+  Search,
+  Bell,
+  Copy
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../components/ui/card';
 import { Button } from '../components/ui/button';
@@ -56,15 +59,62 @@ const API_URL = process.env.REACT_APP_BACKEND_URL;
 
 const AgentDashboard = () => {
   const { user } = useAuth();
+  const [activeMainTab, setActiveMainTab] = useState('overview');
   const [dashboardData, setDashboardData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [recentProperties, setRecentProperties] = useState([]);
   const [recentLeads, setRecentLeads] = useState([]);
   const [statusMenuOpen, setStatusMenuOpen] = useState(null);
 
+  // Rent Collection State
+  const [rentTab, setRentTab] = useState('overview');
+  const [invoices, setInvoices] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [rentStats, setRentStats] = useState(null);
+  const [tenants, setTenants] = useState([]);
+  const [leases, setLeases] = useState([]);
+  const [rentLoading, setRentLoading] = useState(false);
+  
+  // Dialog states
+  const [showCreateInvoice, setShowCreateInvoice] = useState(false);
+  const [showRecordPayment, setShowRecordPayment] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState(null);
+  
+  // Filters
+  const [invoiceStatusFilter, setInvoiceStatusFilter] = useState('');
+  const [invoiceSearchQuery, setInvoiceSearchQuery] = useState('');
+
+  // New invoice form
+  const [newInvoice, setNewInvoice] = useState({
+    lease_id: '',
+    tenant_id: '',
+    property_id: '',
+    due_date: '',
+    description: 'Monthly Rent',
+    amount: '',
+    notes: '',
+    auto_send: false
+  });
+
+  // New payment form
+  const [newPayment, setNewPayment] = useState({
+    invoice_id: '',
+    amount: '',
+    payment_method: 'bank_transfer',
+    payment_date: new Date().toISOString().split('T')[0],
+    reference_number: '',
+    notes: ''
+  });
+
   useEffect(() => {
     fetchDashboardData();
   }, []);
+
+  useEffect(() => {
+    if (activeMainTab === 'tenants') {
+      fetchRentData();
+    }
+  }, [activeMainTab, invoiceStatusFilter]);
 
   const fetchDashboardData = async () => {
     try {
