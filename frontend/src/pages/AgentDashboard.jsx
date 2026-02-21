@@ -851,6 +851,268 @@ const AgentDashboard = () => {
         </div>
           </TabsContent>
 
+          {/* Pipeline Tab Content */}
+          <TabsContent value="pipeline" className="mt-6">
+            {pipelineLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <div className="w-8 h-8 border-4 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-gray-600">Loading pipeline data...</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Pipeline Summary */}
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-8">
+                  <Card className="bg-blue-50 border-blue-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-blue-600">{pipelineData?.summary?.listings || 0}</p>
+                      <p className="text-xs text-blue-600">Listings</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-purple-50 border-purple-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-purple-600">{pipelineData?.summary?.leads || 0}</p>
+                      <p className="text-xs text-purple-600">Active Leads</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-yellow-50 border-yellow-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-yellow-600">{pipelineData?.summary?.pending_verification || 0}</p>
+                      <p className="text-xs text-yellow-600">Pending Verify</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-green-50 border-green-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-green-600">{pipelineData?.summary?.verified_tenants || 0}</p>
+                      <p className="text-xs text-green-600">Verified</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-orange-50 border-orange-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-orange-600">{pipelineData?.summary?.pending_lease || 0}</p>
+                      <p className="text-xs text-orange-600">Draft Lease</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-pink-50 border-pink-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-pink-600">{pipelineData?.summary?.pending_signature || 0}</p>
+                      <p className="text-xs text-pink-600">Pending Sign</p>
+                    </CardContent>
+                  </Card>
+                  <Card className="bg-emerald-50 border-emerald-200">
+                    <CardContent className="p-4 text-center">
+                      <p className="text-2xl font-bold text-emerald-600">{pipelineData?.summary?.active_leases || 0}</p>
+                      <p className="text-xs text-emerald-600">Active Leases</p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Pipeline Kanban */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {/* Leads Column */}
+                  <Card>
+                    <CardHeader className="bg-purple-50 py-3">
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <Users className="w-4 h-4 text-purple-600" />
+                        Active Leads
+                        <Badge className="bg-purple-100 text-purple-700 ml-auto">
+                          {pipelineData?.pipeline?.leads?.length || 0}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-2 max-h-96 overflow-y-auto">
+                      {pipelineData?.pipeline?.leads?.slice(0, 5).map((lead) => (
+                        <Link 
+                          key={lead.id} 
+                          to="/lead-management"
+                          className="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                          <p className="font-medium text-sm">{lead.name}</p>
+                          <p className="text-xs text-gray-500">{lead.email}</p>
+                          <Badge className={`mt-2 text-xs ${
+                            lead.status === 'qualified' ? 'bg-green-100 text-green-700' :
+                            lead.status === 'negotiating' ? 'bg-blue-100 text-blue-700' :
+                            'bg-gray-100 text-gray-700'
+                          }`}>
+                            {lead.status}
+                          </Badge>
+                        </Link>
+                      ))}
+                      {(!pipelineData?.pipeline?.leads || pipelineData.pipeline.leads.length === 0) && (
+                        <p className="text-center text-sm text-gray-500 py-4">No active leads</p>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Pending Verification Column */}
+                  <Card>
+                    <CardHeader className="bg-yellow-50 py-3">
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <AlertCircle className="w-4 h-4 text-yellow-600" />
+                        Pending Verification
+                        <Badge className="bg-yellow-100 text-yellow-700 ml-auto">
+                          {pipelineData?.pipeline?.pending_verification?.length || 0}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-2 max-h-96 overflow-y-auto">
+                      {pipelineData?.pipeline?.pending_verification?.map((tenant) => (
+                        <Link 
+                          key={tenant.id} 
+                          to="/property-management"
+                          className="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                          <p className="font-medium text-sm">{tenant.name}</p>
+                          <p className="text-xs text-gray-500">{tenant.email}</p>
+                          <div className="mt-2">
+                            <div className="w-full bg-gray-200 rounded-full h-1.5">
+                              <div 
+                                className="bg-yellow-500 h-1.5 rounded-full" 
+                                style={{ width: `${tenant.progress || 0}%` }}
+                              />
+                            </div>
+                            <p className="text-xs text-gray-500 mt-1">{tenant.progress || 0}% verified</p>
+                          </div>
+                        </Link>
+                      ))}
+                      {(!pipelineData?.pipeline?.pending_verification || pipelineData.pipeline.pending_verification.length === 0) && (
+                        <p className="text-center text-sm text-gray-500 py-4">No pending verifications</p>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Pending Signature Column */}
+                  <Card>
+                    <CardHeader className="bg-pink-50 py-3">
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <FileText className="w-4 h-4 text-pink-600" />
+                        Awaiting Signature
+                        <Badge className="bg-pink-100 text-pink-700 ml-auto">
+                          {pipelineData?.pipeline?.pending_signature?.length || 0}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-2 max-h-96 overflow-y-auto">
+                      {pipelineData?.pipeline?.pending_signature?.map((lease) => (
+                        <Link 
+                          key={lease.id} 
+                          to="/property-management"
+                          className="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                          <p className="font-medium text-sm">{lease.tenant_name}</p>
+                          <div className="flex items-center gap-2 mt-2">
+                            <span className={`text-xs px-2 py-0.5 rounded ${
+                              lease.landlord_signed ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                            }`}>
+                              Landlord: {lease.landlord_signed ? '✓' : 'Pending'}
+                            </span>
+                            <span className={`text-xs px-2 py-0.5 rounded ${
+                              lease.tenant_signed ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                            }`}>
+                              Tenant: {lease.tenant_signed ? '✓' : 'Pending'}
+                            </span>
+                          </div>
+                        </Link>
+                      ))}
+                      {(!pipelineData?.pipeline?.pending_signature || pipelineData.pipeline.pending_signature.length === 0) && (
+                        <p className="text-center text-sm text-gray-500 py-4">No leases awaiting signature</p>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  {/* Active Leases Column */}
+                  <Card>
+                    <CardHeader className="bg-emerald-50 py-3">
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-emerald-600" />
+                        Active Leases
+                        <Badge className="bg-emerald-100 text-emerald-700 ml-auto">
+                          {pipelineData?.pipeline?.active_leases?.length || 0}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-3 space-y-2 max-h-96 overflow-y-auto">
+                      {pipelineData?.pipeline?.active_leases?.slice(0, 5).map((lease) => (
+                        <div 
+                          key={lease.id} 
+                          className="p-3 bg-gray-50 rounded-lg"
+                        >
+                          <p className="font-medium text-sm">{lease.tenant_name}</p>
+                          <p className="text-xs text-gray-500">
+                            {formatCurrency(lease.monthly_rent)}/month
+                          </p>
+                          {lease.end_date && (
+                            <p className="text-xs text-gray-400 mt-1">
+                              Ends: {new Date(lease.end_date).toLocaleDateString()}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                      {(!pipelineData?.pipeline?.active_leases || pipelineData.pipeline.active_leases.length === 0) && (
+                        <p className="text-center text-sm text-gray-500 py-4">No active leases</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Workflow Guide */}
+                <Card className="mt-6">
+                  <CardHeader>
+                    <CardTitle className="text-lg">Rental Workflow Guide</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex items-center justify-between overflow-x-auto py-4">
+                      <div className="flex items-center min-w-max">
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                            <Home className="w-5 h-5 text-blue-600" />
+                          </div>
+                          <p className="text-xs mt-2 font-medium">1. Listing</p>
+                        </div>
+                        <div className="w-8 h-0.5 bg-gray-300 mx-2" />
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                            <Users className="w-5 h-5 text-purple-600" />
+                          </div>
+                          <p className="text-xs mt-2 font-medium">2. Leads</p>
+                        </div>
+                        <div className="w-8 h-0.5 bg-gray-300 mx-2" />
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                            <AlertCircle className="w-5 h-5 text-yellow-600" />
+                          </div>
+                          <p className="text-xs mt-2 font-medium">3. Verify</p>
+                        </div>
+                        <div className="w-8 h-0.5 bg-gray-300 mx-2" />
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                            <FileText className="w-5 h-5 text-orange-600" />
+                          </div>
+                          <p className="text-xs mt-2 font-medium">4. Lease</p>
+                        </div>
+                        <div className="w-8 h-0.5 bg-gray-300 mx-2" />
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center">
+                            <Send className="w-5 h-5 text-pink-600" />
+                          </div>
+                          <p className="text-xs mt-2 font-medium">5. Sign</p>
+                        </div>
+                        <div className="w-8 h-0.5 bg-gray-300 mx-2" />
+                        <div className="flex flex-col items-center">
+                          <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center">
+                            <DollarSign className="w-5 h-5 text-emerald-600" />
+                          </div>
+                          <p className="text-xs mt-2 font-medium">6. Collect</p>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </TabsContent>
+
           {/* Tenants Tab Content */}
           <TabsContent value="tenants" className="mt-6">
             {rentLoading ? (
