@@ -236,6 +236,22 @@ const RentCollection = () => {
     }
   };
 
+  const copyPaymentLink = (invoiceId) => {
+    const paymentUrl = `${window.location.origin}/pay/${invoiceId}`;
+    navigator.clipboard.writeText(paymentUrl).then(() => {
+      toast({
+        title: 'Payment Link Copied!',
+        description: 'Send this link to your tenant for online payment'
+      });
+    }).catch(() => {
+      toast({
+        title: 'Error',
+        description: 'Failed to copy link',
+        variant: 'destructive'
+      });
+    });
+  };
+
   const handleDownloadReceipt = async (paymentId) => {
     try {
       const response = await fetch(`${API_URL}/api/rent-collection/payments/${paymentId}/receipt`, {
