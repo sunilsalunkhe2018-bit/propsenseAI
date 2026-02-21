@@ -559,9 +559,6 @@ const ListProperty = () => {
                       </Button>
                     </div>
                   </div>
-                      required
-                    />
-                  </div>
 
                   <div className="space-y-2">
                     <label className="text-sm font-medium text-gray-700 flex items-center">
