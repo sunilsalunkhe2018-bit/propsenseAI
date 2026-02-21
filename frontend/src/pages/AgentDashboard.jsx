@@ -398,6 +398,10 @@ const AgentDashboard = () => {
               <BarChart3 className="w-4 h-4" />
               Overview
             </TabsTrigger>
+            <TabsTrigger value="pipeline" className="flex items-center gap-2" data-testid="tab-pipeline">
+              <Activity className="w-4 h-4" />
+              Pipeline
+            </TabsTrigger>
             <TabsTrigger value="tenants" className="flex items-center gap-2" data-testid="tab-tenants">
               <Users className="w-4 h-4" />
               Tenants & Rent
