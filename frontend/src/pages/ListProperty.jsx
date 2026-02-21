@@ -143,6 +143,59 @@ const ListProperty = () => {
     }, 2000);
   };
 
+  // AI Valuation function
+  const getAIValuation = async () => {
+    if (!formData.city || !formData.areaLocation || !formData.propertyType || !formData.bedrooms || !formData.area) {
+      toast({
+        title: 'Missing Information',
+        description: 'Please fill in city, area, property type, bedrooms, and size first',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setIsValuating(true);
+    setShowValuationPanel(true);
+    
+    try {
+      const response = await api.post('/valuation', {
+        city: formData.city,
+        area: formData.areaLocation,
+        property_type: formData.propertyType,
+        bedrooms: parseInt(formData.bedrooms) || 1,
+        bathrooms: parseInt(formData.bathrooms) || 1,
+        size_sqft: parseInt(formData.area) || 1000,
+        furnished: formData.features?.includes('Furnished') || false,
+        building_name: formData.address || ''
+      });
+      
+      setValuationResult(response.data);
+      toast({
+        title: 'AI Valuation Complete!',
+        description: 'Review the suggested price below',
+      });
+    } catch (error) {
+      console.error('Valuation error:', error);
+      toast({
+        title: 'Valuation Failed',
+        description: 'Could not get AI valuation. Please try again.',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsValuating(false);
+    }
+  };
+
+  // Apply valuation to price
+  const applyValuation = (price) => {
+    setFormData({ ...formData, price: price.toString() });
+    setShowValuationPanel(false);
+    toast({
+      title: 'Price Applied!',
+      description: `AED ${price.toLocaleString()} has been set as your listing price`,
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     
