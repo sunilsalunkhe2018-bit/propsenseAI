@@ -8,31 +8,41 @@ import os
 from pathlib import Path
 from datetime import datetime, date
 from typing import Optional, List, Dict
+import asyncio
+import logging
 
 # Load environment variables
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+logger = logging.getLogger(__name__)
+
 
 class LeaseGenerationService:
     """AI-powered lease agreement generator"""
     
-    def __init__(self, api_key=None, provider='openai', model='gpt-5.2'):
+    def __init__(self, api_key=None, provider='openai', model='gpt-4o'):
         self.api_key = api_key or os.environ.get('EMERGENT_LLM_KEY', '')
         self.provider = provider
-        self.model = model
+        self.model = model  # Using gpt-4o for faster response
     
     async def generate_lease(self, lease_data: Dict) -> str:
         """Generate a comprehensive lease agreement using AI"""
         
-        chat = LlmChat(
-            api_key=self.api_key,
-            session_id=f"lease_{datetime.now().strftime('%Y%m%d%H%M%S')}",
-            system_message="""You are an expert legal document generator specializing in UAE residential lease agreements.
-            Generate professional, comprehensive, and legally-sound lease agreements that comply with UAE rental laws.
-            Use clear, formal language and include all standard clauses required for a valid tenancy contract in the UAE.
-            Format the document with proper sections, numbering, and legal terminology."""
-        ).with_model(self.provider, self.model)
+        # Check if API key is available
+        if not self.api_key:
+            logger.warning("EMERGENT_LLM_KEY not found, using fallback lease template")
+            return self._fallback_lease(lease_data)
+        
+        try:
+            chat = LlmChat(
+                api_key=self.api_key,
+                session_id=f"lease_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                system_message="""You are an expert legal document generator specializing in UAE residential lease agreements.
+                Generate professional, comprehensive, and legally-sound lease agreements that comply with UAE rental laws.
+                Use clear, formal language and include all standard clauses required for a valid tenancy contract in the UAE.
+                Format the document with proper sections, numbering, and legal terminology."""
+            ).with_model(self.provider, self.model)
         
         # Extract data
         property_info = lease_data.get('property', {})
