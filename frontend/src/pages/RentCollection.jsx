@@ -707,7 +707,7 @@ const RentCollection = () => {
                             </Badge>
                           </td>
                           <td className="py-3 px-4">
-                            <div className="flex items-center justify-center gap-2">
+                            <div className="flex items-center justify-center gap-1">
                               {invoice.status === 'draft' && (
                                 <Button 
                                   variant="ghost" 
@@ -719,22 +719,32 @@ const RentCollection = () => {
                                 </Button>
                               )}
                               {invoice.balance_due > 0 && invoice.status !== 'draft' && (
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedInvoice(invoice);
-                                    setNewPayment({
-                                      ...newPayment,
-                                      invoice_id: invoice.id,
-                                      amount: invoice.balance_due
-                                    });
-                                    setShowRecordPayment(true);
-                                  }}
-                                  title="Record Payment"
-                                >
-                                  <CreditCard className="w-4 h-4" />
-                                </Button>
+                                <>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    onClick={() => copyPaymentLink(invoice.id)}
+                                    title="Copy Payment Link"
+                                  >
+                                    <Link2 className="w-4 h-4" />
+                                  </Button>
+                                  <Button 
+                                    variant="ghost" 
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedInvoice(invoice);
+                                      setNewPayment({
+                                        ...newPayment,
+                                        invoice_id: invoice.id,
+                                        amount: invoice.balance_due
+                                      });
+                                      setShowRecordPayment(true);
+                                    }}
+                                    title="Record Payment"
+                                  >
+                                    <CreditCard className="w-4 h-4" />
+                                  </Button>
+                                </>
                               )}
                             </div>
                           </td>
