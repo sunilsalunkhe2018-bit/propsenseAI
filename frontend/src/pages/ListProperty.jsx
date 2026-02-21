@@ -428,24 +428,16 @@ const ListProperty = () => {
                       <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                       City *
                     </label>
-                    <Select
+                    <SearchableSelect
+                      options={cities}
                       value={formData.city}
                       onValueChange={(value) =>
                         setFormData({ ...formData, city: value, areaLocation: '' })
                       }
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select city" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {cities.map((city) => (
-                          <SelectItem key={city} value={city}>
-                            {city}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                      placeholder="Select city"
+                      searchPlaceholder="Search cities..."
+                      emptyMessage="No city found."
+                    />
                   </div>
 
                   <div className="space-y-2">
@@ -453,24 +445,15 @@ const ListProperty = () => {
                       <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                       Area *
                     </label>
-                    <Select
+                    <SearchableSelect
+                      options={formData.city ? (areas[formData.city] || []) : []}
                       value={formData.areaLocation}
                       onValueChange={(value) => setFormData({ ...formData, areaLocation: value })}
+                      placeholder="Select area"
+                      searchPlaceholder="Search areas..."
+                      emptyMessage="No area found."
                       disabled={!formData.city}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select area" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {formData.city &&
-                          areas[formData.city]?.map((area) => (
-                            <SelectItem key={area} value={area}>
-                              {area}
-                            </SelectItem>
-                          ))}
-                      </SelectContent>
-                    </Select>
+                    />
                   </div>
                 </div>
 
