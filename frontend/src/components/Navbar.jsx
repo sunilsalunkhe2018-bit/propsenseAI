@@ -180,7 +180,6 @@ const Navbar = () => {
                   Form A Dubai
                   <ExternalLink className={`w-3 h-3 inline ${isRTL ? 'mr-2' : 'ml-2'} opacity-50`} />
                 </a>
-                </a>
               </div>
             </div>
           </div>
