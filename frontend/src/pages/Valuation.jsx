@@ -96,20 +96,14 @@ const Valuation = () => {
                     <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                     City *
                   </label>
-                  <Select 
-                    value={formData.city} 
+                  <SearchableSelect
+                    options={cities}
+                    value={formData.city}
                     onValueChange={(value) => setFormData({...formData, city: value, area: '', building: ''})}
-                    required
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select city" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {cities.map((city) => (
-                        <SelectItem key={city} value={city}>{city}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    placeholder="Select city"
+                    searchPlaceholder="Search cities..."
+                    emptyMessage="No city found."
+                  />
                 </div>
 
                 {/* Area */}
@@ -118,21 +112,15 @@ const Valuation = () => {
                     <MapPin className="w-4 h-4 mr-1 text-brand-500" />
                     Area *
                   </label>
-                  <Select 
-                    value={formData.area} 
+                  <SearchableSelect
+                    options={formData.city ? (areas[formData.city] || []) : []}
+                    value={formData.area}
                     onValueChange={(value) => setFormData({...formData, area: value, building: ''})}
+                    placeholder="Select area"
+                    searchPlaceholder="Search areas..."
+                    emptyMessage="No area found."
                     disabled={!formData.city}
-                    required
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select area" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {formData.city && areas[formData.city]?.map((area) => (
-                        <SelectItem key={area} value={area}>{area}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                 </div>
 
                 {/* Building */}
@@ -141,20 +129,15 @@ const Valuation = () => {
                     <Building2 className="w-4 h-4 mr-1 text-brand-500" />
                     Building
                   </label>
-                  <Select 
-                    value={formData.building} 
+                  <SearchableSelect
+                    options={availableBuildings}
+                    value={formData.building}
                     onValueChange={(value) => setFormData({...formData, building: value})}
+                    placeholder={availableBuildings.length > 0 ? "Select building (optional)" : "No buildings in this area"}
+                    searchPlaceholder="Search buildings..."
+                    emptyMessage="No building found."
                     disabled={!formData.area || availableBuildings.length === 0}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder={availableBuildings.length > 0 ? "Select building (optional)" : "No buildings in this area"} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {availableBuildings.map((building) => (
-                        <SelectItem key={building} value={building}>{building}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  />
                   {formData.area && availableBuildings.length > 0 && (
                     <p className="text-xs text-gray-500">{availableBuildings.length} buildings available</p>
                   )}
@@ -166,18 +149,14 @@ const Valuation = () => {
                     <Home className="w-4 h-4 mr-1 text-brand-500" />
                     Property Type *
                   </label>
-                  <Select 
-                    value={formData.propertyType} 
+                  <SearchableSelect
+                    options={propertyTypes}
+                    value={formData.propertyType}
                     onValueChange={(value) => setFormData({...formData, propertyType: value})}
-                    required
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select type" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {propertyTypes.map((type) => (
-                        <SelectItem key={type} value={type}>{type}</SelectItem>
-                      ))}
+                    placeholder="Select type"
+                    searchPlaceholder="Search property types..."
+                    emptyMessage="No type found."
+                  />
                     </SelectContent>
                   </Select>
                 </div>
