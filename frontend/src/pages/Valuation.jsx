@@ -104,7 +104,7 @@ const Valuation = () => {
                   </label>
                   <Select 
                     value={formData.city} 
-                    onValueChange={(value) => setFormData({...formData, city: value, area: ''})}
+                    onValueChange={(value) => setFormData({...formData, city: value, area: '', building: ''})}
                     required
                   >
                     <SelectTrigger>
@@ -126,7 +126,7 @@ const Valuation = () => {
                   </label>
                   <Select 
                     value={formData.area} 
-                    onValueChange={(value) => setFormData({...formData, area: value})}
+                    onValueChange={(value) => setFormData({...formData, area: value, building: ''})}
                     disabled={!formData.city}
                     required
                   >
@@ -139,6 +139,31 @@ const Valuation = () => {
                       ))}
                     </SelectContent>
                   </Select>
+                </div>
+
+                {/* Building */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 flex items-center">
+                    <Building2 className="w-4 h-4 mr-1 text-brand-500" />
+                    Building
+                  </label>
+                  <Select 
+                    value={formData.building} 
+                    onValueChange={(value) => setFormData({...formData, building: value})}
+                    disabled={!formData.area || availableBuildings.length === 0}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder={availableBuildings.length > 0 ? "Select building (optional)" : "No buildings in this area"} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableBuildings.map((building) => (
+                        <SelectItem key={building} value={building}>{building}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {formData.area && availableBuildings.length > 0 && (
+                    <p className="text-xs text-gray-500">{availableBuildings.length} buildings available</p>
+                  )}
                 </div>
 
                 {/* Property Type */}
