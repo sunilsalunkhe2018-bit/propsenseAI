@@ -75,6 +75,10 @@ const AgentDashboard = () => {
   const [leases, setLeases] = useState([]);
   const [rentLoading, setRentLoading] = useState(false);
   
+  // Pipeline State
+  const [pipelineData, setPipelineData] = useState(null);
+  const [pipelineLoading, setPipelineLoading] = useState(false);
+  
   // Dialog states
   const [showCreateInvoice, setShowCreateInvoice] = useState(false);
   const [showRecordPayment, setShowRecordPayment] = useState(false);
