@@ -17,7 +17,8 @@ import {
   Loader2,
   ChevronRight,
   Target,
-  TrendingUp
+  TrendingUp,
+  UserPlus
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
