@@ -134,6 +134,151 @@ const AgentDashboard = () => {
     }
   };
 
+  const fetchRentData = async () => {
+    setRentLoading(true);
+    try {
+      const [invoicesRes, paymentsRes, statsRes, tenantsRes, leasesRes] = await Promise.all([
+        fetch(`${API_URL}/api/rent-collection/invoices${invoiceStatusFilter ? `?status=${invoiceStatusFilter}` : ''}`, { credentials: 'include' }),
+        fetch(`${API_URL}/api/rent-collection/payments`, { credentials: 'include' }),
+        fetch(`${API_URL}/api/rent-collection/statistics`, { credentials: 'include' }),
+        fetch(`${API_URL}/api/property-management/tenants`, { credentials: 'include' }),
+        fetch(`${API_URL}/api/property-management/leases?status=active`, { credentials: 'include' })
+      ]);
+
+      if (invoicesRes.ok) setInvoices(await invoicesRes.json());
+      if (paymentsRes.ok) setPayments(await paymentsRes.json());
+      if (statsRes.ok) setRentStats(await statsRes.json());
+      if (tenantsRes.ok) setTenants(await tenantsRes.json());
+      if (leasesRes.ok) setLeases(await leasesRes.json());
+    } catch (error) {
+      console.error('Error fetching rent data:', error);
+    } finally {
+      setRentLoading(false);
+    }
+  };
+
+  const handleCreateInvoice = async () => {
+    try {
+      const selectedLease = leases.find(l => l.id === newInvoice.lease_id);
+      
+      const payload = {
+        lease_id: newInvoice.lease_id,
+        tenant_id: selectedLease?.tenant_id || newInvoice.tenant_id,
+        property_id: selectedLease?.property_id || newInvoice.property_id,
+        due_date: newInvoice.due_date,
+        line_items: [{
+          description: newInvoice.description,
+          amount: parseFloat(newInvoice.amount),
+          vat_rate: 0
+        }],
+        notes: newInvoice.notes,
+        auto_send: newInvoice.auto_send
+      };
+
+      const response = await fetch(`${API_URL}/api/rent-collection/invoices`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        toast({ title: 'Invoice Created', description: 'Rent invoice has been created successfully' });
+        setShowCreateInvoice(false);
+        setNewInvoice({ lease_id: '', tenant_id: '', property_id: '', due_date: '', description: 'Monthly Rent', amount: '', notes: '', auto_send: false });
+        fetchRentData();
+      } else {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to create invoice');
+      }
+    } catch (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const handleRecordPayment = async () => {
+    try {
+      const payload = {
+        invoice_id: newPayment.invoice_id,
+        amount: parseFloat(newPayment.amount),
+        payment_method: newPayment.payment_method,
+        payment_date: newPayment.payment_date,
+        reference_number: newPayment.reference_number || null,
+        notes: newPayment.notes || null
+      };
+
+      const response = await fetch(`${API_URL}/api/rent-collection/payments`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+
+      if (response.ok) {
+        toast({ title: 'Payment Recorded', description: 'Payment has been recorded successfully' });
+        setShowRecordPayment(false);
+        setNewPayment({ invoice_id: '', amount: '', payment_method: 'bank_transfer', payment_date: new Date().toISOString().split('T')[0], reference_number: '', notes: '' });
+        fetchRentData();
+      } else {
+        const error = await response.json();
+        throw new Error(error.detail || 'Failed to record payment');
+      }
+    } catch (error) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    }
+  };
+
+  const handleSendInvoice = async (invoiceId) => {
+    try {
+      const response = await fetch(`${API_URL}/api/rent-collection/invoices/${invoiceId}/send`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+
+      if (response.ok) {
+        toast({ title: 'Invoice Sent', description: 'Invoice has been sent to the tenant' });
+        fetchRentData();
+      }
+    } catch (error) {
+      toast({ title: 'Error', description: 'Failed to send invoice', variant: 'destructive' });
+    }
+  };
+
+  const copyPaymentLink = (invoiceId) => {
+    const paymentUrl = `${window.location.origin}/pay/${invoiceId}`;
+    navigator.clipboard.writeText(paymentUrl).then(() => {
+      toast({ title: 'Payment Link Copied!', description: 'Send this link to your tenant for online payment' });
+    }).catch(() => {
+      toast({ title: 'Error', description: 'Failed to copy link', variant: 'destructive' });
+    });
+  };
+
+  const formatCurrency = (amount) => {
+    return `AED ${(amount || 0).toLocaleString('en-AE', { minimumFractionDigits: 2 })}`;
+  };
+
+  const getInvoiceStatusBadge = (status) => {
+    const styles = {
+      draft: 'bg-gray-100 text-gray-700',
+      sent: 'bg-blue-100 text-blue-700',
+      paid: 'bg-green-100 text-green-700',
+      partially_paid: 'bg-yellow-100 text-yellow-700',
+      overdue: 'bg-red-100 text-red-700',
+      cancelled: 'bg-gray-100 text-gray-500'
+    };
+    return styles[status] || 'bg-gray-100 text-gray-700';
+  };
+
+  const filteredInvoices = invoices.filter(inv => {
+    if (!invoiceSearchQuery) return true;
+    const search = invoiceSearchQuery.toLowerCase();
+    return (
+      inv.invoice_number?.toLowerCase().includes(search) ||
+      inv.tenant?.name?.toLowerCase().includes(search) ||
+      inv.property?.title?.toLowerCase().includes(search)
+    );
+  });
+
   const updatePropertyStatus = async (propertyId, newStatus) => {
     try {
       const response = await fetch(`${API_URL}/api/agent/properties/${propertyId}/status?status=${newStatus}`, {
