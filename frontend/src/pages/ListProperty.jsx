@@ -13,7 +13,10 @@ import {
   Image as ImageIcon,
   CheckCircle,
   ArrowRight,
-  ArrowLeft
+  ArrowLeft,
+  TrendingUp,
+  Loader2,
+  Zap
 } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -27,6 +30,7 @@ import { cities, areas, propertyTypes } from '../mockData';
 import { createProperty } from '../utils/api';
 import VirtualTourUpload from '../components/VirtualTourUpload';
 import { useAuth } from '../context/AuthContext';
+import api from '../utils/api';
 
 const ListProperty = () => {
   const navigate = useNavigate();
