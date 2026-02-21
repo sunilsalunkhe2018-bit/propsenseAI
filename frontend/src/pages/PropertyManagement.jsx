@@ -450,6 +450,22 @@ const PropertyManagement = () => {
                             </td>
                             <td className="py-3 px-4 text-right">
                               <div className="flex items-center justify-end gap-2">
+                                {/* Verify Button - show for pending tenants */}
+                                {tenant.status === 'pending' && (
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="text-yellow-600 border-yellow-300 hover:bg-yellow-50"
+                                    onClick={() => {
+                                      setSelectedTenant(tenant);
+                                      setShowVerificationModal(true);
+                                    }}
+                                    data-testid="verify-tenant-btn"
+                                  >
+                                    <Shield className="w-4 h-4 mr-1" />
+                                    Verify
+                                  </Button>
+                                )}
                                 <Button
                                   variant="ghost"
                                   size="sm"
