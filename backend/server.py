@@ -16,6 +16,7 @@ from lead_routes import router as lead_routes
 from lead_api_routes import router as lead_api_routes
 from agent_routes import router as agent_routes
 from sso_routes import router as sso_routes
+from rent_collection_routes import router as rent_collection_routes
 from database import seed_initial_data
 
 ROOT_DIR = Path(__file__).parent
