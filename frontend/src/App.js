@@ -131,6 +131,13 @@ function AppRouter() {
           </ProtectedRoute>
         } />
         
+        {/* Rent Collection - requires seller/agent/admin role */}
+        <Route path="/rent-collection" element={
+          <ProtectedRoute roles={['seller', 'agent', 'admin']}>
+            <RentCollection />
+          </ProtectedRoute>
+        } />
+        
         {/* Admin Dashboard - requires admin role */}
         <Route path="/admin" element={
           <ProtectedRoute roles={['admin']}>
