@@ -4,13 +4,7 @@ import { SlidersHorizontal, Grid, List as ListIcon } from 'lucide-react';
 import PropertyCard from '../components/PropertyCard';
 import SearchBar from '../components/SearchBar';
 import { Button } from '../components/ui/button';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '../components/ui/select';
+import { SearchableSelect } from '../components/ui/searchable-select';
 import { getProperties } from '../utils/api';
 
 const Properties = () => {
@@ -20,6 +14,13 @@ const Properties = () => {
   const [viewMode, setViewMode] = useState('grid');
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
+
+  const sortOptions = [
+    { value: 'newest', label: 'Newest First' },
+    { value: 'price-asc', label: 'Price: Low to High' },
+    { value: 'price-desc', label: 'Price: High to Low' },
+    { value: 'area-desc', label: 'Largest Area' },
+  ];
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -75,17 +76,16 @@ const Properties = () => {
 
           <div className="flex items-center gap-3">
             {/* Sort By */}
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-48">
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="newest">Newest First</SelectItem>
-                <SelectItem value="price-asc">Price: Low to High</SelectItem>
-                <SelectItem value="price-desc">Price: High to Low</SelectItem>
-                <SelectItem value="area-desc">Largest Area</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="w-48">
+              <SearchableSelect
+                options={sortOptions}
+                value={sortBy}
+                onValueChange={setSortBy}
+                placeholder="Sort by"
+                searchPlaceholder="Search..."
+                emptyMessage="No option found."
+              />
+            </div>
 
             {/* View Mode Toggle */}
             <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
