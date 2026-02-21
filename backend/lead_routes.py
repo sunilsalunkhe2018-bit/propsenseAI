@@ -591,7 +591,7 @@ async def get_pipeline_view(agent_id: str = Query(...)):
             lead_scores[score.get("lead_id")] = score
         
         # Get property details
-        property_ids = list(set([l.get("property_id") for l in leads if l.get("property_id")]))
+        property_ids = list(set([lead.get("property_id") for lead in leads if lead.get("property_id")]))
         properties = {}
         if property_ids:
             for pid in property_ids:
@@ -600,7 +600,7 @@ async def get_pipeline_view(agent_id: str = Query(...)):
                     if prop:
                         prop["_id"] = str(prop["_id"])
                         properties[pid] = prop
-                except:
+                except Exception:
                     pass
         
         # Organize leads by status
