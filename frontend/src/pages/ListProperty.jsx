@@ -605,6 +605,102 @@ const ListProperty = () => {
                   </div>
                 </div>
 
+                {/* AI Valuation Panel */}
+                {showValuationPanel && (
+                  <div className="bg-gradient-to-r from-brand-50 to-blue-50 border border-brand-200 rounded-xl p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-2">
+                        <div className="p-2 bg-brand-100 rounded-lg">
+                          <TrendingUp className="w-5 h-5 text-brand-600" />
+                        </div>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">AI Property Valuation</h4>
+                          <p className="text-sm text-gray-500">Based on market data & comparable sales</p>
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowValuationPanel(false)}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+
+                    {isValuating ? (
+                      <div className="flex items-center justify-center py-8">
+                        <div className="text-center">
+                          <Loader2 className="w-8 h-8 animate-spin text-brand-500 mx-auto mb-3" />
+                          <p className="text-gray-600">Analyzing market data...</p>
+                        </div>
+                      </div>
+                    ) : valuationResult ? (
+                      <div className="space-y-4">
+                        {/* Valuation Results */}
+                        <div className="grid grid-cols-3 gap-4">
+                          <div 
+                            className="bg-white rounded-lg p-4 border-2 border-gray-200 hover:border-brand-300 cursor-pointer transition-colors text-center"
+                            onClick={() => applyValuation(valuationResult.estimated_value?.low || valuationResult.valuation?.min_price || 0)}
+                          >
+                            <p className="text-xs text-gray-500 mb-1">Low Estimate</p>
+                            <p className="text-lg font-bold text-gray-700">
+                              AED {(valuationResult.estimated_value?.low || valuationResult.valuation?.min_price || 0).toLocaleString()}
+                            </p>
+                            <Button type="button" size="sm" variant="ghost" className="mt-2 text-xs">
+                              Use This
+                            </Button>
+                          </div>
+                          <div 
+                            className="bg-white rounded-lg p-4 border-2 border-brand-400 shadow-md cursor-pointer transition-colors text-center"
+                            onClick={() => applyValuation(valuationResult.estimated_value?.mid || valuationResult.valuation?.estimated_price || 0)}
+                          >
+                            <Badge className="bg-brand-100 text-brand-700 mb-2">Recommended</Badge>
+                            <p className="text-xs text-gray-500 mb-1">Market Value</p>
+                            <p className="text-2xl font-bold text-brand-600">
+                              AED {(valuationResult.estimated_value?.mid || valuationResult.valuation?.estimated_price || 0).toLocaleString()}
+                            </p>
+                            <Button type="button" size="sm" className="mt-2 bg-brand-500 hover:bg-brand-600 text-white text-xs">
+                              <CheckCircle className="w-3 h-3 mr-1" />
+                              Apply
+                            </Button>
+                          </div>
+                          <div 
+                            className="bg-white rounded-lg p-4 border-2 border-gray-200 hover:border-brand-300 cursor-pointer transition-colors text-center"
+                            onClick={() => applyValuation(valuationResult.estimated_value?.high || valuationResult.valuation?.max_price || 0)}
+                          >
+                            <p className="text-xs text-gray-500 mb-1">High Estimate</p>
+                            <p className="text-lg font-bold text-gray-700">
+                              AED {(valuationResult.estimated_value?.high || valuationResult.valuation?.max_price || 0).toLocaleString()}
+                            </p>
+                            <Button type="button" size="sm" variant="ghost" className="mt-2 text-xs">
+                              Use This
+                            </Button>
+                          </div>
+                        </div>
+
+                        {/* Price per sqft */}
+                        {(valuationResult.price_per_sqft || valuationResult.valuation?.price_per_sqft) && (
+                          <div className="flex items-center justify-center gap-4 text-sm text-gray-600 bg-white rounded-lg p-3">
+                            <span>Price per sq.ft: <strong>AED {(valuationResult.price_per_sqft || valuationResult.valuation?.price_per_sqft || 0).toLocaleString()}</strong></span>
+                            {valuationResult.confidence && (
+                              <span>Confidence: <strong>{valuationResult.confidence}</strong></span>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Market Insights */}
+                        {valuationResult.market_insights && (
+                          <div className="bg-white rounded-lg p-3 text-sm">
+                            <p className="font-medium text-gray-700 mb-1">Market Insights:</p>
+                            <p className="text-gray-600">{valuationResult.market_insights}</p>
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                )}
+
                 {/* Features & Amenities */}
                 <div className="space-y-3">
                   <label className="text-sm font-medium text-gray-700">
