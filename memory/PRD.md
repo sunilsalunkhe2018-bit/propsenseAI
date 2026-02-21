@@ -55,6 +55,30 @@ Build a comprehensive real estate platform for Dubai with AI-powered features, a
 
 ## API Endpoints (PropertySense)
 
+### Rent Collection APIs (NEW)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/rent-collection/invoices` | GET/POST | List/Create invoices |
+| `/api/rent-collection/invoices/{id}` | GET/PUT/DELETE | Manage invoice |
+| `/api/rent-collection/invoices/{id}/send` | POST | Send invoice to tenant |
+| `/api/rent-collection/payments` | GET/POST | List/Record payments |
+| `/api/rent-collection/payments/{id}/receipt` | GET | Get VAT receipt |
+| `/api/rent-collection/statistics` | GET | Collection statistics |
+| `/api/rent-collection/reminders` | GET | Payment reminders |
+
+### Tenant Payment APIs (Stripe)
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/tenant-payments/invoice/{id}` | GET | Get invoice for payment |
+| `/api/tenant-payments/checkout/{id}` | POST | Create Stripe checkout |
+| `/api/tenant-payments/checkout/status/{id}` | GET | Check payment status |
+
+### Invoice Scheduler APIs
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/scheduler/generate-invoices` | POST | Trigger invoice generation |
+| `/api/scheduler/status` | GET | Get scheduler status |
+
 ### SSO APIs (For Form A Dubai Integration)
 | Endpoint | Method | Description |
 |----------|--------|-------------|
