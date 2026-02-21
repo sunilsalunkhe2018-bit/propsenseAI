@@ -163,6 +163,23 @@ const AgentDashboard = () => {
     }
   };
 
+  const fetchPipelineData = async () => {
+    setPipelineLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/api/property-management/workflow/rental-pipeline`, {
+        credentials: 'include'
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setPipelineData(data);
+      }
+    } catch (error) {
+      console.error('Error fetching pipeline data:', error);
+    } finally {
+      setPipelineLoading(false);
+    }
+  };
+
   const handleCreateInvoice = async () => {
     try {
       const selectedLease = leases.find(l => l.id === newInvoice.lease_id);
