@@ -328,6 +328,12 @@ const Valuation = () => {
                           {formData.area}, {formData.city}
                         </span>
                       </div>
+                      {formData.building && (
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-600">Building</span>
+                          <span className="font-bold text-gray-900">{formData.building}</span>
+                        </div>
+                      )}
                       <div className="flex justify-between items-center">
                         <span className="text-gray-600">Property Type</span>
                         <span className="font-bold text-gray-900">{formData.propertyType}</span>
