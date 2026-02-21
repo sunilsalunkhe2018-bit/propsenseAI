@@ -166,15 +166,26 @@ const LeaseViewer = ({ lease, isOpen, onClose, onUpdate }) => {
                 <div className="flex items-center justify-end gap-2 mb-4">
                   <Button variant="outline" size="sm" onClick={handlePrint}>
                     <Printer className="w-4 h-4 mr-2" />
-                    Print
+                    Print / Download
                   </Button>
                 </div>
                 <div
                   ref={leaseContentRef}
-                  className="prose max-w-none bg-gray-50 p-8 rounded-lg border whitespace-pre-wrap font-mono text-sm"
-                  style={{ maxHeight: '500px', overflow: 'auto' }}
+                  className="bg-white border rounded-lg shadow-sm"
+                  style={{ maxHeight: '600px', overflow: 'auto' }}
                 >
-                  {data?.lease_document || 'No lease document generated yet.'}
+                  {data?.lease_document ? (
+                    <iframe 
+                      srcDoc={data.lease_document}
+                      title="Lease Document"
+                      className="w-full border-0"
+                      style={{ minHeight: '600px' }}
+                    />
+                  ) : (
+                    <div className="p-8 text-center text-gray-500">
+                      No lease document generated yet.
+                    </div>
+                  )}
                 </div>
               </TabsContent>
 
