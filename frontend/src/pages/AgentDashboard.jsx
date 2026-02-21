@@ -117,6 +117,8 @@ const AgentDashboard = () => {
   useEffect(() => {
     if (activeMainTab === 'tenants') {
       fetchRentData();
+    } else if (activeMainTab === 'pipeline') {
+      fetchPipelineData();
     }
   }, [activeMainTab, invoiceStatusFilter]);
 
