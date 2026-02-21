@@ -415,6 +415,35 @@ const PropertyManagement = () => {
                               {tenant.emirates_id || 'N/A'}
                             </td>
                             <td className="py-3 px-4">
+                              {/* Verification Progress */}
+                              {(() => {
+                                const v = tenant.verification_status || {};
+                                const verified = [v.emirates_id_verified, v.passport_verified, v.employment_verified].filter(Boolean).length;
+                                const total = 3;
+                                const percent = Math.round((verified / total) * 100);
+                                
+                                if (percent === 100) {
+                                  return (
+                                    <Badge className="bg-green-100 text-green-700">
+                                      <CheckCircle className="w-3 h-3 mr-1" />
+                                      Verified
+                                    </Badge>
+                                  );
+                                }
+                                return (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-16 bg-gray-200 rounded-full h-1.5">
+                                      <div 
+                                        className={`h-1.5 rounded-full ${percent > 50 ? 'bg-yellow-500' : 'bg-gray-400'}`}
+                                        style={{ width: `${percent}%` }}
+                                      />
+                                    </div>
+                                    <span className="text-xs text-gray-500">{percent}%</span>
+                                  </div>
+                                );
+                              })()}
+                            </td>
+                            <td className="py-3 px-4">
                               <Badge className={getStatusBadge(tenant.status)}>
                                 {tenant.status}
                               </Badge>
