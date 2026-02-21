@@ -65,6 +65,12 @@ api_router.include_router(sso_routes)
 # Include rent collection routes
 api_router.include_router(rent_collection_routes)
 
+# Include tenant payment routes (Stripe)
+api_router.include_router(tenant_payment_routes)
+
+# Include invoice scheduler routes
+api_router.include_router(scheduler_routes)
+
 # Include the router in the main app
 app.include_router(api_router)
 
