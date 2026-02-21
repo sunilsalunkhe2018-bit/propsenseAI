@@ -822,7 +822,607 @@ const AgentDashboard = () => {
             )}
           </div>
         </div>
+          </TabsContent>
+
+          {/* Tenants Tab Content */}
+          <TabsContent value="tenants" className="mt-6">
+            {rentLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <div className="text-center">
+                  <div className="w-8 h-8 border-4 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                  <p className="text-gray-600">Loading rent collection data...</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                {/* Rent Action Buttons */}
+                <div className="flex justify-end gap-3 mb-6">
+                  <Button 
+                    variant="outline"
+                    onClick={() => {
+                      setSelectedInvoice(null);
+                      setShowRecordPayment(true);
+                    }}
+                    data-testid="record-payment-btn"
+                  >
+                    <CreditCard className="w-4 h-4 mr-2" />
+                    Record Payment
+                  </Button>
+                  <Button 
+                    className="bg-brand-500 hover:bg-brand-600 text-white"
+                    onClick={() => setShowCreateInvoice(true)}
+                    data-testid="create-invoice-btn"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Invoice
+                  </Button>
+                </div>
+
+                {/* Rent Statistics Cards */}
+                {rentStats && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <Card data-testid="stat-collected">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-500">Total Collected</p>
+                            <p className="text-2xl font-bold text-green-600">
+                              {formatCurrency(rentStats.total_collected)}
+                            </p>
+                          </div>
+                          <div className="p-3 bg-green-100 rounded-full">
+                            <CheckCircle className="w-6 h-6 text-green-600" />
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          Collection rate: {rentStats.collection_rate}%
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card data-testid="stat-outstanding">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-500">Outstanding</p>
+                            <p className="text-2xl font-bold text-yellow-600">
+                              {formatCurrency(rentStats.total_outstanding)}
+                            </p>
+                          </div>
+                          <div className="p-3 bg-yellow-100 rounded-full">
+                            <Clock className="w-6 h-6 text-yellow-600" />
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          From {invoices.filter(i => i.status !== 'paid' && i.status !== 'cancelled').length} invoices
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card data-testid="stat-overdue">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-500">Overdue</p>
+                            <p className="text-2xl font-bold text-red-600">
+                              {formatCurrency(rentStats.overdue_amount)}
+                            </p>
+                          </div>
+                          <div className="p-3 bg-red-100 rounded-full">
+                            <AlertTriangle className="w-6 h-6 text-red-600" />
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">
+                          {rentStats.overdue_count} overdue invoices
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <Card data-testid="stat-upcoming">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-sm text-gray-500">Due Soon</p>
+                            <p className="text-2xl font-bold text-blue-600">
+                              {formatCurrency(rentStats.upcoming_due)}
+                            </p>
+                          </div>
+                          <div className="p-3 bg-blue-100 rounded-full">
+                            <Calendar className="w-6 h-6 text-blue-600" />
+                          </div>
+                        </div>
+                        <p className="text-xs text-gray-500 mt-2">Next 30 days</p>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+
+                {/* Rent Sub-Tabs */}
+                <Tabs value={rentTab} onValueChange={setRentTab}>
+                  <TabsList className="mb-6">
+                    <TabsTrigger value="overview" className="flex items-center gap-2">
+                      <TrendingUp className="w-4 h-4" />
+                      Overview
+                    </TabsTrigger>
+                    <TabsTrigger value="invoices" className="flex items-center gap-2">
+                      <FileText className="w-4 h-4" />
+                      Invoices
+                    </TabsTrigger>
+                    <TabsTrigger value="payments" className="flex items-center gap-2">
+                      <CreditCard className="w-4 h-4" />
+                      Payments
+                    </TabsTrigger>
+                  </TabsList>
+
+                  {/* Rent Overview */}
+                  <TabsContent value="overview">
+                    <div className="grid lg:grid-cols-2 gap-6">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            <TrendingUp className="w-5 h-5 text-brand-500" />
+                            Collection Trend
+                          </CardTitle>
+                          <CardDescription>Last 6 months performance</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            {rentStats?.monthly_breakdown?.slice(-6).map((month, idx) => (
+                              <div key={idx} className="space-y-2">
+                                <div className="flex justify-between text-sm">
+                                  <span className="text-gray-600">{month.month_name}</span>
+                                  <span className="font-medium">{formatCurrency(month.collected)}</span>
+                                </div>
+                                <div className="w-full bg-gray-100 rounded-full h-2">
+                                  <div 
+                                    className="bg-brand-500 h-2 rounded-full transition-all"
+                                    style={{ width: `${month.invoiced > 0 ? (month.collected / month.invoiced * 100) : 0}%` }}
+                                  />
+                                </div>
+                              </div>
+                            ))}
+                            {(!rentStats?.monthly_breakdown || rentStats.monthly_breakdown.length === 0) && (
+                              <p className="text-center text-gray-500 py-8">No data available</p>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      <Card>
+                        <CardHeader>
+                          <CardTitle className="flex items-center gap-2">
+                            <Bell className="w-5 h-5 text-brand-500" />
+                            Recent Payments
+                          </CardTitle>
+                          <CardDescription>Latest payments received</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            {payments.slice(0, 5).map((payment, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div className="flex items-center gap-3">
+                                  <div className="p-2 bg-green-100 rounded-full">
+                                    <CheckCircle className="w-4 h-4 text-green-600" />
+                                  </div>
+                                  <div>
+                                    <p className="font-medium text-sm">{payment.tenant?.name || 'Payment'}</p>
+                                    <p className="text-xs text-gray-500">{payment.receipt_number}</p>
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <p className="font-medium text-green-600">{formatCurrency(payment.amount)}</p>
+                                  <p className="text-xs text-gray-500">
+                                    {new Date(payment.payment_date).toLocaleDateString()}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+                            {payments.length === 0 && (
+                              <p className="text-center text-gray-500 py-8">No recent payments</p>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  </TabsContent>
+
+                  {/* Invoices Tab */}
+                  <TabsContent value="invoices">
+                    <Card>
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle>Invoices</CardTitle>
+                          <div className="flex gap-3">
+                            <div className="relative">
+                              <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                              <Input 
+                                placeholder="Search invoices..."
+                                className="pl-9 w-64"
+                                value={invoiceSearchQuery}
+                                onChange={(e) => setInvoiceSearchQuery(e.target.value)}
+                                data-testid="invoice-search"
+                              />
+                            </div>
+                            <SearchableSelect
+                              options={[
+                                { value: '', label: 'All Status' },
+                                { value: 'draft', label: 'Draft' },
+                                { value: 'sent', label: 'Sent' },
+                                { value: 'paid', label: 'Paid' },
+                                { value: 'partially_paid', label: 'Partially Paid' },
+                                { value: 'overdue', label: 'Overdue' }
+                              ]}
+                              value={invoiceStatusFilter}
+                              onValueChange={setInvoiceStatusFilter}
+                              placeholder="Filter by status"
+                              className="w-40"
+                            />
+                          </div>
+                        </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="overflow-x-auto">
+                          <table className="w-full">
+                            <thead>
+                              <tr className="border-b border-gray-200">
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Invoice #</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Tenant</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Property</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Due Date</th>
+                                <th className="text-right py-3 px-4 text-sm font-medium text-gray-500">Amount</th>
+                                <th className="text-right py-3 px-4 text-sm font-medium text-gray-500">Balance</th>
+                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-500">Status</th>
+                                <th className="text-center py-3 px-4 text-sm font-medium text-gray-500">Actions</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {filteredInvoices.map((invoice) => (
+                                <tr key={invoice.id} className="border-b border-gray-100 hover:bg-gray-50">
+                                  <td className="py-3 px-4">
+                                    <span className="font-medium text-gray-900">{invoice.invoice_number}</span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <span className="text-gray-600">{invoice.tenant?.name || '-'}</span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <span className="text-gray-600 text-sm">{invoice.property?.address || '-'}</span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <span className="text-gray-600">
+                                      {new Date(invoice.due_date).toLocaleDateString()}
+                                    </span>
+                                  </td>
+                                  <td className="py-3 px-4 text-right">
+                                    <span className="font-medium">{formatCurrency(invoice.total_amount)}</span>
+                                  </td>
+                                  <td className="py-3 px-4 text-right">
+                                    <span className={invoice.balance_due > 0 ? 'text-red-600 font-medium' : 'text-green-600'}>
+                                      {formatCurrency(invoice.balance_due)}
+                                    </span>
+                                  </td>
+                                  <td className="py-3 px-4 text-center">
+                                    <Badge className={getInvoiceStatusBadge(invoice.status)}>
+                                      {invoice.status.replace('_', ' ')}
+                                    </Badge>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <div className="flex items-center justify-center gap-1">
+                                      {invoice.status === 'draft' && (
+                                        <Button 
+                                          variant="ghost" 
+                                          size="sm"
+                                          onClick={() => handleSendInvoice(invoice.id)}
+                                          title="Send Invoice"
+                                        >
+                                          <Send className="w-4 h-4" />
+                                        </Button>
+                                      )}
+                                      {invoice.balance_due > 0 && invoice.status !== 'draft' && (
+                                        <>
+                                          <Button 
+                                            variant="ghost" 
+                                            size="sm"
+                                            onClick={() => copyPaymentLink(invoice.id)}
+                                            title="Copy Payment Link"
+                                          >
+                                            <Link2 className="w-4 h-4" />
+                                          </Button>
+                                          <Button 
+                                            variant="ghost" 
+                                            size="sm"
+                                            onClick={() => {
+                                              setSelectedInvoice(invoice);
+                                              setNewPayment({
+                                                ...newPayment,
+                                                invoice_id: invoice.id,
+                                                amount: invoice.balance_due
+                                              });
+                                              setShowRecordPayment(true);
+                                            }}
+                                            title="Record Payment"
+                                          >
+                                            <CreditCard className="w-4 h-4" />
+                                          </Button>
+                                        </>
+                                      )}
+                                    </div>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                          {filteredInvoices.length === 0 && (
+                            <div className="text-center py-12">
+                              <FileText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+                              <p className="text-gray-500">No invoices found</p>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  {/* Payments Tab */}
+                  <TabsContent value="payments">
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Payment History</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="overflow-x-auto">
+                          <table className="w-full">
+                            <thead>
+                              <tr className="border-b border-gray-200">
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Receipt #</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Tenant</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Invoice</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Date</th>
+                                <th className="text-left py-3 px-4 text-sm font-medium text-gray-500">Method</th>
+                                <th className="text-right py-3 px-4 text-sm font-medium text-gray-500">Amount</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {payments.map((payment) => (
+                                <tr key={payment.id} className="border-b border-gray-100 hover:bg-gray-50">
+                                  <td className="py-3 px-4">
+                                    <span className="font-medium text-gray-900">{payment.receipt_number}</span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <span className="text-gray-600">{payment.tenant?.name || '-'}</span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <span className="text-gray-600">{payment.invoice?.invoice_number || '-'}</span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <span className="text-gray-600">
+                                      {new Date(payment.payment_date).toLocaleDateString()}
+                                    </span>
+                                  </td>
+                                  <td className="py-3 px-4">
+                                    <Badge variant="outline">
+                                      {payment.payment_method.replace('_', ' ')}
+                                    </Badge>
+                                  </td>
+                                  <td className="py-3 px-4 text-right">
+                                    <span className="font-medium text-green-600">{formatCurrency(payment.amount)}</span>
+                                  </td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                          {payments.length === 0 && (
+                            <div className="text-center py-12">
+                              <CreditCard className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+                              <p className="text-gray-500">No payments recorded yet</p>
+                            </div>
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </Tabs>
+              </>
+            )}
+          </TabsContent>
+        </Tabs>
       </div>
+
+      {/* Create Invoice Dialog */}
+      <Dialog open={showCreateInvoice} onOpenChange={setShowCreateInvoice}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create Rent Invoice</DialogTitle>
+            <DialogDescription>Generate a new rent invoice for a tenant</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Select Lease *</Label>
+              <SearchableSelect
+                options={leases.map(l => ({
+                  value: l.id,
+                  label: `${l.tenant?.name || 'Tenant'} - ${l.property?.title || 'Property'}`
+                }))}
+                value={newInvoice.lease_id}
+                onValueChange={(value) => {
+                  const lease = leases.find(l => l.id === value);
+                  setNewInvoice({
+                    ...newInvoice,
+                    lease_id: value,
+                    tenant_id: lease?.tenant_id || '',
+                    property_id: lease?.property_id || '',
+                    amount: lease?.monthly_rent || ''
+                  });
+                }}
+                placeholder="Select a lease"
+                searchPlaceholder="Search leases..."
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Due Date *</Label>
+              <Input
+                type="date"
+                value={newInvoice.due_date}
+                onChange={(e) => setNewInvoice({...newInvoice, due_date: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Description</Label>
+              <Input
+                value={newInvoice.description}
+                onChange={(e) => setNewInvoice({...newInvoice, description: e.target.value})}
+                placeholder="Monthly Rent"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Amount (AED) *</Label>
+              <Input
+                type="number"
+                value={newInvoice.amount}
+                onChange={(e) => setNewInvoice({...newInvoice, amount: e.target.value})}
+                placeholder="5000"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Notes (Optional)</Label>
+              <Textarea
+                value={newInvoice.notes}
+                onChange={(e) => setNewInvoice({...newInvoice, notes: e.target.value})}
+                placeholder="Any additional notes..."
+                rows={2}
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="auto_send"
+                checked={newInvoice.auto_send}
+                onChange={(e) => setNewInvoice({...newInvoice, auto_send: e.target.checked})}
+                className="rounded border-gray-300"
+              />
+              <Label htmlFor="auto_send" className="text-sm font-normal">
+                Send invoice immediately
+              </Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreateInvoice(false)}>Cancel</Button>
+            <Button 
+              className="bg-brand-500 hover:bg-brand-600 text-white"
+              onClick={handleCreateInvoice}
+              disabled={!newInvoice.lease_id || !newInvoice.due_date || !newInvoice.amount}
+            >
+              Create Invoice
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Record Payment Dialog */}
+      <Dialog open={showRecordPayment} onOpenChange={setShowRecordPayment}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record Payment</DialogTitle>
+            <DialogDescription>Record a rent payment received from tenant</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {!selectedInvoice && (
+              <div className="space-y-2">
+                <Label>Select Invoice *</Label>
+                <SearchableSelect
+                  options={invoices
+                    .filter(i => i.balance_due > 0 && i.status !== 'draft')
+                    .map(i => ({
+                      value: i.id,
+                      label: `${i.invoice_number} - ${i.tenant?.name || 'Tenant'} (${formatCurrency(i.balance_due)} due)`
+                    }))}
+                  value={newPayment.invoice_id}
+                  onValueChange={(value) => {
+                    const invoice = invoices.find(i => i.id === value);
+                    setNewPayment({
+                      ...newPayment,
+                      invoice_id: value,
+                      amount: invoice?.balance_due || ''
+                    });
+                  }}
+                  placeholder="Select invoice"
+                  searchPlaceholder="Search invoices..."
+                />
+              </div>
+            )}
+            {selectedInvoice && (
+              <div className="p-3 bg-gray-50 rounded-lg">
+                <p className="font-medium">{selectedInvoice.invoice_number}</p>
+                <p className="text-sm text-gray-600">{selectedInvoice.tenant?.name}</p>
+                <p className="text-sm text-gray-500">Balance: {formatCurrency(selectedInvoice.balance_due)}</p>
+              </div>
+            )}
+            <div className="space-y-2">
+              <Label>Payment Date *</Label>
+              <Input
+                type="date"
+                value={newPayment.payment_date}
+                onChange={(e) => setNewPayment({...newPayment, payment_date: e.target.value})}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Amount (AED) *</Label>
+              <Input
+                type="number"
+                value={newPayment.amount}
+                onChange={(e) => setNewPayment({...newPayment, amount: e.target.value})}
+                placeholder="5000"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Payment Method *</Label>
+              <SearchableSelect
+                options={[
+                  { value: 'bank_transfer', label: 'Bank Transfer' },
+                  { value: 'cash', label: 'Cash' },
+                  { value: 'cheque', label: 'Cheque' },
+                  { value: 'card', label: 'Card' },
+                  { value: 'online', label: 'Online Payment' }
+                ]}
+                value={newPayment.payment_method}
+                onValueChange={(value) => setNewPayment({...newPayment, payment_method: value})}
+                placeholder="Select method"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Reference Number (Optional)</Label>
+              <Input
+                value={newPayment.reference_number}
+                onChange={(e) => setNewPayment({...newPayment, reference_number: e.target.value})}
+                placeholder="Transaction reference"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Notes (Optional)</Label>
+              <Textarea
+                value={newPayment.notes}
+                onChange={(e) => setNewPayment({...newPayment, notes: e.target.value})}
+                placeholder="Any additional notes..."
+                rows={2}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => {
+              setShowRecordPayment(false);
+              setSelectedInvoice(null);
+            }}>
+              Cancel
+            </Button>
+            <Button 
+              className="bg-green-600 hover:bg-green-700 text-white"
+              onClick={handleRecordPayment}
+              disabled={!newPayment.invoice_id || !newPayment.amount || !newPayment.payment_date}
+            >
+              Record Payment
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
